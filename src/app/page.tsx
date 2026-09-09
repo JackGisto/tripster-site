@@ -1,0 +1,155 @@
+import Link from "next/link";
+import { CHAPTERS } from "@/content/chapters";
+import { STOPS, CURRENT_LEG } from "@/content/stops";
+import { FEATURED_EPISODE, EPISODES } from "@/content/episodes";
+import { Hero } from "@/components/home/Hero";
+import { Chapter } from "@/components/home/Chapter";
+import { StoriesRail } from "@/components/home/StoriesRail";
+import { Doors } from "@/components/home/Doors";
+import { Tripsters } from "@/components/home/Tripsters";
+import { TruckArt } from "@/components/truck/TruckArt";
+import { WorldMap } from "@/components/journey/WorldMap";
+import { Player } from "@/components/videos/Player";
+import { SectionHead } from "@/components/ui/Section";
+import { Still } from "@/components/ui/Still";
+import { SITE } from "@/content/site";
+
+/**
+ * The truck moves through its own lives as the chapters advance: the vehicle
+ * we bought, the bare chassis, the home, the road, the world. The visual is
+ * the argument — the copy only names it.
+ */
+const VISUALS = [
+  <div key="v1" className="absolute inset-0 flex items-end justify-end pb-[12%] pr-[4%] opacity-45">
+    <TruckArt decorative active={null} stage="fire" className="w-[130%] max-w-none lg:w-[68%]" />
+  </div>,
+  <div key="v2" className="absolute inset-0 flex items-end justify-start pb-[12%] pl-[4%] opacity-40">
+    <TruckArt decorative active={null} stage="stripped" className="w-[130%] max-w-none lg:w-[66%]" />
+  </div>,
+  <div key="v3" className="absolute inset-0 flex items-end justify-end pb-[12%] pr-[4%] opacity-50">
+    <TruckArt decorative active={null} stage="built" className="w-[135%] max-w-none lg:w-[70%]" />
+  </div>,
+  <div key="v4" className="absolute inset-0">
+    <Still seed={5150} mood="dusk" alt="" className="h-full w-full opacity-45" />
+    <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
+    <div className="absolute inset-x-0 bottom-[14%] flex justify-center opacity-70">
+      <TruckArt decorative active={null} className="w-[92%] max-w-none lg:w-[46%]" />
+    </div>
+  </div>,
+  <div key="v5" className="absolute inset-0 flex items-center justify-center opacity-55">
+    <WorldMap still stops={STOPS} aspect={16 / 9} className="h-full w-full" />
+    <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/40 to-ink/70" />
+  </div>,
+];
+
+export default function HomePage() {
+  return (
+    <>
+      <Hero />
+
+      {/* ---- The story ---------------------------------------------------- */}
+      <div className="relative">
+        {CHAPTERS.map((chapter, i) => (
+          <Chapter key={chapter.id} chapter={chapter} index={i} visual={VISUALS[i]} />
+        ))}
+      </div>
+
+      {/* ---- Watch -------------------------------------------------------- */}
+      <section aria-labelledby="watch-title" className="shell py-24 md:py-36">
+        <SectionHead
+          eyebrow="Guarda il viaggio"
+          title="Ogni capitolo diventa un episodio."
+          intro="YouTube è dove il racconto respira per intero: la costruzione, gli errori, le persone. Questo sito è l'archivio, il canale è il film."
+          aside={
+            <Link href="/videos/" className="link t-mono text-smoke hover:text-signal">
+              Tutti gli episodi
+            </Link>
+          }
+          id="watch-title"
+        />
+
+        <div data-reveal="up">
+          <Player episode={FEATURED_EPISODE} large />
+        </div>
+
+        <ul className="mt-6 grid gap-6 md:mt-10 md:grid-cols-3">
+          {EPISODES.filter((e) => e.id !== FEATURED_EPISODE.id)
+            .slice(0, 3)
+            .map((episode, i) => (
+              <li key={episode.id} data-reveal="up" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+                <Player episode={episode} />
+              </li>
+            ))}
+        </ul>
+      </section>
+
+      {/* ---- Stories ------------------------------------------------------ */}
+      <section aria-labelledby="stories-title" className="shell py-24 md:py-36">
+        <SectionHead
+          eyebrow="Storie dalla strada"
+          title="Il viaggio non è il paesaggio. Sono le persone."
+          intro="Documentari brevi e diari lunghi. Quello che succede quando ci si ferma abbastanza a lungo da farsi raccontare qualcosa."
+          id="stories-title"
+        />
+        <StoriesRail />
+      </section>
+
+      {/* ---- Map ---------------------------------------------------------- */}
+      <section
+        aria-labelledby="map-title"
+        className="relative overflow-hidden border-y border-ash/12 bg-void py-24 md:py-36"
+      >
+        <div className="shell">
+          <SectionHead
+            eyebrow={`${CURRENT_LEG.code} — ${CURRENT_LEG.title}`}
+            title="Dodici paesi, tredicimila chilometri, zero certezze."
+            intro={CURRENT_LEG.note}
+            id="map-title"
+          />
+        </div>
+
+        <div className="relative" data-reveal="fade">
+          <WorldMap still stops={STOPS} aspect={21 / 9} className="w-full" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void via-transparent to-void/60" />
+        </div>
+
+        <div className="shell mt-10 flex flex-wrap items-center justify-between gap-6">
+          <dl className="flex flex-wrap gap-x-10 gap-y-4">
+            <div>
+              <dt className="t-mono-sm text-smoke">Da</dt>
+              <dd className="t-mono text-ash">{CURRENT_LEG.from}</dd>
+            </div>
+            <div>
+              <dt className="t-mono-sm text-smoke">A</dt>
+              <dd className="t-mono text-ash">{CURRENT_LEG.to}</dd>
+            </div>
+            <div>
+              <dt className="t-mono-sm text-smoke">Tappe</dt>
+              <dd className="t-mono text-ash">{STOPS.length}</dd>
+            </div>
+            <div>
+              <dt className="t-mono-sm text-smoke">Stato</dt>
+              <dd className="t-mono text-signal">Non ancora partiti</dd>
+            </div>
+          </dl>
+          <Link href="/journey/" className="cta cta--ghost" data-cue="Esplora">
+            Apri la mappa
+          </Link>
+        </div>
+      </section>
+
+      {/* ---- Follow ------------------------------------------------------- */}
+      <section aria-labelledby="follow-title" className="shell py-24 md:py-36">
+        <SectionHead
+          eyebrow="Segui il viaggio"
+          title="Quattro porte, la stessa storia."
+          intro={`${SITE.name} non vive in un posto solo. Ogni canale racconta una parte diversa, e nessuno racconta tutto.`}
+          id="follow-title"
+        />
+        <Doors />
+      </section>
+
+      <Tripsters />
+    </>
+  );
+}
