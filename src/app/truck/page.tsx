@@ -62,12 +62,14 @@ export default function TruckPage() {
       </PageHero>
 
       {/* ---- As collected -------------------------------------------------- */}
-      <section aria-labelledby="collected-title" className="shell py-16 md:py-24">
+      <section aria-labelledby="collected-title" className="on-light py-16 md:py-24">
+        <div className="shell">
         <SectionHead
           eyebrow="Come lo abbiamo ritirato"
           title="Rosso, con le serrande ancora piene."
           intro="Tre fotografie fatte il giorno del ritiro, davanti alla caserma. È l'unica versione di questo camion che non torna più."
           id="collected-title"
+          motion="wipe"
         />
         <ul className="grid gap-4 md:grid-cols-3">
           {[
@@ -75,7 +77,7 @@ export default function TruckPage() {
             { src: "/media/truck-side.webp", code: "02 · Fianco", alt: "Il fianco del MAN 12.232: tre serrande in alluminio, la fascia gialla e le scale sul tetto" },
             { src: "/media/truck-rear.webp", code: "03 · Coda", alt: "Il retro del MAN 12.232 con le serrande, la scala posteriore e il gancio di traino" },
           ].map((photo, i) => (
-            <li key={photo.src} data-reveal="up" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+            <li key={photo.src} data-reveal="auto" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
               <Photo
                 src={photo.src}
                 alt={photo.alt}
@@ -86,6 +88,7 @@ export default function TruckPage() {
             </li>
           ))}
         </ul>
+        </div>
       </section>
 
       {/* ---- Cutaway ------------------------------------------------------ */}
@@ -95,6 +98,7 @@ export default function TruckPage() {
           title="Otto pezzi, otto decisioni."
           intro="Niente di quello che c'è sopra questo camion è capitato per caso. Ogni scelta ha una ragione, e quasi tutte hanno anche un errore alle spalle."
           id="parts-title"
+          motion="zoom"
         />
         <TruckExplorer />
       </section>
@@ -103,13 +107,14 @@ export default function TruckPage() {
       <BuildTrack />
 
       {/* ---- Specifications ------------------------------------------------ */}
-      <section aria-labelledby="specs-title" className="shell py-20 md:py-32">
-        <div className="grid gap-12 md:grid-cols-12">
+      <section aria-labelledby="specs-title" className="on-light py-20 md:py-32">
+        <div className="shell grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <SectionHead
               eyebrow="Scheda tecnica"
               title="I numeri, senza retorica."
               id="specs-title"
+              motion="tilt"
             />
             <p className="t-body t-dim text-sm">
               Le cifre che contano davvero in viaggio non sono la potenza o la velocità massima.
@@ -119,15 +124,15 @@ export default function TruckPage() {
 
             <dl className="mt-10 grid grid-cols-2 gap-8">
               <div>
-                <dt className="t-mono-sm text-smoke">Autonomia acqua</dt>
-                <dd className="t-display text-5xl text-signal">
-                  <Counter to={14} /> <span className="text-2xl text-smoke">giorni</span>
+                <dt className="t-mono-sm text-[var(--fg-dim)]">Autonomia acqua</dt>
+                <dd className="t-display text-5xl text-[var(--accent)]">
+                  <Counter to={14} /> <span className="text-2xl text-[var(--fg-dim)]">giorni</span>
                 </dd>
               </div>
               <div>
-                <dt className="t-mono-sm text-smoke">Autonomia gasolio</dt>
-                <dd className="t-display text-5xl text-ash">
-                  <Counter to={1200} /> <span className="text-2xl text-smoke">km</span>
+                <dt className="t-mono-sm text-[var(--fg-dim)]">Autonomia gasolio</dt>
+                <dd className="t-display text-5xl text-[var(--fg)]">
+                  <Counter to={1200} /> <span className="text-2xl text-[var(--fg-dim)]">km</span>
                 </dd>
               </div>
             </dl>
@@ -142,8 +147,8 @@ export default function TruckPage() {
                   data-reveal="wipe"
                   style={{ ["--reveal-delay" as string]: `${i * 50}ms` }}
                 >
-                  <dt className="t-mono text-smoke">{spec.label}</dt>
-                  <dd className="t-mono text-ash">{spec.value}</dd>
+                  <dt className="t-mono text-[var(--fg-dim)]">{spec.label}</dt>
+                  <dd className="t-mono text-[var(--fg)]">{spec.value}</dd>
                 </div>
               ))}
             </dl>

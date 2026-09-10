@@ -70,8 +70,8 @@ export function EasterEggs() {
         aria-hidden={!idle}
         className={`pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[var(--gutter)] z-[93] max-w-[15rem] text-right transition-opacity duration-1000 ${idle ? "opacity-100" : "opacity-0"}`}
       >
-        <p className="t-mono-sm text-smoke">Il motore è ancora caldo.</p>
-        <p className="t-mono-sm text-signal/70">Ci sei ancora?</p>
+        <p className="t-mono-sm text-[var(--fg-dim)]">Il motore è ancora caldo.</p>
+        <p className="t-mono-sm text-[var(--accent)]">Ci sei ancora?</p>
       </div>
 
       {chapterZero && (
@@ -83,8 +83,8 @@ export function EasterEggs() {
           onClick={() => setChapterZero(false)}
         >
           <div className="max-w-2xl text-center">
-            <p className="t-mono text-signal">Capitolo 00 — mai filmato</p>
-            <p className="t-display t-huge mt-6 text-ash">
+            <p className="t-mono text-[var(--accent)]">Capitolo 00 — mai filmato</p>
+            <p className="t-display t-huge mt-6 text-[var(--fg)]">
               Una cucina.
               <br />
               Un martedì.
@@ -94,7 +94,7 @@ export function EasterEggs() {
               camion militari. Nessuno stava filmando. È l&apos;unica scena di tutta questa storia che
               non potremo mai mostrarvi.
             </p>
-            <p className="t-mono-sm mt-10 text-smoke">Premi un punto qualsiasi per tornare sulla strada</p>
+            <p className="t-mono-sm mt-10 text-[var(--fg-dim)]">Premi un punto qualsiasi per tornare sulla strada</p>
           </div>
         </div>
       )}

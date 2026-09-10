@@ -27,15 +27,15 @@ export default function StoriesPage() {
 
       {/* An editorial index: the first story runs full width, the rest pair up.
           Nothing here is a grid of equal cards. */}
-      <section className="shell py-16 md:py-24">
-        <ul>
+      <section className="on-light py-16 md:py-24">
+        <ul className="shell block">
           {STORIES.map((story, i) => {
             const wide = i === 0 || i === 3;
             return (
               <li
                 key={story.slug}
-                className={`border-t border-ash/12 ${wide ? "" : "md:inline-block md:w-1/2 md:align-top"}`}
-                data-reveal="up"
+                className={`border-t border-[var(--rule)] ${wide ? "" : "md:inline-block md:w-1/2 md:align-top"}`}
+                data-reveal="auto"
                 style={{ ["--reveal-delay" as string]: `${(i % 3) * 80}ms` }}
               >
                 <Link
@@ -60,21 +60,21 @@ export default function StoriesPage() {
 
                   <div className={wide ? "md:col-span-6 md:col-start-7" : ""}>
                     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <span className="t-mono text-signal">{CATEGORY_LABEL[story.category]}</span>
-                      <span className="t-mono-sm text-smoke">
+                      <span className="t-mono text-[var(--accent)]">{CATEGORY_LABEL[story.category]}</span>
+                      <span className="t-mono-sm text-[var(--fg-dim)]">
                         {story.place} · {story.date}
                         {story.duration ? ` · ${story.duration}` : ""}
                       </span>
                     </div>
                     <h2
-                      className={`t-display mt-4 text-ash transition-colors duration-300 group-hover:text-signal ${
+                      className={`t-display mt-4 text-[var(--fg)] transition-colors duration-300 group-hover:text-[var(--accent)] ${
                         wide ? "t-large" : "t-medium"
                       }`}
                     >
                       {story.title}
                     </h2>
                     <p className="t-body t-dim mt-4 text-sm">{story.standfirst}</p>
-                    <span className="link t-mono mt-5 inline-block text-smoke transition-colors group-hover:text-signal">
+                    <span className="link t-mono mt-5 inline-block text-[var(--fg-dim)] transition-colors group-hover:text-[var(--accent)]">
                       Leggi →
                     </span>
                   </div>

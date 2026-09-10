@@ -52,8 +52,8 @@ export function TruckExplorer() {
                 aria-hidden="true"
                 className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   activeId === hotspot.id
-                    ? "scale-110 border-signal bg-signal text-ink"
-                    : "border-ash/40 bg-ink/70 text-smoke group-hover:border-signal group-hover:text-signal"
+                    ? "scale-110 border-[var(--accent)] bg-[var(--accent)] text-ink"
+                    : "border-[var(--rule-strong)] bg-ink/70 text-[var(--fg-dim)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
                 }`}
               >
                 <span className="t-mono-sm">{hotspot.code}</span>
@@ -62,20 +62,20 @@ export function TruckExplorer() {
           ))}
         </div>
 
-        <p className="t-mono-sm mt-4 text-smoke">
+        <p className="t-mono-sm mt-4 text-[var(--fg-dim)]">
           Passa sopra i punti per esplorare. Tocca per fissare.
         </p>
       </div>
 
       {/* The panel never moves, so the eye never has to hunt for the answer. */}
       <div className="lg:col-span-5">
-        <div className="border-t border-ash/15 pt-6">
+        <div className="border-t border-[var(--rule)] pt-6">
           <div className="flex items-baseline gap-4">
-            <span className="t-mono text-signal">{active.code}</span>
-            <h3 className="t-display t-medium text-ash">{active.label}</h3>
+            <span className="t-mono text-[var(--accent)]">{active.code}</span>
+            <h3 className="t-display t-medium text-[var(--fg)]">{active.label}</h3>
           </div>
 
-          <p key={`${active.id}-summary`} className="t-lead mt-5 text-ash">
+          <p key={`${active.id}-summary`} className="t-lead mt-5 text-[var(--fg)]">
             {active.summary}
           </p>
           <p key={`${active.id}-detail`} className="t-body t-dim mt-5 text-sm">
@@ -83,7 +83,7 @@ export function TruckExplorer() {
           </p>
 
           {active.spec && (
-            <p className="t-mono mt-7 border-t border-ash/12 pt-4 text-smoke">{active.spec}</p>
+            <p className="t-mono mt-7 border-t border-[var(--rule)] pt-4 text-[var(--fg-dim)]">{active.spec}</p>
           )}
         </div>
 
@@ -98,8 +98,8 @@ export function TruckExplorer() {
                 aria-pressed={pinned === hotspot.id}
                 className={`t-mono-sm rounded-full border px-3 py-1.5 transition-colors duration-300 ${
                   activeId === hotspot.id
-                    ? "border-signal text-signal"
-                    : "border-ash/15 text-smoke hover:border-ash/40 hover:text-ash"
+                    ? "border-[var(--accent)] text-[var(--accent)]"
+                    : "border-[var(--rule)] text-[var(--fg-dim)] hover:border-[var(--rule-strong)] hover:text-[var(--fg)]"
                 }`}
               >
                 {hotspot.label}

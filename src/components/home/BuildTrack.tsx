@@ -17,9 +17,9 @@ import { SplitText } from "@/components/ui/SplitText";
  */
 
 const STATUS: Record<BuildPhase["status"], { label: string; className: string }> = {
-  done: { label: "Fatto", className: "text-smoke border-ash/20" },
-  now: { label: "In corso", className: "text-signal border-signal/50" },
-  next: { label: "Prossimo", className: "text-smoke border-ash/12" },
+  done: { label: "Fatto", className: "text-[var(--fg-dim)] border-[var(--rule-strong)]" },
+  now: { label: "In corso", className: "text-[var(--accent)] border-[var(--accent)]" },
+  next: { label: "Prossimo", className: "text-[var(--fg-dim)] border-[var(--rule)]" },
 };
 
 function Panel({ phase }: { phase: BuildPhase }) {
@@ -28,19 +28,19 @@ function Panel({ phase }: { phase: BuildPhase }) {
   return (
     // `--line` fixes the height of the timeline rail in absolute terms, so
     // every panel hangs its content off the same line whatever its length.
-    <article className="relative flex h-full w-[84vw] flex-col border-l border-ash/12 px-6 pb-20 pt-[calc(var(--line)+2.5rem)] [--line:4.5rem] sm:w-[62vw] lg:w-[38vw] lg:px-12 lg:[--line:24vh]">
+    <article className="relative flex h-full w-[84vw] flex-col border-l border-[var(--rule)] px-6 pb-20 pt-[calc(var(--line)+2.5rem)] [--line:4.5rem] sm:w-[62vw] lg:w-[38vw] lg:px-12 lg:[--line:24vh]">
       {/* The rail itself: one continuous line with a node at every phase. */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-[var(--line)] h-px bg-ash/12" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-[var(--line)] h-px bg-[var(--rule)]" />
       <div
         aria-hidden="true"
         className={`absolute left-0 top-[var(--line)] h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border ${
-          phase.status === "next" ? "border-ash/40 bg-ink" : "border-signal bg-signal"
+          phase.status === "next" ? "border-[var(--rule-strong)] bg-[var(--surface)]" : "border-[var(--accent)] bg-[var(--accent)]"
         }`}
       />
       {phase.status === "now" && (
         <span
           aria-hidden="true"
-          className="wm-ping absolute left-0 top-[var(--line)] h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-signal"
+          className="wm-ping absolute left-0 top-[var(--line)] h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--accent)]"
         />
       )}
 
@@ -48,41 +48,41 @@ function Panel({ phase }: { phase: BuildPhase }) {
           lower half of the panel without asking to be read. */}
       <span
         aria-hidden="true"
-        className="t-display pointer-events-none absolute bottom-2 right-4 text-[9rem] leading-[0.7] text-ash/[0.045] lg:right-10 lg:text-[13rem]"
+        className="t-display pointer-events-none absolute bottom-2 right-4 text-[9rem] leading-[0.7] text-[var(--fg)]/[0.045] lg:right-10 lg:text-[13rem]"
       >
         {phase.code}
       </span>
 
       <div className="relative">
         <div className="flex items-baseline gap-4">
-          <span className="t-mono text-signal">{phase.code}</span>
-          <span className="t-mono text-smoke">{phase.when}</span>
+          <span className="t-mono text-[var(--accent)]">{phase.code}</span>
+          <span className="t-mono text-[var(--fg-dim)]">{phase.when}</span>
           <span className={`stamp t-mono-sm ml-auto ${status.className}`}>{status.label}</span>
         </div>
 
-        <h3 className="t-display t-medium mt-5 text-ash">{phase.title}</h3>
+        <h3 className="t-display t-medium mt-5 text-[var(--fg)]">{phase.title}</h3>
         <p className="t-body t-dim mt-4 text-sm">{phase.body}</p>
 
         <dl className="mt-7">
           <div className="field">
             <dt className="t-mono-sm shrink-0 text-rust">Problema</dt>
-            <dd className="max-w-[30ch] text-right text-sm text-smoke">{phase.problem}</dd>
+            <dd className="max-w-[30ch] text-right text-sm text-[var(--fg-dim)]">{phase.problem}</dd>
           </div>
           <div className="field">
-            <dt className="t-mono-sm shrink-0 text-signal">Soluzione</dt>
-            <dd className="max-w-[30ch] text-right text-sm text-smoke">{phase.solution}</dd>
+            <dt className="t-mono-sm shrink-0 text-[var(--accent)]">Soluzione</dt>
+            <dd className="max-w-[30ch] text-right text-sm text-[var(--fg-dim)]">{phase.solution}</dd>
           </div>
         </dl>
 
         {phase.progress > 0 && phase.progress < 100 && (
           <div className="mt-6 flex items-center gap-3">
-            <span className="relative h-px flex-1 bg-ash/15">
+            <span className="relative h-px flex-1 bg-[var(--rule)]">
               <span
-                className="absolute inset-y-0 left-0 bg-signal"
+                className="absolute inset-y-0 left-0 bg-[var(--accent)]"
                 style={{ width: `${phase.progress}%` }}
               />
             </span>
-            <span className="t-mono-sm text-signal">{phase.progress}%</span>
+            <span className="t-mono-sm text-[var(--accent)]">{phase.progress}%</span>
           </div>
         )}
       </div>
@@ -104,8 +104,8 @@ export function BuildTrack() {
 
   const title = (
     <>
-      <p className="t-mono text-signal">La costruzione</p>
-      <h2 className="t-display t-large mt-6 max-w-[12ch] text-ash">
+      <p className="t-mono text-[var(--accent)]">La costruzione</p>
+      <h2 className="t-display t-large mt-6 max-w-[12ch] text-[var(--fg)]">
         <SplitText as="span" stagger={80}>
           Da camion dei pompieri a casa.
         </SplitText>
@@ -120,7 +120,7 @@ export function BuildTrack() {
 
   if (!pinned) {
     return (
-      <section aria-labelledby="build-title" className="border-y border-ash/12 bg-void py-24">
+      <section aria-labelledby="build-title" className="on-light border-y border-[var(--rule)] py-24">
         <div className="shell">
           <header id="build-title" className="mb-12">
             {title}
@@ -137,7 +137,7 @@ export function BuildTrack() {
     <section
       ref={section}
       aria-labelledby="build-title"
-      className="relative border-y border-ash/12 bg-void [--p:0] [--travel:0]"
+      className="on-light relative border-y border-[var(--rule)] [--p:0] [--travel:0]"
     >
       <div className="sticky top-0 flex h-svh items-stretch overflow-hidden">
         <div
@@ -147,7 +147,7 @@ export function BuildTrack() {
           {/* The section title travels with everything else. */}
           <div className="flex w-[46vw] shrink-0 flex-col justify-center px-[var(--gutter)]">
             <div id="build-title">{title}</div>
-            <p className="t-mono-sm mt-10 flex items-center gap-3 text-smoke">
+            <p className="t-mono-sm mt-10 flex items-center gap-3 text-[var(--fg-dim)]">
               <span aria-hidden="true">→</span> Continua a scorrere
             </p>
           </div>
@@ -158,8 +158,8 @@ export function BuildTrack() {
             </div>
           ))}
 
-          <div className="flex w-[30vw] shrink-0 items-center border-l border-ash/12 px-12">
-            <p className="t-display t-medium max-w-[10ch] text-smoke">
+          <div className="flex w-[30vw] shrink-0 items-center border-l border-[var(--rule)] px-12">
+            <p className="t-display t-medium max-w-[10ch] text-[var(--fg-dim)]">
               E poi la strada.
             </p>
           </div>
@@ -168,9 +168,9 @@ export function BuildTrack() {
         {/* How far along the track you are, in the axis you are travelling. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-ash/12"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[var(--rule)]"
         >
-          <span className="absolute inset-y-0 left-0 bg-signal [width:calc(var(--p)*100%)]" />
+          <span className="absolute inset-y-0 left-0 bg-[var(--accent)] [width:calc(var(--p)*100%)]" />
         </div>
       </div>
     </section>

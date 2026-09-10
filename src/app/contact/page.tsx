@@ -26,10 +26,10 @@ export default function ContactPage() {
         ]}
       />
 
-      <section className="shell py-16 md:py-24">
-        <div className="grid gap-10 md:grid-cols-12">
+      <section className="on-light py-16 md:py-24">
+        <div className="shell grid gap-10 md:grid-cols-12">
           <div className="md:col-span-6">
-            <p className="t-display t-large text-ash" data-reveal="mask">
+            <p className="t-display t-large text-[var(--fg)]" data-reveal="mask">
               Tre cose per cui vale la pena scrivere.
             </p>
             <ul className="mt-10">
@@ -49,11 +49,11 @@ export default function ContactPage() {
               ].map((item, i) => (
                 <li
                   key={item.title}
-                  className="border-t border-ash/12 py-6"
-                  data-reveal="up"
+                  className="border-t border-[var(--rule)] py-6"
+                  data-reveal="auto"
                   style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}
                 >
-                  <h2 className="t-display text-2xl text-ash">{item.title}</h2>
+                  <h2 className="t-display text-2xl text-[var(--fg)]">{item.title}</h2>
                   <p className="t-body t-dim mt-3 text-sm">{item.body}</p>
                 </li>
               ))}
@@ -61,12 +61,12 @@ export default function ContactPage() {
           </div>
 
           <div className="md:col-span-5 md:col-start-8">
-            <div className="border border-ash/15 p-8">
-              <p className="t-mono text-smoke">Indirizzo</p>
+            <div className="border border-[var(--rule)] p-8">
+              <p className="t-mono text-[var(--fg-dim)]">Indirizzo</p>
               <a
                 href={EMAIL.href}
                 data-cue="Scrivi"
-                className="t-display t-medium mt-3 block break-words text-ash transition-colors hover:text-signal"
+                className="t-display t-medium mt-3 block break-words text-[var(--fg)] transition-colors hover:text-[var(--accent)]"
               >
                 {EMAIL.handle}
               </a>
@@ -79,8 +79,8 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section aria-labelledby="doors-title" className="shell border-t border-ash/12 py-16 md:py-24">
-        <h2 id="doors-title" className="t-display t-large mb-10 text-ash">
+      <section aria-labelledby="doors-title" className="shell border-t border-[var(--rule)] py-16 md:py-24">
+        <h2 id="doors-title" className="t-display t-large mb-10 text-[var(--fg)]">
           Oppure passa da una di queste.
         </h2>
         <Doors />

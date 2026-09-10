@@ -65,7 +65,7 @@ export function JourneyExplorer() {
 
   return (
     <div ref={stage} tabIndex={-1} className="outline-none">
-      <div className="relative overflow-hidden border-y border-ash/12 bg-void">
+      <div className="relative overflow-hidden border-y border-[var(--rule)] bg-void">
         <WorldMap
           stops={STOPS}
           selectedId={stop.id}
@@ -83,10 +83,10 @@ export function JourneyExplorer() {
 
         {/* Read-out over the map, the way a chart plotter labels a fix. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-[var(--gutter)]">
-          <p className="t-mono text-signal">
+          <p className="t-mono text-[var(--accent)]">
             {stop.code} · {stop.name}
           </p>
-          <p className="t-mono text-right text-smoke">
+          <p className="t-mono text-right text-[var(--fg-dim)]">
             {stop.lat.toFixed(4)}° N
             <br />
             {stop.lon.toFixed(4)}° E
@@ -94,7 +94,7 @@ export function JourneyExplorer() {
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-[var(--gutter)]">
-          <p className="t-mono-sm text-smoke">
+          <p className="t-mono-sm text-[var(--fg-dim)]">
             Trascina, scorri o usa ← → per muoverti lungo il percorso
           </p>
           <div className="pointer-events-auto flex gap-2">
@@ -103,7 +103,7 @@ export function JourneyExplorer() {
               onClick={() => move(-1)}
               disabled={index === 0}
               aria-label="Tappa precedente"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-ash/20 bg-ink/60 backdrop-blur-sm transition-colors hover:border-signal hover:text-signal disabled:opacity-25"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-ink/60 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-25"
             >
               <span aria-hidden="true">←</span>
             </button>
@@ -112,7 +112,7 @@ export function JourneyExplorer() {
               onClick={() => move(1)}
               disabled={index === STOPS.length - 1}
               aria-label="Tappa successiva"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-ash/20 bg-ink/60 backdrop-blur-sm transition-colors hover:border-signal hover:text-signal disabled:opacity-25"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-ink/60 backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-25"
             >
               <span aria-hidden="true">→</span>
             </button>
@@ -125,17 +125,17 @@ export function JourneyExplorer() {
         <div className="md:col-span-6">
           <div key={stop.id} className="animate-[stop-in_600ms_cubic-bezier(0.16,1,0.3,1)_both]">
             <div className="flex flex-wrap items-baseline gap-4">
-              <span className="t-mono text-signal">Tappa {stop.code}</span>
+              <span className="t-mono text-[var(--accent)]">Tappa {stop.code}</span>
               <span className="stamp t-mono-sm">{STATUS_LABEL[stop.status]}</span>
-              <span className="t-mono ml-auto text-smoke">{stop.iso}</span>
+              <span className="t-mono ml-auto text-[var(--fg-dim)]">{stop.iso}</span>
             </div>
 
-            <h2 className="t-display t-large mt-5 text-ash">{stop.name}</h2>
-            <p className="t-mono mt-2 text-smoke">{stop.country}</p>
+            <h2 className="t-display t-large mt-5 text-[var(--fg)]">{stop.name}</h2>
+            <p className="t-mono mt-2 text-[var(--fg-dim)]">{stop.country}</p>
             <p className="t-body t-lead t-dim mt-6">{stop.note}</p>
 
             {story && (
-              <Link href={`/stories/${story.slug}/`} className="link t-mono mt-7 inline-block text-signal" data-cue="Leggi">
+              <Link href={`/stories/${story.slug}/`} className="link t-mono mt-7 inline-block text-[var(--accent)]" data-cue="Leggi">
                 Leggi la storia di questa tappa →
               </Link>
             )}
@@ -145,20 +145,20 @@ export function JourneyExplorer() {
         <div className="md:col-span-4 md:col-start-9">
           <dl>
             <div className="field">
-              <dt className="t-mono-sm text-smoke">Dal km 0</dt>
-              <dd className="t-mono text-ash">{formatNumber(stop.km)} km</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Dal km 0</dt>
+              <dd className="t-mono text-[var(--fg)]">{formatNumber(stop.km)} km</dd>
             </div>
             <div className="field">
-              <dt className="t-mono-sm text-smoke">Latitudine</dt>
-              <dd className="t-mono text-ash">{stop.lat.toFixed(4)}°</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Latitudine</dt>
+              <dd className="t-mono text-[var(--fg)]">{stop.lat.toFixed(4)}°</dd>
             </div>
             <div className="field">
-              <dt className="t-mono-sm text-smoke">Longitudine</dt>
-              <dd className="t-mono text-ash">{stop.lon.toFixed(4)}°</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Longitudine</dt>
+              <dd className="t-mono text-[var(--fg)]">{stop.lon.toFixed(4)}°</dd>
             </div>
             <div className="field">
-              <dt className="t-mono-sm text-smoke">Tappa</dt>
-              <dd className="t-mono text-ash">
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Tappa</dt>
+              <dd className="t-mono text-[var(--fg)]">
                 {index + 1} di {STOPS.length}
               </dd>
             </div>
@@ -171,7 +171,7 @@ export function JourneyExplorer() {
         ref={strip}
         role="tablist"
         aria-label="Tappe del percorso"
-        className="rail flex gap-3 border-t border-ash/12 px-[var(--gutter)] py-5 [scroll-padding-inline:var(--gutter)]"
+        className="rail flex gap-3 border-t border-[var(--rule)] px-[var(--gutter)] py-5 [scroll-padding-inline:var(--gutter)]"
       >
         {STOPS.map((item, i) => (
           <button
@@ -183,21 +183,21 @@ export function JourneyExplorer() {
               track({ name: "stop_open", stop: item.id });
             }}
             className={`group shrink-0 border-t-2 pt-3 text-left transition-colors duration-300 ${
-              i === index ? "border-signal" : "border-ash/15 hover:border-ash/40"
+              i === index ? "border-[var(--accent)]" : "border-[var(--rule)] hover:border-[var(--rule-strong)]"
             }`}
             style={{ width: "10.5rem" }}
           >
-            <span className={`t-mono-sm block ${i === index ? "text-signal" : "text-smoke"}`}>
+            <span className={`t-mono-sm block ${i === index ? "text-[var(--accent)]" : "text-[var(--fg-dim)]"}`}>
               {item.code}
             </span>
             <span
               className={`t-display mt-1 block text-xl transition-colors duration-300 ${
-                i === index ? "text-ash" : "text-smoke group-hover:text-ash"
+                i === index ? "text-[var(--fg)]" : "text-[var(--fg-dim)] group-hover:text-[var(--fg)]"
               }`}
             >
               {item.name}
             </span>
-            <span className="t-mono-sm mt-1 block text-smoke">{formatNumber(item.km)} km</span>
+            <span className="t-mono-sm mt-1 block text-[var(--fg-dim)]">{formatNumber(item.km)} km</span>
           </button>
         ))}
       </div>

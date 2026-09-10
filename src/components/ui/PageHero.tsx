@@ -24,7 +24,7 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-ash/12 pb-12 pt-32 md:pb-16 md:pt-44">
+    <header className="relative overflow-hidden border-b border-[var(--rule)] pb-12 pt-32 md:pb-16 md:pt-44">
       {children && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {children}
@@ -33,11 +33,11 @@ export function PageHero({
 
       <div className="shell relative">
         <div className="flex items-center gap-4" data-reveal="fade">
-          <span className="t-mono text-signal">{eyebrow}</span>
-          <span className="h-px flex-1 bg-ash/15" />
+          <span className="t-mono text-[var(--accent)]">{eyebrow}</span>
+          <span className="h-px flex-1 bg-[var(--rule)]" />
         </div>
 
-        <h1 className="t-display t-huge mt-6 max-w-[16ch] text-ash">
+        <h1 className="t-display t-huge mt-6 max-w-[16ch] text-[var(--fg)]">
           <SplitText as="span" stagger={80}>
             {title}
           </SplitText>
@@ -54,11 +54,11 @@ export function PageHero({
         )}
 
         {readout && readout.length > 0 && (
-          <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-ash/12 pt-5" data-reveal="up">
+          <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-[var(--rule)] pt-5" data-reveal="up">
             {readout.map((item) => (
               <div key={item.label}>
-                <dt className="t-mono-sm text-smoke">{item.label}</dt>
-                <dd className="t-mono text-ash">{item.value}</dd>
+                <dt className="t-mono-sm text-[var(--fg-dim)]">{item.label}</dt>
+                <dd className="t-mono text-[var(--fg)]">{item.value}</dd>
               </div>
             ))}
           </dl>

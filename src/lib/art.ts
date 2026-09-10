@@ -38,29 +38,29 @@ type Palette = {
 
 const PALETTES: Record<Mood, Palette> = {
   dusk: {
-    sky: ["#0f1213", "#2a1d12", "#5e3308"],
-    ridges: ["#45351f", "#34281a", "#252017", "#181613", "#0e0d0c"],
+    sky: ["#1d2226", "#4a3018", "#a05c10"],
+    ridges: ["#6b5330", "#4e3d25", "#372c1d", "#231d15", "#12100d"],
     disc: "#da6e00",
     discGlow: "#a8451a",
     motes: "#da6e00",
   },
   dust: {
-    sky: ["#242220", "#4c453b", "#95897a"],
-    ridges: ["#7a7164", "#5c5448", "#413b33", "#292522", "#171514"],
-    disc: "#e6dcc8",
+    sky: ["#3a3630", "#7a6d59", "#c4b295"],
+    ridges: ["#9c9080", "#776d5e", "#544c41", "#35302a", "#1c1a17"],
+    disc: "#f2ead9",
     discGlow: "#da6e00",
     motes: "#c8c8c7",
   },
   steel: {
-    sky: ["#0f1213", "#232b2f", "#454f55"],
-    ridges: ["#444f55", "#333c41", "#252c2f", "#171c1e", "#0d1012"],
+    sky: ["#1b2226", "#3b4950", "#71858e"],
+    ridges: ["#68787f", "#4c5a60", "#374146", "#232a2d", "#12171a"],
     disc: "#c8c8c7",
     discGlow: "#8a8a88",
     motes: "#8a8a88",
   },
   night: {
-    sky: ["#06080a", "#0b0f12", "#1a2328"],
-    ridges: ["#1f282d", "#161d21", "#101517", "#0b0e10", "#070809"],
+    sky: ["#0d1319", "#1a2530", "#33465a"],
+    ridges: ["#38495a", "#27333f", "#1a222a", "#10161b", "#090c0f"],
     disc: "#c8c8c7",
     discGlow: "#da6e00",
     motes: "#c8c8c7",
@@ -149,7 +149,7 @@ export function makeStill(seed: number, mood: Mood): Still {
       x2: Math.round(disc.x + spread * STILL_WIDTH),
       y2: STILL_HEIGHT,
       w: Math.round(12 + rnd() * 54),
-      o: Math.round((0.03 + rnd() * 0.06) * 1000) / 1000,
+      o: Math.round((0.05 + rnd() * 0.09) * 1000) / 1000,
     });
   }
 
@@ -162,7 +162,7 @@ export function makeStill(seed: number, mood: Mood): Still {
       x: Math.round(rnd() * STILL_WIDTH),
       y: Math.round(y),
       r: Math.round((0.7 + rnd() * 1.9) * 10) / 10,
-      o: Math.round((0.1 + rnd() * 0.4) * 100) / 100,
+      o: Math.round((0.18 + rnd() * 0.45) * 100) / 100,
     });
   }
 

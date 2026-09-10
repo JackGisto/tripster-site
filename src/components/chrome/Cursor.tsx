@@ -88,12 +88,12 @@ export function Cursor() {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[120] hidden [@media(hover:hover)_and_(pointer:fine)]:block">
       <div
         ref={dot}
-        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-signal opacity-0 transition-opacity duration-300"
+        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-[var(--accent)] opacity-0 transition-opacity duration-300"
       />
       <div
         ref={ring}
         data-mode="idle"
-        className="group fixed left-0 top-0 flex items-center justify-center rounded-full border border-ash/45 opacity-0 transition-[width,height,background-color,border-color,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] data-[mode=idle]:h-9 data-[mode=idle]:w-9 data-[mode=active]:h-14 data-[mode=active]:w-14 data-[mode=active]:border-signal data-[mode=label]:h-20 data-[mode=label]:w-20 data-[mode=label]:border-transparent data-[mode=label]:bg-signal"
+        className="group fixed left-0 top-0 flex items-center justify-center rounded-full border border-[var(--rule-strong)] opacity-0 transition-[width,height,background-color,border-color,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] data-[mode=idle]:h-9 data-[mode=idle]:w-9 data-[mode=active]:h-14 data-[mode=active]:w-14 data-[mode=active]:border-[var(--accent)] data-[mode=label]:h-20 data-[mode=label]:w-20 data-[mode=label]:border-transparent data-[mode=label]:bg-[var(--accent)]"
       >
         <span
           ref={label}

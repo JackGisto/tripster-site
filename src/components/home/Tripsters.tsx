@@ -23,32 +23,32 @@ export function Tripsters() {
     <section
       id="tripsters"
       aria-labelledby="tripsters-title"
-      className="relative overflow-hidden border-y border-ash/12 bg-void py-24 md:py-40"
+      className="on-light relative overflow-hidden border-y border-[var(--rule)] py-24 md:py-40"
     >
       {/* A quiet contour ridge behind the invitation. */}
       <svg
         viewBox="0 0 1600 300"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
       >
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <path
             key={i}
             d={`M0 ${104 + i * 34} q200 ${-24 - i * 7} 400 0 t400 0 t400 0 t400 0`}
             fill="none"
-            stroke="#da6e00"
+            stroke="var(--accent)"
             strokeWidth="1"
           />
         ))}
       </svg>
 
       <div className="shell relative">
-        <p className="t-mono text-signal" data-reveal="fade">
+        <p className="t-mono text-[var(--accent)]" data-reveal="fade">
           La community
         </p>
 
-        <h2 id="tripsters-title" className="t-display t-huge mt-6 max-w-[14ch] text-ash">
+        <h2 id="tripsters-title" className="t-display t-huge mt-6 max-w-[14ch] text-[var(--fg)]">
           <SplitText as="span" stagger={70}>
             Non serve essere sul camion per essere parte del viaggio.
           </SplitText>
@@ -73,10 +73,10 @@ export function Tripsters() {
               method="post"
               encType="text/plain"
               onSubmit={() => track({ name: "enter_journey", from: "tripsters" })}
-              className="border-t border-ash/15"
+              className="border-t border-[var(--rule)]"
             >
               <div className="flex flex-wrap items-center gap-4 py-5">
-                <label htmlFor="tripster-email" className="t-mono shrink-0 text-smoke">
+                <label htmlFor="tripster-email" className="t-mono shrink-0 text-[var(--fg-dim)]">
                   La tua email
                 </label>
                 <input
@@ -88,33 +88,33 @@ export function Tripsters() {
                   placeholder="tu@esempio.it"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="min-w-0 flex-1 border-b border-ash/25 bg-transparent pb-2 text-lg text-ash outline-none transition-colors placeholder:text-smoke/60 focus:border-signal"
+                  className="min-w-0 flex-1 border-b border-[var(--rule-strong)] bg-transparent pb-2 text-lg text-[var(--fg)] outline-none transition-colors placeholder:text-[var(--fg-dim)] focus:border-[var(--accent)]"
                 />
                 <button type="submit" className="cta" data-cue="Entra">
                   Entra nel viaggio
                 </button>
               </div>
-              <p className="t-mono-sm pb-5 text-smoke">
+              <p className="t-mono-sm pb-5 text-[var(--fg-dim)]">
                 Nessun tracciamento. Nessuna cessione a terzi. Ci si cancella con una riga.
               </p>
             </form>
 
             <dl className="mt-10 grid grid-cols-3 gap-6">
               <div>
-                <dt className="t-mono-sm text-smoke">Giorni in officina</dt>
-                <dd className="t-display text-4xl text-ash md:text-5xl">
+                <dt className="t-mono-sm text-[var(--fg-dim)]">Giorni in officina</dt>
+                <dd className="t-display text-4xl text-[var(--fg)] md:text-5xl">
                   <Counter to={HUD.buildDays} />
                 </dd>
               </div>
               <div>
-                <dt className="t-mono-sm text-smoke">Paesi previsti</dt>
-                <dd className="t-display text-4xl text-ash md:text-5xl">
+                <dt className="t-mono-sm text-[var(--fg-dim)]">Paesi previsti</dt>
+                <dd className="t-display text-4xl text-[var(--fg)] md:text-5xl">
                   <Counter to={HUD.plannedCountries} />
                 </dd>
               </div>
               <div>
-                <dt className="t-mono-sm text-smoke">Km percorsi</dt>
-                <dd className="t-display text-4xl text-signal md:text-5xl">
+                <dt className="t-mono-sm text-[var(--fg-dim)]">Km percorsi</dt>
+                <dd className="t-display text-4xl text-[var(--accent)] md:text-5xl">
                   <Counter to={0} />
                 </dd>
               </div>

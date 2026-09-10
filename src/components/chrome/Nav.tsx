@@ -97,7 +97,7 @@ export function Nav() {
       <header
         ref={bar}
         data-state="clear"
-        className="group fixed inset-x-0 top-0 z-[100] transition-[background-color,backdrop-filter,border-color] duration-500 data-[state=solid]:border-b data-[state=solid]:border-ash/10 data-[state=solid]:bg-ink/75 data-[state=solid]:backdrop-blur-md"
+        className="group fixed inset-x-0 top-0 z-[100] transition-[background-color,backdrop-filter,border-color] duration-500 data-[state=solid]:border-b data-[state=solid]:border-[var(--rule)] data-[state=solid]:bg-ink/75 data-[state=solid]:backdrop-blur-md"
       >
         <div className="flex items-center justify-between gap-4 px-[var(--gutter)] py-4 md:py-5">
           <Link
@@ -121,7 +121,7 @@ export function Nav() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className="t-mono opacity-0 transition-all duration-500 group-data-[state=solid]:opacity-100 hover:text-signal aria-[current=page]:text-signal"
+                  className="t-mono opacity-0 transition-all duration-500 group-data-[state=solid]:opacity-100 hover:text-[var(--accent)] aria-[current=page]:text-[var(--accent)]"
                 >
                   {item.label}
                 </Link>
@@ -152,7 +152,7 @@ export function Nav() {
         <div
           ref={progress}
           aria-hidden="true"
-          className="h-px origin-left scale-x-0 bg-signal opacity-0 transition-opacity duration-500 group-data-[state=solid]:opacity-100"
+          className="h-px origin-left scale-x-0 bg-[var(--accent)] opacity-0 transition-opacity duration-500 group-data-[state=solid]:opacity-100"
         />
       </header>
 
@@ -183,11 +183,11 @@ export function Nav() {
         </div>
 
         <div className="relative shell max-h-svh w-full overflow-y-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-20 md:pt-24">
-          <ul className="mb-8 border-t border-ash/10">
+          <ul className="mb-8 border-t border-[var(--rule)]">
             {NAV.map((item, i) => {
               const active = pathname.startsWith(item.href);
               return (
-                <li key={item.href} className="border-b border-ash/10">
+                <li key={item.href} className="border-b border-[var(--rule)]">
                   <Link
                     href={item.href}
                     onPointerEnter={() => setHover(item.href)}
@@ -196,15 +196,15 @@ export function Nav() {
                     className="group/item flex items-baseline gap-4 py-2 md:gap-8 md:py-2.5"
                     style={{ transitionDelay: `${80 + i * 45}ms` }}
                   >
-                    <span className="t-mono-sm w-6 shrink-0 text-smoke transition-colors group-hover/item:text-signal">
+                    <span className="t-mono-sm w-6 shrink-0 text-[var(--fg-dim)] transition-colors group-hover/item:text-[var(--accent)]">
                       {item.index}
                     </span>
                     <span
-                      className={`t-display t-medium flex-1 transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:translate-x-2 group-hover/item:text-signal ${active ? "text-signal" : ""}`}
+                      className={`t-display t-medium flex-1 transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:translate-x-2 group-hover/item:text-[var(--accent)] ${active ? "text-[var(--accent)]" : ""}`}
                     >
                       {item.label}
                     </span>
-                    <span className="t-mono hidden max-w-[18ch] text-right text-smoke md:block">
+                    <span className="t-mono hidden max-w-[18ch] text-right text-[var(--fg-dim)] md:block">
                       {item.hint}
                     </span>
                   </Link>
@@ -214,7 +214,7 @@ export function Nav() {
           </ul>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="t-mono text-smoke">{SITE.tagline}</p>
+            <p className="t-mono text-[var(--fg-dim)]">{SITE.tagline}</p>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {SOCIALS.filter((s) => s.key !== "email").map((s) => (
                 <li key={s.key}>
@@ -223,7 +223,7 @@ export function Nav() {
                     target="_blank"
                     rel="noreferrer noopener"
                     data-cue="Follow"
-                    className="t-mono link hover:text-signal"
+                    className="t-mono link hover:text-[var(--accent)]"
                   >
                     {s.label}
                   </a>

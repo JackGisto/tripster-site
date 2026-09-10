@@ -70,7 +70,7 @@ export default function HomePage() {
       </div>
 
       {/* ---- Ticker ------------------------------------------------------- */}
-      <div className="border-y border-ash/12 py-4">
+      <div className="on-light border-y border-[var(--rule)] py-4">
         <Marquee
           items={[
             HUD.truck,
@@ -95,14 +95,15 @@ export default function HomePage() {
           title="Ogni capitolo diventa un episodio."
           intro="YouTube è dove il racconto respira per intero: la costruzione, gli errori, le persone. Questo sito è l'archivio, il canale è il film."
           aside={
-            <Link href="/videos/" className="link t-mono text-smoke hover:text-signal">
+            <Link href="/videos/" className="link t-mono text-[var(--fg-dim)] hover:text-[var(--accent)]">
               Tutti gli episodi
             </Link>
           }
           id="watch-title"
+          motion="wipe"
         />
 
-        <div data-reveal="up">
+        <div data-reveal="zoom">
           <Player episode={FEATURED_EPISODE} large />
         </div>
 
@@ -116,20 +117,23 @@ export default function HomePage() {
       </section>
 
       {/* ---- Stories ------------------------------------------------------ */}
-      <section aria-labelledby="stories-title" className="shell py-24 md:py-36">
-        <SectionHead
-          eyebrow="Storie dalla strada"
-          title="Il viaggio non è il paesaggio. Sono le persone."
-          intro="Documentari brevi e diari lunghi. Quello che succede quando ci si ferma abbastanza a lungo da farsi raccontare qualcosa."
-          id="stories-title"
-        />
-        <StoriesRail />
+      <section aria-labelledby="stories-title" className="on-light py-24 md:py-36">
+        <div className="shell">
+          <SectionHead
+            eyebrow="Storie dalla strada"
+            title="Il viaggio non è il paesaggio. Sono le persone."
+            intro="Documentari brevi e diari lunghi. Quello che succede quando ci si ferma abbastanza a lungo da farsi raccontare qualcosa."
+            id="stories-title"
+            motion="tilt"
+          />
+          <StoriesRail />
+        </div>
       </section>
 
       {/* ---- Map ---------------------------------------------------------- */}
       <section
         aria-labelledby="map-title"
-        className="relative overflow-hidden border-y border-ash/12 bg-void py-24 md:py-36"
+        className="relative overflow-hidden border-y border-[var(--rule)] bg-void py-24 md:py-36"
       >
         <div className="shell">
           <SectionHead
@@ -137,10 +141,11 @@ export default function HomePage() {
             title="Dodici paesi, tredicimila chilometri, zero certezze."
             intro={CURRENT_LEG.note}
             id="map-title"
+            motion="zoom"
           />
         </div>
 
-        <div className="relative" data-reveal="fade">
+        <div className="relative" data-reveal="zoom">
           <WorldMap still stops={STOPS} aspect={21 / 9} className="w-full" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void via-transparent to-void/60" />
         </div>
@@ -148,20 +153,20 @@ export default function HomePage() {
         <div className="shell mt-10 flex flex-wrap items-center justify-between gap-6">
           <dl className="flex flex-wrap gap-x-10 gap-y-4">
             <div>
-              <dt className="t-mono-sm text-smoke">Da</dt>
-              <dd className="t-mono text-ash">{CURRENT_LEG.from}</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Da</dt>
+              <dd className="t-mono text-[var(--fg)]">{CURRENT_LEG.from}</dd>
             </div>
             <div>
-              <dt className="t-mono-sm text-smoke">A</dt>
-              <dd className="t-mono text-ash">{CURRENT_LEG.to}</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">A</dt>
+              <dd className="t-mono text-[var(--fg)]">{CURRENT_LEG.to}</dd>
             </div>
             <div>
-              <dt className="t-mono-sm text-smoke">Tappe</dt>
-              <dd className="t-mono text-ash">{STOPS.length}</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Tappe</dt>
+              <dd className="t-mono text-[var(--fg)]">{STOPS.length}</dd>
             </div>
             <div>
-              <dt className="t-mono-sm text-smoke">Stato</dt>
-              <dd className="t-mono text-signal">Non ancora partiti</dd>
+              <dt className="t-mono-sm text-[var(--fg-dim)]">Stato</dt>
+              <dd className="t-mono text-[var(--accent)]">Non ancora partiti</dd>
             </div>
           </dl>
           <Link href="/journey/" className="cta cta--ghost" data-cue="Esplora">
@@ -177,6 +182,7 @@ export default function HomePage() {
           title="Quattro porte, la stessa storia."
           intro={`${SITE.name} non vive in un posto solo. Ogni canale racconta una parte diversa, e nessuno racconta tutto.`}
           id="follow-title"
+          motion="tilt-right"
         />
         <Doors />
       </section>

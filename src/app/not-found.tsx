@@ -20,8 +20,8 @@ export default function NotFound() {
       </div>
 
       <div className="shell relative">
-        <p className="t-mono text-signal">Errore 404</p>
-        <h1 className="t-display t-huge mt-6 max-w-[14ch] text-ash">
+        <p className="t-mono text-[var(--accent)]">Errore 404</p>
+        <h1 className="t-display t-huge mt-6 max-w-[14ch] text-[var(--fg)]">
           <SplitText as="span" stagger={80}>
             Questa strada non esiste.
           </SplitText>

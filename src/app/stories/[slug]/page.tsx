@@ -69,7 +69,7 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
       />
 
       {/* The cover fills the screen, then the type lands on top of it. */}
-      <header className="relative flex min-h-[86svh] items-end overflow-hidden border-b border-ash/12 pb-14 pt-32">
+      <header className="relative flex min-h-[86svh] items-end overflow-hidden border-b border-[var(--rule)] pb-14 pt-32">
         <div aria-hidden="true" className="absolute inset-0">
           <Still seed={story.seed} mood={story.mood} alt="" className="h-full w-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/25" />
@@ -77,15 +77,15 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
 
         <div className="shell relative">
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2" data-reveal="fade">
-            <span className="t-mono text-signal">{story.code}</span>
-            <span className="t-mono text-signal">{CATEGORY_LABEL[story.category]}</span>
-            <span className="t-mono text-smoke">
+            <span className="t-mono text-[var(--accent)]">{story.code}</span>
+            <span className="t-mono text-[var(--accent)]">{CATEGORY_LABEL[story.category]}</span>
+            <span className="t-mono text-[var(--fg-dim)]">
               {story.place} · {story.date}
               {story.duration ? ` · ${story.duration}` : ""}
             </span>
           </div>
 
-          <h1 className="t-display t-huge mt-6 max-w-[15ch] text-ash">
+          <h1 className="t-display t-huge mt-6 max-w-[15ch] text-[var(--fg)]">
             <SplitText as="span" stagger={80}>
               {story.title}
             </SplitText>
@@ -107,7 +107,7 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
             {story.body.map((paragraph, i) => (
               <p
                 key={i}
-                className="t-body mb-6 text-[1.0625rem] leading-relaxed text-ash/85"
+                className="t-body mb-6 text-[1.0625rem] leading-relaxed text-[var(--fg)]"
                 data-reveal="up"
                 style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}
               >
@@ -119,10 +119,10 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
           {/* The pull quote breaks the column deliberately. */}
           <aside className="md:col-span-9 md:col-start-2 md:my-8">
             <blockquote
-              className="border-t border-signal/40 pt-6"
+              className="border-t border-[var(--accent)] pt-6"
               data-reveal="mask"
             >
-              <p className="t-display t-medium max-w-[20ch] text-signal">{story.pull}</p>
+              <p className="t-display t-medium max-w-[20ch] text-[var(--accent)]">{story.pull}</p>
             </blockquote>
           </aside>
         </div>
@@ -150,7 +150,7 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
       <Link
         href={`/stories/${next.slug}/`}
         data-cue="Prossima"
-        className="group relative block overflow-hidden border-t border-ash/12"
+        className="group relative block overflow-hidden border-t border-[var(--rule)]"
       >
         <div aria-hidden="true" className="absolute inset-0 opacity-45 transition-opacity duration-700 group-hover:opacity-65">
           <Still seed={next.seed} mood={next.mood} alt="" className="h-full w-full" />
@@ -158,11 +158,11 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
         </div>
 
         <div className="shell relative flex flex-col gap-4 py-20 md:py-28">
-          <span className="t-mono text-smoke">Prossima storia</span>
-          <span className="t-display t-large max-w-[16ch] text-ash transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 group-hover:text-signal">
+          <span className="t-mono text-[var(--fg-dim)]">Prossima storia</span>
+          <span className="t-display t-large max-w-[16ch] text-[var(--fg)] transition-[color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-3 group-hover:text-[var(--accent)]">
             {next.title}
           </span>
-          <span className="t-mono text-signal">
+          <span className="t-mono text-[var(--accent)]">
             {next.place} · {CATEGORY_LABEL[next.category]} →
           </span>
         </div>

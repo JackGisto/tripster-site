@@ -46,8 +46,8 @@ export function Still({ seed, mood, alt, className, marks = false, code }: Props
         </linearGradient>
 
         <radialGradient id={`${uid}-vig`}>
-          <stop offset="55%" stopColor="#000" stopOpacity="0" />
-          <stop offset="100%" stopColor="#000" stopOpacity="0.6" />
+          <stop offset="60%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000" stopOpacity="0.38" />
         </radialGradient>
       </defs>
 

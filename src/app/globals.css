@@ -46,6 +46,14 @@
 
 :root {
   --gutter: clamp(1.25rem, 4vw, 5rem);
+  /* Semantic roles. Every section reads these instead of naming a colour, so
+     a block can invert to the light ground by redefining four values. */
+  --surface: var(--color-ink);
+  /* A panel that has to lift off the surface without becoming a box. */
+  --card: var(--color-void);
+  --fg: var(--color-ash);
+  --fg-dim: var(--color-smoke);
+  --accent: var(--color-signal);
   --rule: color-mix(in srgb, var(--color-ash) 14%, transparent);
   --rule-strong: color-mix(in srgb, var(--color-ash) 26%, transparent);
   --grain-src: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
@@ -159,7 +167,45 @@ video {
 }
 
 .t-dim {
-  color: var(--color-smoke);
+  color: var(--fg-dim);
+}
+
+.c-fg {
+  color: var(--fg);
+}
+
+.c-dim {
+  color: var(--fg-dim);
+}
+
+.c-accent {
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   The light ground.
+
+   The brief asks for carbon to own the cinematic passages and grey to own the
+   editorial ones. A page that is dark from top to bottom flattens into one
+   long tunnel, so the reading sections invert: grey paper, carbon ink, and a
+   deeper burnt orange that still clears the contrast floor on a light field.
+   -------------------------------------------------------------------------- */
+
+.on-light {
+  --surface: var(--color-ash);
+  --card: var(--color-bone);
+  --fg: #23272a;
+  --fg-dim: #4a5053;
+  --accent: #8a3510;
+  --rule: color-mix(in srgb, #23272a 20%, transparent);
+  --rule-strong: color-mix(in srgb, #23272a 38%, transparent);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.on-light ::selection {
+  background: var(--accent);
+  color: var(--color-ash);
 }
 
 /* --------------------------------------------------------------------------
@@ -199,7 +245,7 @@ video {
   inset: -50%;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.32;
+  opacity: 0.22;
   mix-blend-mode: overlay;
   background-image: var(--grain-src);
   background-size: 220px 220px;
@@ -226,8 +272,8 @@ video {
   pointer-events: none;
   background: radial-gradient(
     120% 90% at 50% 45%,
-    transparent 35%,
-    color-mix(in srgb, var(--color-ink) 70%, transparent) 100%
+    transparent 45%,
+    color-mix(in srgb, var(--color-ink) 52%, transparent) 100%
   );
 }
 
@@ -240,15 +286,55 @@ video {
 
 [data-reveal] {
   --reveal-delay: 0ms;
+  --reveal-duration: 0.9s;
+  --reveal-shift: 2.2rem;
   opacity: 0;
   transition:
-    opacity 0.9s var(--ease-out-expo) var(--reveal-delay),
-    transform 1.1s var(--ease-out-expo) var(--reveal-delay),
-    clip-path 1.1s var(--ease-out-expo) var(--reveal-delay);
+    opacity calc(var(--reveal-duration) * 0.8) var(--ease-out-expo) var(--reveal-delay),
+    transform var(--reveal-duration) var(--ease-out-expo) var(--reveal-delay),
+    clip-path var(--reveal-duration) var(--ease-out-expo) var(--reveal-delay),
+    filter calc(var(--reveal-duration) * 0.7) linear var(--reveal-delay);
 }
 
+/* Each direction gets its own starting point and its own pace, so a page
+   scrolled end to end never repeats the same entrance twice in a row. */
+
 [data-reveal="up"] {
-  transform: translate3d(0, 2.2rem, 0);
+  transform: translate3d(0, var(--reveal-shift), 0);
+}
+
+[data-reveal="down"] {
+  --reveal-duration: 1s;
+  transform: translate3d(0, calc(var(--reveal-shift) * -1), 0);
+}
+
+[data-reveal="left"] {
+  --reveal-duration: 1.05s;
+  transform: translate3d(calc(var(--reveal-shift) * -1.4), 0, 0);
+}
+
+[data-reveal="right"] {
+  --reveal-duration: 1.05s;
+  transform: translate3d(calc(var(--reveal-shift) * 1.4), 0, 0);
+}
+
+/* Arriving toward the reader, the way a cut pushes in. */
+[data-reveal="zoom"] {
+  --reveal-duration: 1.15s;
+  transform: scale(0.92);
+}
+
+/* A shoulder of rotation: the truck is not square to the road either. */
+[data-reveal="tilt"] {
+  --reveal-duration: 1.1s;
+  transform: translate3d(0, var(--reveal-shift), 0) rotate(-1.6deg);
+  transform-origin: left bottom;
+}
+
+[data-reveal="tilt-right"] {
+  --reveal-duration: 1.1s;
+  transform: translate3d(0, var(--reveal-shift), 0) rotate(1.6deg);
+  transform-origin: right bottom;
 }
 
 [data-reveal="fade"] {
@@ -258,6 +344,7 @@ video {
 /* Type reveal: the line is wiped upward from behind a mask, the way a
    title card lands in a film. */
 [data-reveal="mask"] {
+  --reveal-duration: 1.1s;
   clip-path: inset(0 0 105% 0);
   transform: translate3d(0, 0.6em, 0);
   opacity: 1;
@@ -268,16 +355,23 @@ video {
   opacity: 1;
 }
 
+[data-reveal="wipe-left"] {
+  clip-path: inset(0 0 0 100%);
+  opacity: 1;
+}
+
 [data-reveal][data-inview="true"] {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
-/* Only the two clipping variants get a clip-path back. Applying one to an
-   inline element that spans several lines would clip it to a single fragment
-   box and cut every line but the first. */
+/* Only the clipping variants get a clip-path back. Applying one to an inline
+   element that spans several lines would clip it to a single fragment box and
+   cut every line but the first. */
 [data-reveal="mask"][data-inview="true"],
-[data-reveal="wipe"][data-inview="true"] {
+[data-reveal="wipe"][data-inview="true"],
+[data-reveal="wipe-left"][data-inview="true"] {
   clip-path: inset(0 0 0 0);
 }
 
@@ -315,9 +409,9 @@ video {
   align-items: center;
   gap: 1rem;
   padding: 1.05rem 1.9rem;
-  border: 1px solid var(--color-signal);
+  border: 1px solid var(--accent);
   border-radius: 999px;
-  color: var(--color-signal);
+  color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.22em;
@@ -333,7 +427,7 @@ video {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--color-signal);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.55s var(--ease-out-expo);
@@ -341,7 +435,7 @@ video {
 
 .cta:hover,
 .cta:focus-visible {
-  color: var(--color-ink);
+  color: var(--surface);
 }
 
 .cta:hover::before,
@@ -351,11 +445,11 @@ video {
 
 .cta--ghost {
   border-color: var(--rule-strong);
-  color: var(--color-ash);
+  color: var(--fg);
 }
 
 .cta--ghost::before {
-  background: var(--color-ash);
+  background: var(--fg);
 }
 
 /* Inline link: the underline draws in from the left. */
@@ -401,7 +495,7 @@ video {
   padding: 0.3rem 0.65rem;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
-  color: var(--color-smoke);
+  color: var(--fg-dim);
 }
 
 /* --------------------------------------------------------------------------
@@ -598,18 +692,6 @@ html {
 .curtain[data-dir="back"][data-phase="in"] .curtain__edge { transform: translate3d(-100vw, 0, 0); left: 100%; }
 .curtain[data-dir="back"][data-phase="out"] .curtain__edge { transform: translate3d(0, 0, 0); left: 100%; }
 
-/* --------------------------------------------------------------------------
-   Directional reveals — content enters from the side it belongs to.
-   -------------------------------------------------------------------------- */
-
-[data-reveal="left"] {
-  transform: translate3d(-2.5rem, 0, 0);
-}
-
-[data-reveal="right"] {
-  transform: translate3d(2.5rem, 0, 0);
-}
-
 /* The map camera must hold still for anyone who asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
   svg g[style*="transition"] {
@@ -626,4 +708,26 @@ html {
     opacity: 1;
     transform: none;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Scroll direction.
+
+   Reading back up a page, content that rose on the way down now descends. The
+   flag is written once per direction change by the shared frame loop, and only
+   elements that have not yet been revealed respond to it — nothing already on
+   screen moves because the reader changed their mind.
+   -------------------------------------------------------------------------- */
+
+html[data-scroll="up"] [data-reveal="up"]:not([data-inview="true"]),
+html[data-scroll="up"] [data-reveal="tilt"]:not([data-inview="true"]) {
+  transform: translate3d(0, calc(var(--reveal-shift) * -1), 0);
+}
+
+html[data-scroll="up"] [data-reveal="left"]:not([data-inview="true"]) {
+  transform: translate3d(calc(var(--reveal-shift) * 1.4), 0, 0);
+}
+
+html[data-scroll="up"] [data-reveal="right"]:not([data-inview="true"]) {
+  transform: translate3d(calc(var(--reveal-shift) * -1.4), 0, 0);
 }

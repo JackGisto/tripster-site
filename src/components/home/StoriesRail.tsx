@@ -28,10 +28,10 @@ export function StoriesRail() {
                   {CATEGORY_LABEL[story.category]}
                 </p>
               </div>
-              <h3 className="t-display mt-4 text-2xl text-ash transition-colors duration-300 group-hover:text-signal md:text-3xl">
+              <h3 className="t-display mt-4 text-2xl text-[var(--fg)] transition-colors duration-300 group-hover:text-[var(--accent)] md:text-3xl">
                 {story.title}
               </h3>
-              <p className="t-mono-sm mt-2 text-smoke">
+              <p className="t-mono-sm mt-2 text-[var(--fg-dim)]">
                 {story.place} · {story.date}
                 {story.duration ? ` · ${story.duration}` : ""}
               </p>
@@ -40,7 +40,7 @@ export function StoriesRail() {
         )),
         // The rail ends in an invitation, not in empty space.
         <div key="all" className="flex h-full items-center">
-          <Link href="/stories/" className="link t-mono text-signal" data-cue="Tutte">
+          <Link href="/stories/" className="link t-mono text-[var(--accent)]" data-cue="Tutte">
             Tutte le storie →
           </Link>
         </div>,

@@ -53,8 +53,8 @@ export function Marquee({
           <ul key={copy} className="flex shrink-0">
             {items.map((item, i) => (
               <li key={`${copy}-${i}`} className="flex items-center whitespace-nowrap">
-                <span className="t-mono px-6 text-smoke">{item}</span>
-                <span className="h-1 w-1 rounded-full bg-signal/60" />
+                <span className="t-mono px-6 text-[var(--fg-dim)]">{item}</span>
+                <span className="h-1 w-1 rounded-full bg-[var(--accent)]" />
               </li>
             ))}
           </ul>

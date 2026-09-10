@@ -38,15 +38,16 @@ export default function VideosPage() {
           eyebrow="L'ultimo"
           title="Costruire una casa che si muove."
           id="latest-title"
+          motion="zoom"
         />
-        <div data-reveal="up">
+        <div data-reveal="auto">
           <Player episode={FEATURED_EPISODE} large />
         </div>
         <p className="t-body t-dim mt-6 max-w-[52ch] text-sm">{FEATURED_EPISODE.logline}</p>
       </section>
 
-      <section aria-labelledby="all-title" className="shell border-t border-ash/12 py-16 md:py-24">
-        <SectionHead eyebrow="Tutti gli episodi" title="In ordine di viaggio." id="all-title" />
+      <section aria-labelledby="all-title" className="shell border-t border-[var(--rule)] py-16 md:py-24">
+        <SectionHead eyebrow="Tutti gli episodi" title="In ordine di viaggio." id="all-title" motion="tilt" />
 
         <ul className="grid gap-x-6 gap-y-12 md:grid-cols-2">
           {EPISODES.map((episode, i) => (
@@ -55,7 +56,7 @@ export default function VideosPage() {
               // The run order is not a grid of equals: every other episode
               // drops, the way a contact sheet is laid out by hand.
               className={i % 2 === 1 ? "md:mt-16" : ""}
-              data-reveal="up"
+              data-reveal="auto"
               style={{ ["--reveal-delay" as string]: `${(i % 2) * 90}ms` }}
             >
               <Player episode={episode} />
@@ -64,8 +65,8 @@ export default function VideosPage() {
           ))}
         </ul>
 
-        <div className="mt-20 border-t border-ash/12 pt-10">
-          <p className="t-display t-medium max-w-[18ch] text-ash">
+        <div className="mt-20 border-t border-[var(--rule)] pt-10">
+          <p className="t-display t-medium max-w-[18ch] text-[var(--fg)]">
             Il resto succede sul canale.
           </p>
           <OutboundLink href={YOUTUBE.href} channel="youtube" cue="Canale" className="cta mt-6">

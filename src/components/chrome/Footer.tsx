@@ -11,18 +11,18 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-ash/10 bg-void pt-20 md:pt-32">
+    <footer className="relative overflow-hidden border-t border-[var(--rule)] bg-void pt-20 md:pt-32">
       <div className="shell">
-        <SplitText as="p" className="t-display t-huge text-ash" stagger={80}>
+        <SplitText as="p" className="t-display t-huge text-[var(--fg)]" stagger={80}>
           La strada non finisce qui.
         </SplitText>
 
         <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="t-mono text-smoke">Le porte</p>
+            <p className="t-mono text-[var(--fg-dim)]">Le porte</p>
             <ul className="mt-4">
               {SOCIALS.map((s) => (
-                <li key={s.key} className="border-t border-ash/10">
+                <li key={s.key} className="border-t border-[var(--rule)]">
                   <a
                     href={s.href}
                     target={s.key === "email" ? undefined : "_blank"}
@@ -30,10 +30,10 @@ export function Footer() {
                     data-cue={s.key === "email" ? "Scrivi" : "Follow"}
                     className="group flex items-baseline justify-between gap-4 py-3.5"
                   >
-                    <span className="t-display text-2xl transition-colors duration-300 group-hover:text-signal md:text-3xl">
+                    <span className="t-display text-2xl transition-colors duration-300 group-hover:text-[var(--accent)] md:text-3xl">
                       {s.label}
                     </span>
-                    <span className="t-mono-sm text-smoke transition-colors duration-300 group-hover:text-ash">
+                    <span className="t-mono-sm text-[var(--fg-dim)] transition-colors duration-300 group-hover:text-[var(--fg)]">
                       {s.role}
                     </span>
                   </a>
@@ -43,17 +43,17 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-3 md:col-start-8">
-            <p className="t-mono text-smoke">Il sito</p>
+            <p className="t-mono text-[var(--fg-dim)]">Il sito</p>
             <ul className="mt-4 space-y-2.5">
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="link t-mono hover:text-signal">
+                  <Link href={item.href} className="link t-mono hover:text-[var(--accent)]">
                     {item.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/contact/" className="link t-mono hover:text-signal">
+                <Link href="/contact/" className="link t-mono hover:text-[var(--accent)]">
                   Contatti
                 </Link>
               </li>
@@ -61,7 +61,7 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2">
-            <p className="t-mono text-smoke">Coordinate</p>
+            <p className="t-mono text-[var(--fg-dim)]">Coordinate</p>
             <dl className="mt-4 space-y-2.5">
               <div>
                 <dt className="sr-only">Mezzo</dt>
@@ -73,7 +73,7 @@ export function Footer() {
               </div>
               <div>
                 <dt className="sr-only">Stato</dt>
-                <dd className="t-mono text-signal">In costruzione</dd>
+                <dd className="t-mono text-[var(--accent)]">In costruzione</dd>
               </div>
             </dl>
           </div>
@@ -85,16 +85,16 @@ export function Footer() {
         <Wordmark className="w-[112%] max-w-none -translate-x-[6%] opacity-[0.07]" />
       </div>
 
-      <div className="shell flex flex-wrap items-center justify-between gap-4 border-t border-ash/10 py-6">
-        <p className="t-mono-sm text-smoke">
+      <div className="shell flex flex-wrap items-center justify-between gap-4 border-t border-[var(--rule)] py-6">
+        <p className="t-mono-sm text-[var(--fg-dim)]">
           © {year} {SITE.name}
         </p>
-        <p className="t-mono-sm text-smoke">
+        <p className="t-mono-sm text-[var(--fg-dim)]">
           <Link href="/privacy/" className="link">
             Privacy
           </Link>
         </p>
-        <p className="t-mono-sm text-smoke">{SITE.tagline}</p>
+        <p className="t-mono-sm text-[var(--fg-dim)]">{SITE.tagline}</p>
       </div>
     </footer>
   );

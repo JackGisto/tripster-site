@@ -2,7 +2,6 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { CREW, CREW_MOMENTS } from "@/content/crew";
 import { PageHero } from "@/components/ui/PageHero";
-import { Still } from "@/components/ui/Still";
 import { Photo } from "@/components/ui/Photo";
 import { SplitText } from "@/components/ui/SplitText";
 
@@ -38,28 +37,24 @@ export default function AboutPage() {
             <article
               key={person.id}
               // Deliberately unequal: one sits low, one sits high.
-              className={
-                i === 0
-                  ? "md:col-span-5"
-                  : "md:col-span-5 md:col-start-8 md:mt-24"
-              }
-              data-reveal="up"
+              className={i === 0 ? "md:col-span-5" : "md:col-span-5 md:col-start-8 md:mt-24"}
+              data-reveal={i === 0 ? "left" : "right"}
               style={{ ["--reveal-delay" as string]: `${i * 140}ms` }}
             >
-              <div className="relative aspect-[4/5] overflow-hidden bg-void">
-                <Still
-                  seed={person.seed}
-                  mood={i === 0 ? "dust" : "dusk"}
-                  alt={`Ritratto grafico di ${person.name}`}
-                  marks
-                  code={person.name}
-                  className="h-full w-full"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
+              {/* No invented portrait: there is one photograph of the two of
+                  them and it runs full width below. These are name plates. */}
+              <div className="relative flex aspect-[4/5] flex-col justify-end overflow-hidden bg-[var(--card)] p-7 md:p-9">
+                <span
+                  aria-hidden="true"
+                  className="t-display pointer-events-none absolute -right-2 -top-10 text-[13rem] leading-none text-[var(--fg)] opacity-[0.06] md:text-[18rem]"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="t-mono text-[var(--accent)]">Equipaggio</span>
+                <h3 className="t-display t-huge mt-3 text-[var(--fg)]">{person.name}</h3>
+                <p className="t-mono mt-3 text-[var(--fg-dim)]">{person.role}</p>
               </div>
-              <h3 className="t-display t-large mt-5 text-ash">{person.name}</h3>
-              <p className="t-mono mt-2 text-signal">{person.role}</p>
-              <p className="t-body t-dim mt-4 text-sm">{person.line}</p>
+              <p className="t-body t-dim mt-5 text-sm">{person.line}</p>
             </article>
           ))}
         </div>
@@ -79,13 +74,13 @@ export default function AboutPage() {
       {/* ---- The sequence ---------------------------------------------------- */}
       <section
         aria-labelledby="moments-title"
-        className="border-y border-ash/12 bg-void py-20 md:py-32"
+        className="on-light border-y border-[var(--rule)] py-20 md:py-32"
       >
         <div className="shell">
-          <p className="t-mono text-signal" data-reveal="fade">
+          <p className="t-mono text-[var(--accent)]" data-reveal="fade">
             Come ci siamo arrivati
           </p>
-          <h2 id="moments-title" className="t-display t-huge mt-6 max-w-[14ch] text-ash">
+          <h2 id="moments-title" className="t-display t-huge mt-6 max-w-[14ch] text-[var(--fg)]">
             <SplitText as="span" stagger={80}>
               Non c&apos;è stato un momento eroico.
             </SplitText>
@@ -95,17 +90,17 @@ export default function AboutPage() {
             {CREW_MOMENTS.map((moment, i) => (
               <li
                 key={moment.code}
-                className="grid gap-4 border-t border-ash/12 py-8 md:grid-cols-12 md:gap-8 md:py-10"
+                className="grid gap-4 border-t border-[var(--rule)] py-8 md:grid-cols-12 md:gap-8 md:py-10"
                 data-reveal={i % 2 === 0 ? "left" : "right"}
                 style={{ ["--reveal-delay" as string]: `${(i % 3) * 70}ms` }}
               >
                 <div className="md:col-span-2">
-                  <span className="t-mono text-signal">{moment.code}</span>
-                  <span className="t-mono ml-4 text-smoke md:ml-0 md:mt-1 md:block">
+                  <span className="t-mono text-[var(--accent)]">{moment.code}</span>
+                  <span className="t-mono ml-4 text-[var(--fg-dim)] md:ml-0 md:mt-1 md:block">
                     {moment.when}
                   </span>
                 </div>
-                <h3 className="t-display t-medium text-ash md:col-span-4">{moment.title}</h3>
+                <h3 className="t-display t-medium text-[var(--fg)] md:col-span-4">{moment.title}</h3>
                 <p className="t-body t-dim text-sm md:col-span-5 md:col-start-8">{moment.body}</p>
               </li>
             ))}
@@ -114,7 +109,7 @@ export default function AboutPage() {
       </section>
 
       <section className="shell py-20 md:py-28">
-        <p className="t-display t-large max-w-[18ch] text-ash" data-reveal="mask">
+        <p className="t-display t-large max-w-[18ch] text-[var(--fg)]" data-reveal="mask">
           Il camion c&apos;è. Non è finito. Noi neanche.
         </p>
         <div className="mt-10 flex flex-wrap gap-4">

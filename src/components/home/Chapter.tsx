@@ -48,18 +48,18 @@ export function Chapter({
         <div className="shell relative w-full">
           <div className={alignRight ? "offset-right" : "offset-left"}>
             <div className="mb-6 flex items-center gap-4">
-              <span className="t-mono text-signal">Capitolo {chapter.code}</span>
-              <span className="h-px flex-1 origin-left bg-signal/40 [transform:scaleX(calc(var(--p)*1.6))]" />
+              <span className="t-mono text-[var(--accent)]">Capitolo {chapter.code}</span>
+              <span className="h-px flex-1 origin-left bg-[var(--accent)] [transform:scaleX(calc(var(--p)*1.6))]" />
             </div>
 
-            <h2 className="t-display t-large text-ash">
+            <h2 className="t-display t-large text-[var(--fg)]">
               <SplitText as="span" stagger={80}>
                 {chapter.headline}
               </SplitText>
               {chapter.headlineSecond && (
                 <>
                   {" "}
-                  <span className="text-smoke">
+                  <span className="text-[var(--fg-dim)]">
                     <SplitText as="span" stagger={80} delay={260}>
                       {chapter.headlineSecond}
                     </SplitText>
@@ -78,11 +78,11 @@ export function Chapter({
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <p className="t-mono text-smoke" data-reveal="wipe">
+              <p className="t-mono text-[var(--fg-dim)]" data-reveal="wipe">
                 {chapter.readout}
               </p>
               {chapter.cta && (
-                <Link href={chapter.cta.href} className="link t-mono text-signal" data-cue="Apri">
+                <Link href={chapter.cta.href} className="link t-mono text-[var(--accent)]" data-cue="Apri">
                   {chapter.cta.label} →
                 </Link>
               )}

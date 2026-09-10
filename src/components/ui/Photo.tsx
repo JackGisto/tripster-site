@@ -36,16 +36,16 @@ export function Photo({
         decoding="async"
         // The palette is carbon and orange; the photographs are pulled toward
         // it rather than left as raw camera output.
-        className={`h-full w-full object-cover brightness-[0.78] contrast-[1.12] saturate-[0.72] ${imgClassName ?? ""}`}
+        className={`h-full w-full object-cover brightness-[0.95] contrast-[1.06] saturate-[0.92] ${imgClassName ?? ""}`}
       />
       {fade && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_95%_at_50%_40%,rgba(11,13,14,0.12)_30%,rgba(11,13,14,0.82)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_100%_at_50%_40%,transparent_45%,rgba(11,13,14,0.55)_100%)]"
         />
       )}
       {code && (
-        <figcaption className="t-mono-sm pointer-events-none absolute left-4 top-4 flex items-center gap-2 text-ash/70">
+        <figcaption className="t-mono-sm pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-ink/55 px-2.5 py-1 text-ash backdrop-blur-[2px]">
           <span className="h-1.5 w-1.5 rounded-full bg-signal" />
           {code}
         </figcaption>

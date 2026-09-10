@@ -61,17 +61,17 @@ export default function PrivacyPage() {
         intro="Poco, e ve lo diciamo in italiano. Se una riga di questa pagina smette di essere vera, la cambiamo nello stesso momento in cui cambiamo il sito."
       />
 
-      <section className="shell py-16 md:py-24">
-        <div className="grid gap-10 md:grid-cols-12">
+      <section className="on-light py-16 md:py-24">
+        <div className="shell grid gap-10 md:grid-cols-12">
           <div className="md:col-span-8 md:col-start-2">
             {SECTIONS.map((section, i) => (
               <div
                 key={section.title}
-                className="border-t border-ash/12 py-8"
-                data-reveal="up"
+                className="border-t border-[var(--rule)] py-8"
+                data-reveal="auto"
                 style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}
               >
-                <h2 className="t-display t-medium text-ash">{section.title}</h2>
+                <h2 className="t-display t-medium text-[var(--fg)]">{section.title}</h2>
                 {section.body.map((paragraph, j) => (
                   <p key={j} className="t-body t-dim mt-4 text-sm">
                     {paragraph}
@@ -80,8 +80,8 @@ export default function PrivacyPage() {
               </div>
             ))}
 
-            <p className="t-mono mt-10 text-smoke">
-              Titolare: {SITE.name} · <a href={EMAIL.href} className="link text-signal">{EMAIL.handle}</a>
+            <p className="t-mono mt-10 text-[var(--fg-dim)]">
+              Titolare: {SITE.name} · <a href={EMAIL.href} className="link text-[var(--accent)]">{EMAIL.handle}</a>
             </p>
           </div>
         </div>

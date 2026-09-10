@@ -113,7 +113,7 @@ export function Curtain() {
     >
       <div className="curtain__panel absolute inset-0 bg-ink" />
       {/* A single orange rule rides the leading edge of the wipe. */}
-      <div className="curtain__edge absolute inset-y-0 w-px bg-signal" />
+      <div className="curtain__edge absolute inset-y-0 w-px bg-[var(--accent)]" />
     </div>
   );
 }

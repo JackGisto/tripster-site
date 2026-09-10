@@ -28,11 +28,13 @@ export default function JourneyPage() {
 
       <JourneyExplorer />
 
-      <section aria-labelledby="route-title" className="shell py-20 md:py-32">
+      <section aria-labelledby="route-title" className="on-light py-20 md:py-32">
+        <div className="shell">
         <SectionHead
           eyebrow="Il percorso"
           title="Perché questa direzione."
           id="route-title"
+          motion="tilt"
         />
 
         <div className="grid gap-10 md:grid-cols-12">
@@ -54,6 +56,7 @@ export default function JourneyPage() {
               chilometri da casa qualsiasi piano scritto oggi sarebbe finzione.
             </p>
           </div>
+        </div>
         </div>
       </section>
     </>

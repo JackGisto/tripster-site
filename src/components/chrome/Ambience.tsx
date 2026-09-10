@@ -111,7 +111,7 @@ export function Ambience() {
         type="button"
         onClick={toggle}
         aria-pressed={on}
-        className="group flex items-center gap-2.5 rounded-full border border-ash/15 bg-ink/70 px-3 py-2 backdrop-blur-sm transition-colors hover:border-signal/60"
+        className="group flex items-center gap-2.5 rounded-full border border-[var(--rule)] bg-ink/70 px-3 py-2 backdrop-blur-sm transition-colors hover:border-[var(--accent)]"
       >
         <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
           {[0, 1, 2, 3].map((i) => (
@@ -119,18 +119,18 @@ export function Ambience() {
               key={i}
               style={{ animationDelay: `${i * 130}ms` }}
               className={`w-[2px] bg-current transition-[height,background-color] duration-300 ${
-                on ? "h-3 animate-[eq_900ms_ease-in-out_infinite_alternate] text-signal" : "h-[3px] text-smoke"
+                on ? "h-3 animate-[eq_900ms_ease-in-out_infinite_alternate] text-[var(--accent)]" : "h-[3px] text-[var(--fg-dim)]"
               }`}
             />
           ))}
         </span>
-        <span className="t-mono-sm text-smoke transition-colors group-hover:text-ash">
+        <span className="t-mono-sm text-[var(--fg-dim)] transition-colors group-hover:text-[var(--fg)]">
           {on ? "Audio on" : "Audio off"}
         </span>
       </button>
 
       {on && (
-        <label className="flex items-center gap-2 rounded-full border border-ash/15 bg-ink/70 px-3 py-2 backdrop-blur-sm">
+        <label className="flex items-center gap-2 rounded-full border border-[var(--rule)] bg-ink/70 px-3 py-2 backdrop-blur-sm">
           <span className="sr-only">Volume dell&apos;audio ambientale</span>
           <input
             type="range"
@@ -139,7 +139,7 @@ export function Ambience() {
             step={0.05}
             value={level}
             onChange={(e) => setLevel(Number(e.target.value))}
-            className="h-1 w-20 accent-[#da6e00]"
+            className="h-1 w-20 accent-[var(--accent)]"
           />
         </label>
       )}

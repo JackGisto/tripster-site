@@ -18,9 +18,25 @@ const subscribers = new Set<Frame>();
 let running = false;
 let rafId = 0;
 
+/** Which way the page last moved. Read by the reveal system and by CSS. */
+export let scrollDirection: "down" | "up" = "down";
+let lastY = 0;
+
 function loop() {
   const y = window.scrollY;
   const h = window.innerHeight;
+
+  // A few pixels of slack: a trackpad jitters either side of a stop, and the
+  // page should not flip direction because of it.
+  if (Math.abs(y - lastY) > 6) {
+    const next = y > lastY ? "down" : "up";
+    if (next !== scrollDirection) {
+      scrollDirection = next;
+      document.documentElement.dataset.scroll = next;
+    }
+    lastY = y;
+  }
+
   for (const fn of subscribers) fn(y, h);
   rafId = requestAnimationFrame(loop);
 }
@@ -28,6 +44,10 @@ function loop() {
 function start() {
   if (running) return;
   running = true;
+  lastY = window.scrollY;
+  // Write the flag once up front: CSS only keys on "up", but leaving the
+  // attribute absent until the first change makes the state hard to inspect.
+  document.documentElement.dataset.scroll = scrollDirection;
   rafId = requestAnimationFrame(loop);
 }
 
@@ -114,6 +134,36 @@ export function useScrollVar(
    are picked up by the MutationObserver.
    -------------------------------------------------------------------------- */
 
+/**
+ * Turns `data-reveal="auto"` into a concrete direction from where the element
+ * actually sits.
+ *
+ * Content in the left column enters from the left, content in the right column
+ * from the right, and anything spanning the measure rises, zooms or tilts in
+ * turn — so a long page never plays the same entrance twice in a row.
+ *
+ * This runs when the element is first observed, not when it is revealed: the
+ * starting offset has to be in place well before the transition begins, or the
+ * element animates from nowhere and appears not to move at all.
+ */
+let autoCount = 0;
+
+function resolveAuto(el: HTMLElement, viewportWidth: number): string {
+  const rect = el.getBoundingClientRect();
+  const wide = rect.width > viewportWidth * 0.62;
+
+  if (!wide && rect.width > 0) {
+    const offset = rect.left + rect.width / 2 - viewportWidth / 2;
+    // Anything meaningfully off-centre enters from its own side.
+    if (Math.abs(offset) > viewportWidth * 0.08) {
+      return offset < 0 ? "left" : "right";
+    }
+  }
+
+  const cycle = autoCount++ % 3;
+  return cycle === 0 ? "up" : cycle === 1 ? "zoom" : "tilt";
+}
+
 export function useRevealObserver() {
   useEffect(() => {
     const seen = new WeakSet<Element>();
@@ -141,9 +191,11 @@ export function useRevealObserver() {
     );
 
     const scan = () => {
-      for (const el of document.querySelectorAll("[data-reveal]")) {
+      const width = window.innerWidth;
+      for (const el of document.querySelectorAll<HTMLElement>("[data-reveal]")) {
         if (seen.has(el)) continue;
         seen.add(el);
+        if (el.dataset.reveal === "auto") el.dataset.reveal = resolveAuto(el, width);
         io.observe(el);
       }
     };

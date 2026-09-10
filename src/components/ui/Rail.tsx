@@ -86,9 +86,9 @@ export function Rail({
 
       <div className="mt-4 flex items-center gap-5">
         {showProgress && (
-          <div aria-hidden="true" className="relative h-px flex-1 bg-ash/15">
+          <div aria-hidden="true" className="relative h-px flex-1 bg-[var(--rule)]">
             <span
-              className="absolute inset-y-0 left-0 bg-signal transition-[width] duration-200"
+              className="absolute inset-y-0 left-0 bg-[var(--accent)] transition-[width] duration-200"
               style={{ width: `${Math.max(6, progress * 100)}%` }}
             />
           </div>
@@ -100,7 +100,7 @@ export function Rail({
             onClick={() => step(-1)}
             disabled={edges.start}
             aria-label="Elemento precedente"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ash/20 transition-colors duration-300 hover:border-signal hover:text-signal disabled:opacity-25 disabled:hover:border-ash/20 disabled:hover:text-ash"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] transition-colors duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-25 disabled:hover:border-[var(--rule-strong)] disabled:hover:text-[var(--fg)]"
           >
             <span aria-hidden="true">←</span>
           </button>
@@ -109,7 +109,7 @@ export function Rail({
             onClick={() => step(1)}
             disabled={edges.end}
             aria-label="Elemento successivo"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ash/20 transition-colors duration-300 hover:border-signal hover:text-signal disabled:opacity-25 disabled:hover:border-ash/20 disabled:hover:text-ash"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] transition-colors duration-300 hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-25 disabled:hover:border-[var(--rule-strong)] disabled:hover:text-[var(--fg)]"
           >
             <span aria-hidden="true">→</span>
           </button>

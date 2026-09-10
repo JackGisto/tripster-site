@@ -55,7 +55,7 @@ export function Player({ episode, large = false }: { episode: Episode; large?: b
           }`}
         >
           {pending ? (
-            <span className="t-mono-sm px-2 text-center leading-tight text-ash transition-colors group-hover:text-ink">
+            <span className="t-mono-sm px-2 text-center leading-tight text-[var(--fg)] transition-colors group-hover:text-ink">
               Presto
             </span>
           ) : (
