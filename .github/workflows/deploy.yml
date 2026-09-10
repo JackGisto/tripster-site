@@ -36,6 +36,11 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
+        with:
+          # Turns Pages on for the repository the first time this runs, and
+          # sets the source to GitHub Actions. Without it the first run fails
+          # with "Get Pages site failed" until someone flips the switch by hand.
+          enablement: true
 
       - name: Build
         env:
