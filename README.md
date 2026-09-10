@@ -77,6 +77,23 @@ node scripts/build-geo.mjs
 Una tappa è un oggetto con latitudine e longitudine in `src/content/stops.ts`.
 Proiezione, tracciato e marker seguono da soli.
 
+## Pubblicazione
+
+`.github/workflows/deploy.yml` compila e pubblica su GitHub Pages a ogni push
+su `main` e sul branch di lavoro.
+
+**Una volta sola**, prima del primo deploy: nel repository, *Settings → Pages →
+Source → GitHub Actions*. Il workflow non può farlo da solo — creare un sito
+Pages richiede i permessi di amministratore, che il token delle Actions non ha.
+Dopo quel clic basta rieseguire il workflow fallito, oppure fare un push.
+
+Indirizzo: `https://jackgisto.github.io/tripster-site/`
+
+Pages serve il sito da un sotto-percorso, quindi il build riceve
+`NEXT_PUBLIC_BASE_PATH`. Il valore finisce dentro i bundle client, quindi va
+noto in fase di build. Con un dominio proprio basta togliere quella variabile
+dal workflow e impostare `SITE.url`.
+
 ## Contenuti
 
 Tutto il testo e i dati stanno in `src/content/`. Nessun componente contiene
