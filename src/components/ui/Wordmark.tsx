@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset";
+
 /**
  * The TRIPSTER logotype.
  *
@@ -9,7 +11,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a fixed brand asset, not content
     <img
-      src="/media/wordmark.png"
+      src={asset("/media/wordmark.png")}
       alt="TRIPSTER"
       width={1162}
       height={497}

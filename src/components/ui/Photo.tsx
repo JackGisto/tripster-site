@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset";
+
 /**
  * A photograph, framed the way the rest of the site frames its artwork:
  * cropped hard, darkened at the edges, and marked with a frame code.
@@ -28,7 +30,7 @@ export function Photo({
     <figure className={`relative overflow-hidden bg-void ${className ?? ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={asset(src)}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
