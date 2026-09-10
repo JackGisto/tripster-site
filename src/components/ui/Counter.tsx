@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatNumber } from "@/lib/format";
 
 /**
  * A number that counts up the first time it is seen. It renders its final
@@ -54,7 +55,7 @@ export function Counter({
 
   return (
     <span ref={ref} className={className}>
-      {format ? format(value) : value.toLocaleString("it-IT")}
+      {format ? format(value) : formatNumber(value)}
     </span>
   );
 }

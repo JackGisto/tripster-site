@@ -9,24 +9,28 @@
    ========================================================================== */
 
 @theme {
-  /* Brand */
-  --color-carbon: #23282b;
-  --color-ash: #d9d7d7;
-  --color-signal: #fda320;
+  /* Brand — RAL Classic, converted to sRGB.
+     RAL 7021 Schwarzgrau  · grigio nerastro
+     RAL 7047 Telegrau 4   · grigio tele
+     RAL 2000 Gelborange   · arancio giallastro
+     Everything below is derived from these three and nothing else. */
+  --color-carbon: #2f3234;
+  --color-ash: #c8c8c7;
+  --color-signal: #da6e00;
 
   /* Extended carbon range — the film stock */
-  --color-ink: #0c0e0f;
-  --color-void: #14181a;
-  --color-slate: #2f3538;
-  --color-iron: #454c50;
+  --color-ink: #0b0d0e;
+  --color-void: #15181a;
+  --color-slate: #3d4245;
+  --color-iron: #505659;
 
   /* Extended grey range — the paper */
-  --color-smoke: #8d8c8a;
-  --color-bone: #f2f0ed;
+  --color-smoke: #8a8a88;
+  --color-bone: #e9e9e7;
 
   /* Signal range */
-  --color-signal-dim: #b8761a;
-  --color-rust: #c2571d;
+  --color-signal-dim: #96500a;
+  --color-rust: #a8451a;
 
   --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
@@ -567,7 +571,7 @@ html {
 
 .curtain__panel,
 .curtain__edge {
-  transition: transform 460ms var(--ease-in-out-quart);
+  transition: transform 420ms var(--ease-in-out-quart);
   will-change: transform;
 }
 
@@ -604,4 +608,22 @@ html {
 
 [data-reveal="right"] {
   transform: translate3d(2.5rem, 0, 0);
+}
+
+/* The map camera must hold still for anyone who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  svg g[style*="transition"] {
+    transition: none !important;
+  }
+}
+
+@keyframes stop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(1.5rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

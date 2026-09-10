@@ -89,7 +89,7 @@ export function Still({ seed, mood, alt, className, marks = false, code }: Props
       <rect width={STILL_WIDTH} height={STILL_HEIGHT} fill={`url(#${uid}-vig)`} />
 
       {marks && (
-        <g fill="#d9d7d7" opacity="0.42">
+        <g fill="#c8c8c7" opacity="0.42">
           {still.ticks.map((y) => (
             <rect key={y} x="14" y={y} width="8" height="2" />
           ))}

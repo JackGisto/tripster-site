@@ -27,7 +27,9 @@ export function SplitText({
           <span className="split-word">
             <span style={{ ["--word-delay" as string]: `${delay + i * stagger}ms` }}>{word}</span>
           </span>
-          {i < words.length - 1 ? " " : ""}
+          {/* A real space between words, and nothing at all after the last:
+              an empty string child hydrates as a mismatched text node. */}
+          {i < words.length - 1 ? " " : null}
         </span>
       ))}
     </Tag>

@@ -32,7 +32,7 @@ export function Hero() {
     >
       <div className="sticky top-0 h-svh overflow-hidden bg-ink vignette">
         {/* --- Sky ------------------------------------------------------- */}
-        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_82%,#3a2a17_0%,#1c1e1e_46%,#0c0e0f_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_82%,#3a2611_0%,#1d2022_46%,#0b0d0e_100%)]" />
 
         {/* --- Far ridge --------------------------------------------------- */}
         <svg
@@ -43,7 +43,7 @@ export function Hero() {
         >
           <path
             d="M0 400V236l118-52 96 38 132-86 142 64 108-34 156 76 122-58 148 44 130-70 148 62 100-30v310z"
-            fill="#232b2e"
+            fill="#232b2f"
           />
         </svg>
 
@@ -56,7 +56,7 @@ export function Hero() {
         >
           <path
             d="M0 340V214l142 40 118-64 164 52 126-30 152 60 138-72 160 56 140-38 160 46v76z"
-            fill="#191e20"
+            fill="#171b1d"
           />
         </svg>
 
@@ -72,11 +72,11 @@ export function Hero() {
         {/* --- Foreground road --------------------------------------------- */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[16%] bg-[linear-gradient(to_top,#0c0e0f_38%,transparent)] [transform:translate3d(0,calc(var(--p)*-2rem),0)]"
+          className="absolute inset-x-0 bottom-0 h-[16%] bg-[linear-gradient(to_top,#0b0d0e_38%,transparent)] [transform:translate3d(0,calc(var(--p)*-2rem),0)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-[7%] h-px bg-[repeating-linear-gradient(to_right,#454c50_0_28px,transparent_28px_74px)] opacity-50 [transform:translate3d(calc(var(--p)*-14rem),0,0)]"
+          className="absolute inset-x-0 bottom-[7%] h-px bg-[repeating-linear-gradient(to_right,#505659_0_28px,transparent_28px_74px)] opacity-50 [transform:translate3d(calc(var(--p)*-14rem),0,0)]"
         />
 
         {/* --- Type -------------------------------------------------------- */}
@@ -149,7 +149,7 @@ export function Hero() {
 
         {/* The name, set once, very large, half-buried in the dark. */}
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 overflow-hidden [opacity:calc(1-var(--p)*2)]">
-          <Wordmark className="w-[104%] max-w-none -translate-x-[2%] translate-y-[26%] text-ash/[0.05]" />
+          <Wordmark className="w-[104%] max-w-none -translate-x-[2%] translate-y-[34%] opacity-[0.04]" />
         </div>
       </div>
     </section>

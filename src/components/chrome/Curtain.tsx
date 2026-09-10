@@ -7,6 +7,11 @@ import { NAV } from "@/content/site";
 type Phase = "idle" | "in" | "out";
 type Direction = "fwd" | "back";
 
+/** Must match the `in` transition in the stylesheet. */
+const IN_MS = 420;
+/** Must match the `out` transition in the stylesheet. */
+const OUT_MS = 700;
+
 /** Where a path sits in the story. Home is the beginning, so it is index -1. */
 function order(pathname: string): number {
   if (pathname === "/") return -1;
@@ -33,6 +38,11 @@ export function Curtain() {
   const [dir, setDir] = useState<Direction>("fwd");
   const first = useRef(true);
   const pending = useRef<number | null>(null);
+  /**
+   * When the panel started covering the page, or null if this navigation did
+   * not begin with a click we handled — a back button, for instance.
+   */
+  const coveredAt = useRef<number | null>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -51,8 +61,14 @@ export function Curtain() {
 
       setDir(order(url.pathname) >= order(window.location.pathname) ? "fwd" : "back");
       setPhase("in");
+      coveredAt.current = performance.now();
       if (pending.current) window.clearTimeout(pending.current);
-      pending.current = window.setTimeout(() => setPhase("idle"), 1400);
+      // Watchdog: a cancelled navigation must never strand the page behind
+      // the panel.
+      pending.current = window.setTimeout(() => {
+        coveredAt.current = null;
+        setPhase("idle");
+      }, 1600);
     };
 
     document.addEventListener("click", onClick, { capture: true });
@@ -65,9 +81,27 @@ export function Curtain() {
       return;
     }
     if (pending.current) window.clearTimeout(pending.current);
-    setPhase("out");
-    const t = window.setTimeout(() => setPhase("idle"), 780);
-    return () => window.clearTimeout(t);
+
+    // A back or forward button never raised the panel, so there is nothing to
+    // clear: the page simply appears, which is what those buttons promise.
+    const started = coveredAt.current;
+    if (started === null) return;
+
+    // A static page can arrive before the panel has finished covering the old
+    // one. Let it finish: a wipe that never covers anything is just a flicker.
+    const remaining = Math.max(0, IN_MS - (performance.now() - started));
+
+    const startOut = window.setTimeout(() => {
+      setPhase("out");
+      coveredAt.current = null;
+    }, remaining);
+
+    const settle = window.setTimeout(() => setPhase("idle"), remaining + OUT_MS + 60);
+
+    return () => {
+      window.clearTimeout(startOut);
+      window.clearTimeout(settle);
+    };
   }, [pathname]);
 
   return (

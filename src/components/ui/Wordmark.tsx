@@ -1,25 +1,20 @@
 /**
  * The TRIPSTER logotype.
  *
- * Set in the display face and locked to the viewBox with `textLength`, so it
- * occupies exactly the same space before and after the webfont arrives — the
- * mark never reflows the header.
+ * The real brush mark, carried as a PNG with its own alpha channel so it can
+ * sit on any ground the page puts behind it. Width and height are declared
+ * so the header never reflows while it loads.
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 336 40" className={className} role="img" aria-label="TRIPSTER">
-      <text
-        x="0"
-        y="33"
-        textLength="336"
-        lengthAdjust="spacingAndGlyphs"
-        fontFamily="var(--font-display), 'Arial Narrow', sans-serif"
-        fontSize="40"
-        fontWeight="700"
-        fill="currentColor"
-      >
-        TRIPSTER
-      </text>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed brand asset, not content
+    <img
+      src="/media/wordmark.png"
+      alt="TRIPSTER"
+      width={1162}
+      height={497}
+      decoding="async"
+      className={className}
+    />
   );
 }

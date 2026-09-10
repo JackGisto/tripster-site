@@ -82,7 +82,7 @@ export function Footer() {
 
       {/* The wordmark bleeds off both edges: the story runs past the frame. */}
       <div className="mt-20 overflow-hidden md:mt-28" aria-hidden="true">
-        <Wordmark className="w-[112%] max-w-none -translate-x-[6%] text-ash/[0.07]" />
+        <Wordmark className="w-[112%] max-w-none -translate-x-[6%] opacity-[0.07]" />
       </div>
 
       <div className="shell flex flex-wrap items-center justify-between gap-4 border-t border-ash/10 py-6">

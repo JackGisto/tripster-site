@@ -105,7 +105,7 @@ export function Nav() {
             aria-label={`${SITE.name} — home`}
             className="relative z-10 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[state=clear]:md:translate-y-0"
           >
-            <Wordmark className="h-4 w-auto text-ash md:h-[18px]" />
+            <Wordmark className="h-6 w-auto md:h-7" />
           </Link>
 
           {/* Desktop: the destinations sit inline once the bar is solid. */}

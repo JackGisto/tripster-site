@@ -38,32 +38,32 @@ type Palette = {
 
 const PALETTES: Record<Mood, Palette> = {
   dusk: {
-    sky: ["#101315", "#2d2118", "#6b4420"],
-    ridges: ["#4a3b2b", "#3a3025", "#2b2419", "#1c1813", "#100e0c"],
-    disc: "#fda320",
-    discGlow: "#c2571d",
-    motes: "#fda320",
+    sky: ["#0f1213", "#2a1d12", "#5e3308"],
+    ridges: ["#45351f", "#34281a", "#252017", "#181613", "#0e0d0c"],
+    disc: "#da6e00",
+    discGlow: "#a8451a",
+    motes: "#da6e00",
   },
   dust: {
-    sky: ["#26221f", "#514639", "#9c9081"],
-    ridges: ["#7d7264", "#5e5548", "#433c33", "#2a2622", "#171514"],
-    disc: "#f2e2c4",
-    discGlow: "#fda320",
-    motes: "#d9d7d7",
+    sky: ["#242220", "#4c453b", "#95897a"],
+    ridges: ["#7a7164", "#5c5448", "#413b33", "#292522", "#171514"],
+    disc: "#e6dcc8",
+    discGlow: "#da6e00",
+    motes: "#c8c8c7",
   },
   steel: {
-    sky: ["#111517", "#242d31", "#47545a"],
-    ridges: ["#46535a", "#354045", "#262e31", "#181d1f", "#0e1113"],
-    disc: "#d9d7d7",
-    discGlow: "#8d8c8a",
-    motes: "#8d8c8a",
+    sky: ["#0f1213", "#232b2f", "#454f55"],
+    ridges: ["#444f55", "#333c41", "#252c2f", "#171c1e", "#0d1012"],
+    disc: "#c8c8c7",
+    discGlow: "#8a8a88",
+    motes: "#8a8a88",
   },
   night: {
-    sky: ["#060809", "#0c1113", "#1c262a"],
-    ridges: ["#212c30", "#182023", "#111719", "#0c1011", "#070909"],
-    disc: "#d9d7d7",
-    discGlow: "#fda320",
-    motes: "#d9d7d7",
+    sky: ["#06080a", "#0b0f12", "#1a2328"],
+    ridges: ["#1f282d", "#161d21", "#101517", "#0b0e10", "#070809"],
+    disc: "#c8c8c7",
+    discGlow: "#da6e00",
+    motes: "#c8c8c7",
   },
 };
 
@@ -112,7 +112,7 @@ export function makeStill(seed: number, mood: Mood): Still {
     const p2 = rnd() * Math.PI * 2;
     const p3 = rnd() * Math.PI * 2;
 
-    const steps = 44;
+    const steps = 30;
     const pts: string[] = [];
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
@@ -123,7 +123,7 @@ export function makeStill(seed: number, mood: Mood): Still {
         (Math.sin(k * f1 + p1) * amp +
           Math.sin(k * f2 + p2) * amp * 0.34 +
           Math.sin(k * f3 + p3) * amp * 0.13);
-      pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+      pts.push(`${Math.round(x)} ${Math.round(y)}`);
     }
 
     ridges.push({
@@ -134,9 +134,9 @@ export function makeStill(seed: number, mood: Mood): Still {
   }
 
   const disc = {
-    x: STILL_WIDTH * (0.16 + rnd() * 0.68),
-    y: horizon - 30 - rnd() * 150,
-    r: 30 + rnd() * 46,
+    x: Math.round(STILL_WIDTH * (0.16 + rnd() * 0.68)),
+    y: Math.round(horizon - 30 - rnd() * 150),
+    r: Math.round(30 + rnd() * 46),
   };
 
   // Light rays: a handful of shallow beams fanning off the disc. They are what
@@ -146,23 +146,23 @@ export function makeStill(seed: number, mood: Mood): Still {
   for (let i = 0; i < rayCount; i++) {
     const spread = (rnd() - 0.5) * 1.5;
     rays.push({
-      x2: disc.x + spread * STILL_WIDTH,
+      x2: Math.round(disc.x + spread * STILL_WIDTH),
       y2: STILL_HEIGHT,
-      w: 12 + rnd() * 54,
-      o: 0.03 + rnd() * 0.06,
+      w: Math.round(12 + rnd() * 54),
+      o: Math.round((0.03 + rnd() * 0.06) * 1000) / 1000,
     });
   }
 
   // Airborne dust. Denser near the horizon, where the light catches it.
   const motes: Mote[] = [];
-  const count = 26 + Math.floor(rnd() * 18);
+  const count = 18 + Math.floor(rnd() * 12);
   for (let i = 0; i < count; i++) {
     const y = horizon - 190 * rnd() * rnd() + rnd() * 60;
     motes.push({
-      x: rnd() * STILL_WIDTH,
-      y,
-      r: 0.7 + rnd() * 1.9,
-      o: 0.1 + rnd() * 0.4,
+      x: Math.round(rnd() * STILL_WIDTH),
+      y: Math.round(y),
+      r: Math.round((0.7 + rnd() * 1.9) * 10) / 10,
+      o: Math.round((0.1 + rnd() * 0.4) * 100) / 100,
     });
   }
 

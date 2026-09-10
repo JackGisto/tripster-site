@@ -37,7 +37,7 @@ export function Tripsters() {
             key={i}
             d={`M0 ${104 + i * 34} q200 ${-24 - i * 7} 400 0 t400 0 t400 0 t400 0`}
             fill="none"
-            stroke="#fda320"
+            stroke="#da6e00"
             strokeWidth="1"
           />
         ))}

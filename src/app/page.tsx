@@ -15,6 +15,7 @@ import { WorldMap } from "@/components/journey/WorldMap";
 import { Player } from "@/components/videos/Player";
 import { SectionHead } from "@/components/ui/Section";
 import { Still } from "@/components/ui/Still";
+import { Photo } from "@/components/ui/Photo";
 import { HUD, SITE } from "@/content/site";
 
 /**
@@ -23,8 +24,19 @@ import { HUD, SITE } from "@/content/site";
  * the argument — the copy only names it.
  */
 const VISUALS = [
-  <div key="v1" className="absolute inset-0 flex items-end justify-end pb-[12%] pr-[4%] opacity-45">
-    <TruckArt decorative active={null} stage="fire" className="w-[130%] max-w-none lg:w-[68%]" />
+  // Chapter 01 is the only one that already happened in front of a camera,
+  // so it is the only one that gets a photograph.
+  <div key="v1" className="absolute inset-0">
+    <Photo
+      src="/media/truck-front.webp"
+      alt="Il MAN 12.232 nella caserma dei vigili del fuoco, il giorno del ritiro"
+      code="RITIRO"
+      className="h-full w-full"
+      imgClassName="opacity-55 object-[70%_center]"
+      fade={false}
+    />
+    <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/35" />
+    <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
   </div>,
   <div key="v2" className="absolute inset-0 flex items-end justify-start pb-[12%] pl-[4%] opacity-40">
     <TruckArt decorative active={null} stage="stripped" className="w-[130%] max-w-none lg:w-[66%]" />
@@ -40,7 +52,7 @@ const VISUALS = [
     </div>
   </div>,
   <div key="v5" className="absolute inset-0 flex items-center justify-center opacity-55">
-    <WorldMap still stops={STOPS} aspect={16 / 9} className="h-full w-full" />
+    <WorldMap still land={false} stops={STOPS} aspect={16 / 9} className="h-full w-full" />
     <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/40 to-ink/70" />
   </div>,
 ];

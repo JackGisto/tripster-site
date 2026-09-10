@@ -139,7 +139,7 @@ export function Ambience() {
             step={0.05}
             value={level}
             onChange={(e) => setLevel(Number(e.target.value))}
-            className="h-1 w-20 accent-[#fda320]"
+            className="h-1 w-20 accent-[#da6e00]"
           />
         </label>
       )}
