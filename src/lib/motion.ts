@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 /* ==========================================================================
    Motion engine.
@@ -214,4 +214,194 @@ export function useMagnetic(ref: RefObject<HTMLElement | null>, strength = 0.28)
       cancelAnimationFrame(raf);
     };
   }, [ref, strength]);
+}
+
+/* --------------------------------------------------------------------------
+   Horizontal motion.
+
+   The vocabulary the site borrows from expedition film: things travel
+   sideways. Vertical scroll drives a horizontal track on desktop; on touch
+   the same content is a native swipeable rail, because hijacking a phone's
+   scroll to move something sideways is a fight nobody wins.
+   -------------------------------------------------------------------------- */
+
+/**
+ * Matches a media query, reporting `false` until mounted so the server and
+ * the first client render always agree.
+ */
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [query]);
+
+  return matches;
+}
+
+/**
+ * Turns a tall section into a pinned horizontal track.
+ *
+ * The section's height is the horizontal distance to cover plus one screen,
+ * so one turn of the wheel moves the track by the same amount it would have
+ * moved the page. `--travel` is measured from the real content and refreshed
+ * on resize; the transform itself is pure CSS off `--p`.
+ */
+export function useHorizontalTrack(
+  section: RefObject<HTMLElement | null>,
+  track: RefObject<HTMLElement | null>,
+  enabled: boolean,
+) {
+  useScrollVar(section, { mode: "through" });
+
+  useEffect(() => {
+    const sectionEl = section.current;
+    const trackEl = track.current;
+    if (!sectionEl || !trackEl) return;
+
+    if (!enabled) {
+      sectionEl.style.removeProperty("height");
+      sectionEl.style.removeProperty("--travel");
+      return;
+    }
+
+    const measure = () => {
+      const travel = Math.max(0, trackEl.scrollWidth - window.innerWidth);
+      sectionEl.style.setProperty("--travel", String(travel));
+      // One screen to pin against, plus the distance the track has to cover.
+      sectionEl.style.height = `${window.innerHeight + travel}px`;
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(trackEl);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [section, track, enabled]);
+}
+
+/**
+ * Pointer-drag scrolling for a horizontal rail.
+ *
+ * Touch is left entirely alone: the browser's own swipe is better than
+ * anything reimplemented here, momentum included. This only adds the
+ * grab-and-throw that a mouse otherwise cannot do, and reports how far the
+ * pointer travelled so a drag never fires the link underneath it.
+ */
+export function useDragScroll(ref: RefObject<HTMLElement | null>) {
+  const moved = useRef(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    let active = false;
+    let startX = 0;
+    let startLeft = 0;
+    let lastX = 0;
+    let velocity = 0;
+    let raf = 0;
+
+    const glide = () => {
+      velocity *= 0.94;
+      el.scrollLeft -= velocity;
+      if (Math.abs(velocity) > 0.4) raf = requestAnimationFrame(glide);
+    };
+
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      active = true;
+      moved.current = 0;
+      startX = lastX = e.clientX;
+      startLeft = el.scrollLeft;
+      velocity = 0;
+      cancelAnimationFrame(raf);
+      el.setPointerCapture(e.pointerId);
+      el.dataset.dragging = "true";
+    };
+
+    const move = (e: PointerEvent) => {
+      if (!active) return;
+      const dx = e.clientX - startX;
+      moved.current = Math.abs(dx);
+      velocity = e.clientX - lastX;
+      lastX = e.clientX;
+      el.scrollLeft = startLeft - dx;
+    };
+
+    const up = (e: PointerEvent) => {
+      if (!active) return;
+      active = false;
+      delete el.dataset.dragging;
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      if (Math.abs(velocity) > 1) raf = requestAnimationFrame(glide);
+    };
+
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+
+  return moved;
+}
+
+/**
+ * Reports a horizontal swipe on an element that is not itself scrollable —
+ * used to page through full-screen content with a thumb.
+ */
+export function useSwipe(
+  ref: RefObject<HTMLElement | null>,
+  onSwipe: (direction: 1 | -1) => void,
+  threshold = 60,
+) {
+  const handler = useRef(onSwipe);
+  handler.current = onSwipe;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const start = (e: PointerEvent) => {
+      tracking = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    };
+
+    const end = (e: PointerEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      // Ignore anything that reads as a vertical gesture: the page owns that.
+      if (Math.abs(dx) < threshold || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      handler.current(dx < 0 ? 1 : -1);
+    };
+
+    el.addEventListener("pointerdown", start, { passive: true });
+    el.addEventListener("pointerup", end, { passive: true });
+    el.addEventListener("pointercancel", () => (tracking = false));
+    return () => {
+      el.removeEventListener("pointerdown", start);
+      el.removeEventListener("pointerup", end);
+    };
+  }, [ref, threshold]);
 }

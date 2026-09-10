@@ -7,12 +7,15 @@ import { Chapter } from "@/components/home/Chapter";
 import { StoriesRail } from "@/components/home/StoriesRail";
 import { Doors } from "@/components/home/Doors";
 import { Tripsters } from "@/components/home/Tripsters";
+import { BuildTrack } from "@/components/home/BuildTrack";
+import { Marquee } from "@/components/ui/Marquee";
+import { Rail } from "@/components/ui/Rail";
 import { TruckArt } from "@/components/truck/TruckArt";
 import { WorldMap } from "@/components/journey/WorldMap";
 import { Player } from "@/components/videos/Player";
 import { SectionHead } from "@/components/ui/Section";
 import { Still } from "@/components/ui/Still";
-import { SITE } from "@/content/site";
+import { HUD, SITE } from "@/content/site";
 
 /**
  * The truck moves through its own lives as the chapters advance: the vehicle
@@ -54,6 +57,25 @@ export default function HomePage() {
         ))}
       </div>
 
+      {/* ---- Ticker ------------------------------------------------------- */}
+      <div className="border-y border-ash/12 py-4">
+        <Marquee
+          items={[
+            HUD.truck,
+            HUD.year,
+            "Ex vigili del fuoco",
+            `${HUD.tonnes} tonnellate`,
+            "0 km percorsi",
+            `${HUD.plannedCountries} paesi previsti`,
+            `${HUD.origin.lat.toFixed(4)}° N · ${HUD.origin.lon.toFixed(4)}° E`,
+            "In costruzione",
+          ]}
+        />
+      </div>
+
+      {/* ---- Build -------------------------------------------------------- */}
+      <BuildTrack />
+
       {/* ---- Watch -------------------------------------------------------- */}
       <section aria-labelledby="watch-title" className="shell py-24 md:py-36">
         <SectionHead
@@ -72,15 +94,13 @@ export default function HomePage() {
           <Player episode={FEATURED_EPISODE} large />
         </div>
 
-        <ul className="mt-6 grid gap-6 md:mt-10 md:grid-cols-3">
-          {EPISODES.filter((e) => e.id !== FEATURED_EPISODE.id)
-            .slice(0, 3)
-            .map((episode, i) => (
-              <li key={episode.id} data-reveal="up" style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
-                <Player episode={episode} />
-              </li>
+        <div className="mt-6 md:mt-10">
+          <Rail label="Altri episodi" itemClassName="w-[78vw] sm:w-[52vw] lg:w-[30vw]">
+            {EPISODES.filter((e) => e.id !== FEATURED_EPISODE.id).map((episode) => (
+              <Player key={episode.id} episode={episode} />
             ))}
-        </ul>
+          </Rail>
+        </div>
       </section>
 
       {/* ---- Stories ------------------------------------------------------ */}

@@ -555,3 +555,53 @@ html {
   }
   .wm-ping { animation: none; opacity: 0.35; }
 }
+
+/* --------------------------------------------------------------------------
+   Page transitions.
+
+   One panel, travelling in the direction you asked to go: forward sweeps in
+   from the right and leaves to the left, back does the reverse. Both halves
+   are one continuous movement, so a navigation reads as a camera move rather
+   than as two separate animations.
+   -------------------------------------------------------------------------- */
+
+.curtain__panel,
+.curtain__edge {
+  transition: transform 460ms var(--ease-in-out-quart);
+  will-change: transform;
+}
+
+.curtain[data-phase="out"] .curtain__panel,
+.curtain[data-phase="out"] .curtain__edge {
+  transition-duration: 700ms;
+}
+
+/* Forward */
+.curtain[data-dir="fwd"][data-phase="idle"] .curtain__panel { transform: translate3d(101%, 0, 0); }
+.curtain[data-dir="fwd"][data-phase="in"] .curtain__panel { transform: translate3d(0, 0, 0); }
+.curtain[data-dir="fwd"][data-phase="out"] .curtain__panel { transform: translate3d(-101%, 0, 0); }
+
+.curtain[data-dir="fwd"][data-phase="idle"] .curtain__edge { transform: translate3d(100vw, 0, 0); }
+.curtain[data-dir="fwd"][data-phase="in"] .curtain__edge { transform: translate3d(0, 0, 0); }
+.curtain[data-dir="fwd"][data-phase="out"] .curtain__edge { transform: translate3d(-1px, 0, 0); }
+
+/* Back */
+.curtain[data-dir="back"][data-phase="idle"] .curtain__panel { transform: translate3d(-101%, 0, 0); }
+.curtain[data-dir="back"][data-phase="in"] .curtain__panel { transform: translate3d(0, 0, 0); }
+.curtain[data-dir="back"][data-phase="out"] .curtain__panel { transform: translate3d(101%, 0, 0); }
+
+.curtain[data-dir="back"][data-phase="idle"] .curtain__edge { transform: translate3d(-1px, 0, 0); left: 100%; }
+.curtain[data-dir="back"][data-phase="in"] .curtain__edge { transform: translate3d(-100vw, 0, 0); left: 100%; }
+.curtain[data-dir="back"][data-phase="out"] .curtain__edge { transform: translate3d(0, 0, 0); left: 100%; }
+
+/* --------------------------------------------------------------------------
+   Directional reveals — content enters from the side it belongs to.
+   -------------------------------------------------------------------------- */
+
+[data-reveal="left"] {
+  transform: translate3d(-2.5rem, 0, 0);
+}
+
+[data-reveal="right"] {
+  transform: translate3d(2.5rem, 0, 0);
+}

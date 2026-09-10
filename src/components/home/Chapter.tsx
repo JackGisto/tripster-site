@@ -68,7 +68,12 @@ export function Chapter({
               )}
             </h2>
 
-            <p className="t-body t-lead t-dim mt-7" data-reveal="up" style={{ ["--reveal-delay" as string]: "220ms" }}>
+            {/* The copy enters from the side the chapter sits on. */}
+            <p
+              className="t-body t-lead t-dim mt-7"
+              data-reveal={alignRight ? "right" : "left"}
+              style={{ ["--reveal-delay" as string]: "220ms" }}
+            >
               {chapter.body}
             </p>
 
