@@ -1,0 +1,106 @@
+---
+import { sito } from '../data/sito';
+
+const anno = new Date().getFullYear();
+
+const socialAttivi = Object.entries(sito.social).filter(([, url]) => url !== '');
+const nomiSocial: Record<string, string> = {
+  instagram: 'Instagram',
+  youtube: 'YouTube',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+};
+---
+
+<footer class="pie">
+  <div class="contenitore pie-inner">
+    <div class="pie-colonna">
+      <p class="pie-nome">{sito.nome}</p>
+      <p class="tenue">{sito.tagline}</p>
+    </div>
+
+    <nav class="pie-colonna" aria-label="Navigazione a piè di pagina">
+      <h2 class="pie-titolo">Pagine</h2>
+      <ul>
+        {sito.menu.map((voce) => <li><a href={voce.url}>{voce.testo}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="pie-colonna">
+      <h2 class="pie-titolo">Contatti</h2>
+      <ul>
+        {sito.email && <li><a href={`mailto:${sito.email}`}>{sito.email}</a></li>}
+        {
+          socialAttivi.map(([rete, url]) => (
+            <li>
+              <a href={url} rel="me noopener" target="_blank">
+                {nomiSocial[rete] ?? rete}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="/rss.xml">Feed RSS</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="contenitore pie-base">
+    <p class="tenue">© {anno} {sito.nome}. Tutti i diritti riservati.</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    margin-block-start: var(--sp-24);
+    border-block-start: 1px solid var(--bordo);
+    background-color: var(--superficie-alt);
+    padding-block-start: var(--sp-16);
+  }
+
+  .pie-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--sp-8);
+    padding-block-end: var(--sp-12);
+  }
+
+  .pie-nome {
+    font-family: var(--font-titoli);
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .pie-titolo {
+    font-family: var(--font-testo);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--testo-tenue);
+    margin-block-end: var(--sp-3);
+  }
+
+  .pie ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-2);
+  }
+
+  .pie a {
+    color: var(--testo);
+    font-size: var(--t-sm);
+    text-decoration: none;
+  }
+
+  .pie a:hover {
+    color: var(--accento-testo);
+    text-decoration: underline;
+  }
+
+  .pie-base {
+    border-block-start: 1px solid var(--bordo);
+    padding-block: var(--sp-6);
+    font-size: var(--t-sm);
+  }
+</style>

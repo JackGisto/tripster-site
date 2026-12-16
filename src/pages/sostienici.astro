@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import { sito } from '../data/sito';
+
+const canali = [
+  { chiave: 'paypal', nome: 'PayPal', descrizione: 'Un contributo libero, una volta sola.' },
+  { chiave: 'gofundme', nome: 'GoFundMe', descrizione: 'La raccolta fondi del progetto.' },
+  { chiave: 'satispay', nome: 'Satispay', descrizione: 'Veloce, dal telefono.' },
+] as const;
+
+const canaliAttivi = canali.filter((canale) => sito.sostegno[canale.chiave] !== '');
+const nessunCanale = canaliAttivi.length === 0 && sito.sostegno.iban === '';
+
+/* ✏️ MODIFICA QUI: a cosa servono i contributi. */
+const destinazioni = [
+  'Spese di viaggio: carburante, trasporti, pernottamenti',
+  'Attrezzatura e manutenzione',
+  'Costi del sito e della documentazione del viaggio',
+];
+---
+
+<Base
+  titolo="Sostienici"
+  descrizione="Come sostenere Tripster Tales: contributi, condivisione e tutto ciò che tiene in strada il progetto."
+>
+  <div class="contenitore-stretto sezione">
+    <p class="sopratitolo">Sostienici</p>
+    <h1>Dai una mano al viaggio</h1>
+    <p class="occhiello tenue">
+      {/* ✏️ MODIFICA QUI: perché chiedete sostegno, in due righe oneste. */}
+      Questo progetto va avanti con poco, ma non con niente. Se ti piace quello che raccontiamo,
+      ci sono diversi modi per darci una mano.
+    </p>
+  </div>
+
+  <div class="contenitore-stretto">
+    <h2 class="titolo-blocco">A cosa servono i contributi</h2>
+    <ul class="destinazioni">
+      {destinazioni.map((voce) => <li>{voce}</li>)}
+    </ul>
+  </div>
+
+  <div class="contenitore-stretto sezione">
+    <h2 class="titolo-blocco">Come contribuire</h2>
+
+    {
+      nessunCanale ? (
+        <p class="vuoto">
+          I canali per contribuire non sono ancora attivi. Apri
+          <code>src/data/sito.ts</code> e compila la sezione <code>sostegno</code>: i pulsanti
+          compariranno qui da soli.
+        </p>
+      ) : (
+        <div class="canali">
+          {canaliAttivi.map((canale) => (
+            <article class="canale">
+              <h3>{canale.nome}</h3>
+              <p class="tenue">{canale.descrizione}</p>
+              <a class="pulsante" href={sito.sostegno[canale.chiave]} rel="noopener" target="_blank">
+                Vai a {canale.nome}
+              </a>
+            </article>
+          ))}
+
+          {sito.sostegno.iban && (
+            <article class="canale">
+              <h3>Bonifico</h3>
+              <p class="tenue">Per chi preferisce il trasferimento diretto.</p>
+              <p class="iban"><code>{sito.sostegno.iban}</code></p>
+            </article>
+          )}
+        </div>
+      )
+    }
+  </div>
+
+  <div class="contenitore-stretto">
+    <div class="alternativa">
+      <h2>Non solo soldi</h2>
+      <p class="tenue">
+        Condividere un racconto con qualcuno a cui potrebbe piacere vale quanto un contributo.
+        Puoi anche <a href="/rss.xml">seguire il diario via RSS</a> e restare aggiornato a ogni
+        nuova tappa.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .occhiello {
+    margin-block-start: var(--sp-6);
+    font-size: var(--t-lg);
+  }
+
+  .titolo-blocco {
+    font-size: var(--t-xl);
+    margin-block-end: var(--sp-6);
+  }
+
+  .destinazioni {
+    display: grid;
+    gap: var(--sp-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .destinazioni li {
+    padding-inline-start: var(--sp-8);
+    position: relative;
+  }
+
+  .destinazioni li::before {
+    content: '→';
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--accento-testo);
+    font-weight: 700;
+  }
+
+  .canali {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--sp-6);
+  }
+
+  .canale {
+    display: grid;
+    gap: var(--sp-3);
+    justify-items: start;
+    align-content: start;
+    padding: var(--sp-8);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    background-color: var(--superficie);
+  }
+
+  .canale h3 {
+    font-size: var(--t-lg);
+  }
+
+  .canale p {
+    font-size: var(--t-sm);
+  }
+
+  .iban {
+    overflow-wrap: anywhere;
+  }
+
+  .vuoto {
+    padding: var(--sp-8);
+    border: 1px dashed var(--bordo);
+    border-radius: var(--raggio);
+    color: var(--testo-tenue);
+  }
+
+  .alternativa {
+    margin-block-start: var(--sp-8);
+    padding: var(--sp-8);
+    border-radius: var(--raggio);
+    background-color: var(--superficie-alt);
+    border: 1px solid var(--bordo);
+  }
+
+  .alternativa h2 {
+    font-size: var(--t-lg);
+    margin-block-end: var(--sp-3);
+  }
+</style>

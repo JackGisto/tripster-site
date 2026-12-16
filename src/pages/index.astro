@@ -1,0 +1,180 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SchedaRacconto from '../components/SchedaRacconto.astro';
+import { sito } from '../data/sito';
+
+const ultimi = (await getCollection('racconti', ({ data }) => !data.bozza))
+  .sort((a, b) => b.data.data.getTime() - a.data.data.getTime())
+  .slice(0, 3);
+
+/* ✏️ MODIFICA QUI: i tre numeri mostrati sotto il titolo.
+   Cancella una riga per mostrarne meno. */
+const numeri = [
+  { valore: '0', etichetta: 'Chilometri percorsi' },
+  { valore: '0', etichetta: 'Paesi attraversati' },
+  { valore: String(ultimi.length), etichetta: 'Racconti pubblicati' },
+];
+---
+
+<Base titolo={sito.nome} descrizione={sito.descrizione}>
+  <!-- ====================== APERTURA ====================== -->
+  <section class="apertura">
+    <div class="contenitore apertura-inner">
+      <p class="sopratitolo">Diario di viaggio</p>
+      <h1>{sito.tagline}</h1>
+      <p class="occhiello">
+        {/* ✏️ MODIFICA QUI: la frase di presentazione del progetto, 2-3 righe. */}
+        {sito.descrizione}
+      </p>
+      <div class="azioni">
+        <a class="pulsante" href="/racconti/">Leggi i racconti</a>
+        <a class="pulsante pulsante--secondario" href="/il-progetto/">Scopri il progetto</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== NUMERI ====================== -->
+  <section class="contenitore numeri" aria-label="Il viaggio in numeri">
+    {
+      numeri.map((n) => (
+        <div class="numero">
+          <p class="numero-valore">{n.valore}</p>
+          <p class="numero-etichetta tenue">{n.etichetta}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <!-- ====================== ULTIMI RACCONTI ====================== -->
+  <section class="contenitore sezione">
+    <header class="testata-sezione">
+      <div>
+        <p class="sopratitolo">Dal diario</p>
+        <h2>Ultimi racconti</h2>
+      </div>
+      <a href="/racconti/" class="pulsante pulsante--secondario">Tutti i racconti</a>
+    </header>
+
+    {
+      ultimi.length === 0 ? (
+        <p class="vuoto">
+          I racconti arriveranno presto. Nel frattempo puoi leggere{' '}
+          <a href="/il-progetto/">di cosa si tratta</a>.
+        </p>
+      ) : (
+        <ul class="griglia-racconti">
+          {ultimi.map((racconto, indice) => (
+            <li>
+              <SchedaRacconto racconto={racconto} prioritaria={indice === 0} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <!-- ====================== INVITO A SOSTENERE ====================== -->
+  <section class="contenitore">
+    <div class="richiamo">
+      <div>
+        <h2>Questo viaggio può andare più lontano</h2>
+        <p class="tenue">
+          {/* ✏️ MODIFICA QUI: perché qualcuno dovrebbe sostenervi. */}
+          Ogni contributo aiuta a coprire le spese di viaggio e a tenere vivo il racconto.
+        </p>
+      </div>
+      <a class="pulsante" href="/sostienici/">Sostieni il progetto</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .apertura {
+    position: relative;
+    padding-block: clamp(var(--sp-16), 12vw, var(--sp-24));
+    background:
+      radial-gradient(60rem 30rem at 15% -10%, color-mix(in oklab, var(--accento) 16%, transparent), transparent),
+      radial-gradient(45rem 25rem at 90% 0%, color-mix(in oklab, var(--secondario) 14%, transparent), transparent);
+  }
+
+  .apertura-inner {
+    max-inline-size: 48rem;
+  }
+
+  .apertura h1 {
+    margin-block-start: var(--sp-4);
+  }
+
+  .occhiello {
+    margin-block-start: var(--sp-6);
+    font-size: var(--t-lg);
+    color: var(--testo-tenue);
+    max-inline-size: 40rem;
+  }
+
+  .azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+    margin-block-start: var(--sp-8);
+  }
+
+  .numeri {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--sp-4);
+    padding-block: var(--sp-8);
+    border-block: 1px solid var(--bordo);
+  }
+
+  .numero-valore {
+    font-family: var(--font-titoli);
+    font-size: var(--t-2xl);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--accento-testo);
+  }
+
+  .numero-etichetta {
+    font-size: var(--t-sm);
+  }
+
+  .testata-sezione {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--sp-6);
+    margin-block-end: var(--sp-12);
+  }
+
+  .vuoto {
+    padding: var(--sp-12);
+    border: 1px dashed var(--bordo);
+    border-radius: var(--raggio);
+    text-align: center;
+    color: var(--testo-tenue);
+  }
+
+  .richiamo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-8);
+    padding: var(--sp-12);
+    border-radius: var(--raggio);
+    background-color: var(--superficie-alt);
+    border: 1px solid var(--bordo);
+  }
+
+  .richiamo h2 {
+    font-size: var(--t-xl);
+  }
+
+  .richiamo p {
+    margin-block-start: var(--sp-3);
+    max-inline-size: 34rem;
+  }
+</style>

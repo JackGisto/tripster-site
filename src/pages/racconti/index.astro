@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SchedaRacconto from '../../components/SchedaRacconto.astro';
+
+const racconti = (await getCollection('racconti', ({ data }) => !data.bozza)).sort(
+  (a, b) => b.data.data.getTime() - a.data.data.getTime()
+);
+---
+
+<Base
+  titolo="Racconti"
+  descrizione="Tutte le tappe del viaggio, raccontate una per una: strade, incontri, imprevisti."
+>
+  <div class="contenitore sezione">
+    <header class="intestazione-pagina">
+      <p class="sopratitolo">Diario di bordo</p>
+      <h1>Racconti</h1>
+      <p class="tenue guida">
+        Ogni tappa ha la sua storia. Qui le trovi tutte, dalla più recente alla prima.
+      </p>
+    </header>
+
+    {
+      racconti.length === 0 ? (
+        <p class="vuoto">
+          Non c'è ancora nessun racconto pubblicato. Il primo arriva presto.
+        </p>
+      ) : (
+        <ul class="griglia-racconti">
+          {racconti.map((racconto, indice) => (
+            <li>
+              <SchedaRacconto racconto={racconto} prioritaria={indice < 3} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .intestazione-pagina {
+    max-inline-size: var(--larghezza-testo);
+    margin-block-end: var(--sp-12);
+  }
+
+  .guida {
+    margin-block-start: var(--sp-4);
+    font-size: var(--t-lg);
+  }
+
+  .vuoto {
+    padding: var(--sp-12);
+    border: 1px dashed var(--bordo);
+    border-radius: var(--raggio);
+    text-align: center;
+    color: var(--testo-tenue);
+  }
+</style>

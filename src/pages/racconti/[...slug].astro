@@ -1,0 +1,183 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const racconti = await getCollection('racconti', ({ data }) => !data.bozza);
+  const ordinati = racconti.sort((a, b) => a.data.data.getTime() - b.data.data.getTime());
+
+  return ordinati.map((racconto, indice) => ({
+    params: { slug: racconto.id },
+    props: {
+      racconto,
+      precedente: ordinati[indice - 1],
+      successivo: ordinati[indice + 1],
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { racconto, precedente, successivo } = Astro.props;
+const { Content } = await render(racconto);
+const { titolo, data, sommario, luogo, copertina, copertinaAlt, tappa, tag } = racconto.data;
+
+const dataLeggibile = data.toLocaleDateString('it-IT', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Base titolo={titolo} descrizione={sommario} immagine={copertina?.src}>
+  <article>
+    <header class="intestazione-racconto contenitore-stretto sezione">
+      {tappa !== undefined && <p class="sopratitolo">Tappa {tappa}</p>}
+      <h1>{titolo}</h1>
+      <p class="meta tenue">
+        <span>{luogo}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={data.toISOString()}>{dataLeggibile}</time>
+      </p>
+      <p class="sommario">{sommario}</p>
+    </header>
+
+    {
+      copertina && (
+        <div class="contenitore">
+          <Image
+            class="copertina"
+            src={copertina}
+            alt={copertinaAlt}
+            widths={[640, 1024, 1600]}
+            sizes="(min-width: 76rem) 72rem, 95vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      )
+    }
+
+    <div class="contenitore-stretto prosa corpo">
+      <Content />
+    </div>
+
+    {
+      tag.length > 0 && (
+        <div class="contenitore-stretto etichette">
+          {tag.map((t) => (
+            <span class="etichetta">{t}</span>
+          ))}
+        </div>
+      )
+    }
+  </article>
+
+  <nav class="contenitore-stretto navigazione-racconti" aria-label="Altri racconti">
+    {
+      precedente ? (
+        <a href={`/racconti/${precedente.id}/`} class="salto salto--prec">
+          <span class="salto-etichetta tenue">← Tappa precedente</span>
+          <span class="salto-titolo">{precedente.data.titolo}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      successivo && (
+        <a href={`/racconti/${successivo.id}/`} class="salto salto--succ">
+          <span class="salto-etichetta tenue">Tappa successiva →</span>
+          <span class="salto-titolo">{successivo.data.titolo}</span>
+        </a>
+      )
+    }
+  </nav>
+
+  <p class="contenitore-stretto ritorno">
+    <a href="/racconti/">Torna a tutti i racconti</a>
+  </p>
+</Base>
+
+<style>
+  .intestazione-racconto {
+    padding-block-end: var(--sp-8);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-block-start: var(--sp-4);
+    font-size: var(--t-sm);
+  }
+
+  .sommario {
+    margin-block-start: var(--sp-6);
+    font-size: var(--t-lg);
+    color: var(--testo-tenue);
+  }
+
+  .copertina {
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--raggio);
+  }
+
+  .corpo {
+    margin-block-start: var(--sp-12);
+  }
+
+  .etichette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-block-start: var(--sp-12);
+  }
+
+  .navigazione-racconti {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--sp-4);
+    margin-block-start: var(--sp-16);
+    padding-block-start: var(--sp-8);
+    border-block-start: 1px solid var(--bordo);
+  }
+
+  .salto {
+    display: grid;
+    gap: var(--sp-1);
+    padding: var(--sp-4) var(--sp-6);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    text-decoration: none;
+    color: var(--testo);
+  }
+
+  .salto:hover {
+    border-color: var(--accento);
+  }
+
+  .salto--succ {
+    text-align: end;
+  }
+
+  .salto-etichetta {
+    font-size: var(--t-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .salto-titolo {
+    font-family: var(--font-titoli);
+    font-size: var(--t-base);
+    font-weight: 600;
+  }
+
+  .ritorno {
+    margin-block-start: var(--sp-8);
+    font-size: var(--t-sm);
+  }
+</style>

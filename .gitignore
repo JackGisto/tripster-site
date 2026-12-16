@@ -1,0 +1,18 @@
+# dipendenze
+node_modules/
+
+# output della build
+dist/
+.astro/
+
+# sistema operativo
+.DS_Store
+Thumbs.db
+
+# log
+npm-debug.log*
+yarn-error.log*
+
+# variabili d'ambiente (non committare mai chiavi o password)
+.env
+.env.production

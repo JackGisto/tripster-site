@@ -1,0 +1,24 @@
+{
+  "name": "tripster-tales",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sito del progetto di viaggio Tripster Tales",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.14",
+    "@astrojs/sitemap": "^3.7.1",
+    "astro": "^5.17.1",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}

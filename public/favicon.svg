@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tripster Tales">
+  <rect width="64" height="64" rx="14" fill="#C4603A"/>
+  <path d="M14 22h16M22 22v22" stroke="#FDF8F3" stroke-width="5" stroke-linecap="round"/>
+  <path d="M34 22h16M42 22v22" stroke="#FDF8F3" stroke-width="5" stroke-linecap="round" opacity="0.62"/>
+</svg>

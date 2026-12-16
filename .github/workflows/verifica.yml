@@ -1,0 +1,26 @@
+# Controlla che il sito si costruisca senza errori a ogni modifica.
+# Cloudflare Pages pubblica comunque da solo: questo serve a vedere
+# subito su GitHub se qualcosa si è rotto.
+name: Verifica build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installa le dipendenze
+        run: npm ci
+
+      - name: Costruisci il sito
+        run: npm run build

@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  racconto: CollectionEntry<'racconti'>;
+  /** true solo per le prime schede visibili senza scorrere */
+  prioritaria?: boolean;
+}
+
+const { racconto, prioritaria = false } = Astro.props;
+const { titolo, data, sommario, luogo, copertina, copertinaAlt, tappa } = racconto.data;
+
+const dataLeggibile = data.toLocaleDateString('it-IT', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<article class="scheda">
+  {
+    copertina && (
+      <Image
+        src={copertina}
+        alt={copertinaAlt}
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw"
+        loading={prioritaria ? 'eager' : 'lazy'}
+        fetchpriority={prioritaria ? 'high' : undefined}
+      />
+    )
+  }
+
+  <header>
+    {tappa !== undefined && <p class="sopratitolo">Tappa {tappa}</p>}
+    <h3>
+      <a class="scheda-link" href={`/racconti/${racconto.id}/`}>{titolo}</a>
+    </h3>
+  </header>
+
+  <p class="tenue">{sommario}</p>
+
+  <footer>
+    <span>{luogo}</span>
+    <span aria-hidden="true">·</span>
+    <time datetime={data.toISOString()}>{dataLeggibile}</time>
+  </footer>
+</article>
+
+<style>
+  .scheda > p {
+    font-size: var(--t-sm);
+    padding-inline: var(--sp-6);
+  }
+
+  .scheda > footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+</style>

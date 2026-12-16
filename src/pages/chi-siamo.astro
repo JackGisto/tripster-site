@@ -1,0 +1,137 @@
+---
+import Base from '../layouts/Base.astro';
+
+/* ✏️ MODIFICA QUI: le persone del progetto.
+   Per aggiungere una foto: metti il file in public/immagini/ e scrivi
+   foto: '/immagini/nome-file.jpg'  —  lascia stringa vuota per nessuna foto. */
+const persone = [
+  {
+    nome: 'Nome Cognome',
+    ruolo: 'Ruolo nel progetto',
+    foto: '',
+    testo:
+      'Scrivi qui due o tre righe di presentazione: chi è, cosa fa nel viaggio, cosa porta con sé.',
+  },
+  {
+    nome: 'Nome Cognome',
+    ruolo: 'Ruolo nel progetto',
+    foto: '',
+    testo: 'Scrivi qui due o tre righe di presentazione.',
+  },
+];
+---
+
+<Base
+  titolo="Chi siamo"
+  descrizione="Le persone dietro Tripster Tales: chi parte, chi racconta, chi tiene insieme il viaggio."
+>
+  <div class="contenitore-stretto sezione">
+    <p class="sopratitolo">Chi siamo</p>
+    <h1>Le persone del viaggio</h1>
+    <p class="occhiello tenue">
+      {/* ✏️ MODIFICA QUI: una frase che presenta il gruppo. */}
+      Siamo chi parte, chi scatta le foto e chi scrive la sera quando le gambe non ne hanno più.
+    </p>
+  </div>
+
+  <div class="contenitore">
+    <ul class="persone">
+      {
+        persone.map((persona) => (
+          <li class="persona">
+            {persona.foto ? (
+              <img
+                src={persona.foto}
+                alt={`Ritratto di ${persona.nome}`}
+                width="160"
+                height="160"
+                loading="lazy"
+              />
+            ) : (
+              <div class="persona-segnaposto" aria-hidden="true">
+                {persona.nome
+                  .split(' ')
+                  .map((parola) => parola[0])
+                  .join('')
+                  .slice(0, 2)}
+              </div>
+            )}
+            <h2>{persona.nome}</h2>
+            <p class="persona-ruolo">{persona.ruolo}</p>
+            <p class="tenue">{persona.testo}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="contenitore-stretto">
+    <p class="chiusura">
+      Vuoi scriverci? Trovi i contatti in fondo a ogni pagina.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .occhiello {
+    margin-block-start: var(--sp-6);
+    font-size: var(--t-lg);
+  }
+
+  .persone {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--sp-8);
+    list-style: none;
+    padding: 0;
+    margin-block-start: var(--sp-12);
+  }
+
+  .persona {
+    padding: var(--sp-8);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    background-color: var(--superficie);
+  }
+
+  .persona img,
+  .persona-segnaposto {
+    inline-size: 5rem;
+    block-size: 5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .persona-segnaposto {
+    display: grid;
+    place-items: center;
+    background-color: var(--superficie-alt);
+    color: var(--testo-tenue);
+    font-family: var(--font-titoli);
+    font-size: var(--t-lg);
+    font-weight: 600;
+  }
+
+  .persona h2 {
+    margin-block: var(--sp-4) var(--sp-1);
+    font-size: var(--t-lg);
+  }
+
+  .persona-ruolo {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--accento-testo);
+    margin-block-end: var(--sp-3);
+  }
+
+  .persona p:last-child {
+    font-size: var(--t-sm);
+  }
+
+  .chiusura {
+    margin-block-start: var(--sp-16);
+    padding-block-start: var(--sp-8);
+    border-block-start: 1px solid var(--bordo);
+    color: var(--testo-tenue);
+  }
+</style>

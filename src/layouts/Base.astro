@@ -1,0 +1,70 @@
+---
+import { sito } from '../data/sito';
+import Intestazione from '../components/Intestazione.astro';
+import PiePagina from '../components/PiePagina.astro';
+import '../styles/global.css';
+
+interface Props {
+  titolo: string;
+  descrizione?: string;
+  /** URL assoluto o relativo dell'immagine per le anteprime social */
+  immagine?: string;
+  /** Imposta true per chiedere ai motori di ricerca di non indicizzare */
+  nonIndicizzare?: boolean;
+}
+
+const {
+  titolo,
+  descrizione = sito.descrizione,
+  immagine,
+  nonIndicizzare = false,
+} = Astro.props;
+
+const titoloCompleto = titolo === sito.nome ? titolo : `${titolo} — ${sito.nome}`;
+const urlCanonico = new URL(Astro.url.pathname, Astro.site ?? sito.url);
+const urlImmagine = immagine ? new URL(immagine, Astro.site ?? sito.url).href : undefined;
+---
+
+<!doctype html>
+<html lang={sito.lingua}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Dichiara i temi supportati prima del rendering: evita il lampo bianco -->
+    <meta name="color-scheme" content="light dark" />
+
+    <title>{titoloCompleto}</title>
+    <meta name="description" content={descrizione} />
+    <link rel="canonical" href={urlCanonico.href} />
+    {nonIndicizzare && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`Racconti di ${sito.nome}`}
+      href={new URL('rss.xml', Astro.site ?? sito.url).href}
+    />
+
+    <!-- Anteprime su social e messaggistica -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={sito.nome} />
+    <meta property="og:title" content={titoloCompleto} />
+    <meta property="og:description" content={descrizione} />
+    <meta property="og:url" content={urlCanonico.href} />
+    <meta property="og:locale" content="it_IT" />
+    {urlImmagine && <meta property="og:image" content={urlImmagine} />}
+    <meta name="twitter:card" content={urlImmagine ? 'summary_large_image' : 'summary'} />
+  </head>
+
+  <body>
+    <a class="salta-al-contenuto" href="#contenuto">Salta al contenuto</a>
+    <Intestazione />
+    <main id="contenuto">
+      <slot />
+    </main>
+    <PiePagina />
+  </body>
+</html>

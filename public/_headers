@@ -1,0 +1,14 @@
+# Intestazioni HTTP applicate da Cloudflare Pages.
+# Righe che iniziano con # sono commenti.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# I file generati da Astro hanno un nome che cambia a ogni build:
+# si possono tenere in cache per sempre senza rischio.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

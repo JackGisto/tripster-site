@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+/* ✏️ MODIFICA QUI: la posizione attuale.
+   Se vuoi mostrare la mappa, incolla fra gli apici l'indirizzo "src" che
+   trovi su OpenStreetMap → Condividi → HTML. Lascia vuoto per nascondere la mappa. */
+const posizioneAttuale = {
+  luogo: 'Da definire',
+  aggiornatoIl: '',
+  nota: 'Scrivi qui una riga su dove siete e cosa state facendo in questo momento.',
+  mappaEmbed: '',
+};
+
+/* L'itinerario si costruisce da solo dai racconti pubblicati. */
+const tappe = (await getCollection('racconti', ({ data }) => !data.bozza)).sort(
+  (a, b) => a.data.data.getTime() - b.data.data.getTime()
+);
+---
+
+<Base
+  titolo="Dove siamo"
+  descrizione="La posizione attuale del viaggio e l'itinerario percorso finora, tappa dopo tappa."
+>
+  <div class="contenitore-stretto sezione">
+    <p class="sopratitolo">In tempo reale</p>
+    <h1>Dove siamo</h1>
+
+    <div class="posizione">
+      <p class="posizione-luogo">{posizioneAttuale.luogo}</p>
+      {
+        posizioneAttuale.aggiornatoIl && (
+          <p class="tenue aggiornamento">Aggiornato il {posizioneAttuale.aggiornatoIl}</p>
+        )
+      }
+      <p class="tenue">{posizioneAttuale.nota}</p>
+    </div>
+  </div>
+
+  {
+    posizioneAttuale.mappaEmbed && (
+      <div class="contenitore">
+        <div class="mappa">
+          <iframe
+            src={posizioneAttuale.mappaEmbed}
+            title="Mappa della posizione attuale"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </div>
+    )
+  }
+
+  <div class="contenitore-stretto sezione">
+    <h2>L'itinerario finora</h2>
+
+    {
+      tappe.length === 0 ? (
+        <p class="vuoto">
+          L'itinerario comparirà qui automaticamente man mano che pubblichi i racconti.
+        </p>
+      ) : (
+        <ol class="itinerario">
+          {tappe.map((tappa) => (
+            <li>
+              <div class="itinerario-contenuto">
+                <p class="itinerario-luogo">{tappa.data.luogo}</p>
+                <a href={`/racconti/${tappa.id}/`}>{tappa.data.titolo}</a>
+                <time class="tenue" datetime={tappa.data.data.toISOString()}>
+                  {tappa.data.data.toLocaleDateString('it-IT', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </time>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .posizione {
+    margin-block-start: var(--sp-8);
+    padding: var(--sp-8);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    background-color: var(--superficie);
+  }
+
+  .posizione-luogo {
+    font-family: var(--font-titoli);
+    font-size: var(--t-xl);
+    font-weight: 600;
+  }
+
+  .aggiornamento {
+    font-size: var(--t-sm);
+    margin-block: var(--sp-1) var(--sp-4);
+  }
+
+  .mappa {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+  }
+
+  .mappa iframe {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+
+  .itinerario {
+    list-style: none;
+    padding: 0;
+    margin-block-start: var(--sp-8);
+  }
+
+  .itinerario li {
+    position: relative;
+    padding-inline-start: var(--sp-8);
+    padding-block-end: var(--sp-8);
+    border-inline-start: 2px solid var(--bordo);
+  }
+
+  .itinerario li:last-child {
+    border-inline-start-color: transparent;
+    padding-block-end: 0;
+  }
+
+  .itinerario li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -0.45rem;
+    inset-block-start: 0.4rem;
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    border-radius: 50%;
+    background-color: var(--accento);
+  }
+
+  .itinerario-contenuto {
+    display: grid;
+    gap: var(--sp-1);
+  }
+
+  .itinerario-luogo {
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--testo-tenue);
+  }
+
+  .itinerario a {
+    font-family: var(--font-titoli);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    color: var(--testo);
+    text-decoration: none;
+  }
+
+  .itinerario a:hover {
+    color: var(--accento-testo);
+    text-decoration: underline;
+  }
+
+  .itinerario time {
+    font-size: var(--t-sm);
+  }
+
+  .vuoto {
+    margin-block-start: var(--sp-6);
+    padding: var(--sp-12);
+    border: 1px dashed var(--bordo);
+    border-radius: var(--raggio);
+    text-align: center;
+    color: var(--testo-tenue);
+  }
+</style>

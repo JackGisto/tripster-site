@@ -1,0 +1,262 @@
+---
+import { sito } from '../data/sito';
+
+const percorsoCorrente = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function eCorrente(url: string) {
+  const pulito = url.replace(/\/+$/, '') || '/';
+  return pulito === percorsoCorrente;
+}
+---
+
+<header class="site-header">
+  <div class="header-inner contenitore">
+    <a class="site-logo" href="/">
+      <span class="logo-marchio" aria-hidden="true">TT</span>
+      <span class="logo-testo">{sito.nome}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navigazione principale">
+      <button
+        class="menu-button"
+        type="button"
+        popovertarget="site-menu"
+        popovertargetaction="toggle"
+        aria-controls="site-menu"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"></path>
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {
+          sito.menu.map((voce) => (
+            <li>
+              <a href={voce.url} aria-current={eCorrente(voce.url) ? 'page' : undefined}>
+                {voce.testo}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    background-color: color-mix(in oklab, var(--sfondo) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-block-end: 1px solid var(--bordo);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-6);
+    padding-block: var(--sp-3);
+  }
+
+  /* Serve a misurare la larghezza naturale della riga */
+  .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-3);
+    color: var(--testo);
+    text-decoration: none;
+    font-family: var(--font-titoli);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-marchio {
+    display: grid;
+    place-items: center;
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    border-radius: 0.6rem;
+    background-color: var(--accento);
+    color: var(--accento-contrasto);
+    font-family: var(--font-testo);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-4);
+    border: 1px solid var(--bordo);
+    border-radius: 100vmax;
+    background-color: var(--superficie);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    cursor: pointer;
+    anchor-name: --menu-button;
+  }
+
+  .menu-button:hover {
+    border-color: var(--accento);
+  }
+
+  /* --- Layout stretto: il menu è un popover --- */
+  .site-menu {
+    position: fixed;
+    inset: auto;
+    /* Valore di riserva per browser senza anchor positioning */
+    inset-block-start: 4.25rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 1.25rem;
+    inline-size: min(80dvw, 20rem);
+    max-inline-size: calc(100dvw - 2.5rem);
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 7rem);
+    overflow: auto;
+    margin: 0;
+    margin-block-start: var(--sp-2);
+    padding: var(--sp-3);
+    list-style: none;
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    background-color: var(--superficie);
+    box-shadow: var(--ombra-alta);
+  }
+
+  .site-menu a {
+    display: block;
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--raggio-sm);
+    color: var(--testo);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .site-menu a:hover {
+    background-color: var(--superficie-alt);
+  }
+
+  .site-menu a[aria-current='page'] {
+    color: var(--accento-testo);
+    font-weight: 700;
+    background-color: var(--superficie-alt);
+  }
+
+  /* --- Layout largo: il menu è una riga di link --- */
+  .site-header.is-wide .menu-button {
+    display: none;
+  }
+
+  .site-header.is-wide .site-menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-header.is-wide .site-menu::backdrop {
+    display: none;
+  }
+
+  .site-header.is-wide .site-menu a {
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  /* L'indicatore della pagina corrente non è solo colore */
+  .site-header.is-wide .site-menu a[aria-current='page'] {
+    background-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--accento);
+    border-radius: 0;
+  }
+
+  /* Durante la misurazione nessuna transizione, altrimenti sfarfalla */
+  .site-header.is-measuring * {
+    transition: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .site-menu a[aria-current='page'] {
+      box-shadow: inset 0 -2px 0 Highlight;
+    }
+  }
+</style>
+
+<script>
+  // Nessun punto di rottura fisso: il menu passa alla riga orizzontale
+  // solo quando tutte le voci ci stanno davvero. Aggiungere una voce
+  // al menu sposta il punto di passaggio da solo.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const inner = header?.querySelector<HTMLElement>('.header-inner');
+  const menu = header?.querySelector<HTMLElement>('#site-menu');
+
+  if (header && inner && menu) {
+    let ultimaLarghezza = 0;
+
+    const misura = () => {
+      const eraAperto = menu.hasAttribute('popover') && menu.matches(':popover-open');
+
+      header.classList.add('is-measuring');
+      menu.removeAttribute('popover');
+      header.classList.add('is-wide');
+
+      const ciSta = inner.scrollWidth <= inner.clientWidth;
+      header.classList.toggle('is-wide', ciSta);
+
+      if (!ciSta) {
+        menu.setAttribute('popover', 'auto');
+        if (eraAperto) menu.showPopover();
+      }
+
+      ultimaLarghezza = header.clientWidth;
+      requestAnimationFrame(() => header.classList.remove('is-measuring'));
+    };
+
+    const aggiorna = () => {
+      const compatto = !header.classList.contains('is-wide');
+      // Da compatto rimisuriamo solo se c'è più spazio di prima:
+      // rimisurare a ogni restringimento farebbe sbattere il layout.
+      if (compatto && header.clientWidth <= ultimaLarghezza) return;
+      misura();
+    };
+
+    misura();
+    const osservatore = new ResizeObserver(aggiorna);
+    osservatore.observe(header);
+    osservatore.observe(menu);
+
+    // Chiude il menu dopo aver scelto una voce
+    menu.addEventListener('click', (evento) => {
+      const bersaglio = evento.target as HTMLElement;
+      if (bersaglio.closest('a') && menu.matches(':popover-open')) menu.hidePopover();
+    });
+  }
+</script>

@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titolo="Pagina non trovata" nonIndicizzare={true}>
+  <div class="contenitore-stretto sezione errore">
+    <p class="sopratitolo">Errore 404</p>
+    <h1>Strada sbagliata</h1>
+    <p class="tenue">
+      La pagina che cercavi non esiste, o ha cambiato indirizzo. Succede, anche in viaggio.
+    </p>
+    <div class="azioni">
+      <a class="pulsante" href="/">Torna alla home</a>
+      <a class="pulsante pulsante--secondario" href="/racconti/">Vai ai racconti</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .errore {
+    text-align: center;
+    padding-block: var(--sp-24);
+  }
+
+  .errore p.tenue {
+    margin-block-start: var(--sp-6);
+    font-size: var(--t-lg);
+  }
+
+  .azioni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+    justify-content: center;
+    margin-block-start: var(--sp-8);
+  }
+</style>

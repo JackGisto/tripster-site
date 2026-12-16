@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+
+/* ✏️ MODIFICA QUI: le fasi o i capitoli del progetto. */
+const fasi = [
+  {
+    titolo: "L'idea",
+    testo:
+      "Scrivi qui com'è nato il progetto: la scintilla, il momento in cui avete deciso di partire.",
+  },
+  {
+    titolo: 'La preparazione',
+    testo:
+      'Scrivi qui come vi siete preparati: il mezzo, il percorso, le cose imparate prima di partire.',
+  },
+  {
+    titolo: 'Il viaggio',
+    testo:
+      'Scrivi qui cosa succede durante il viaggio: il ritmo delle tappe, cosa raccontate e perché.',
+  },
+  {
+    titolo: 'Dopo',
+    testo: 'Scrivi qui cosa resta: cosa volete che questo progetto lasci, a voi e a chi legge.',
+  },
+];
+---
+
+<Base
+  titolo="Il progetto"
+  descrizione="Che cos'è Tripster Tales: come è nato il viaggio, come si svolge e dove vuole arrivare."
+>
+  <div class="contenitore-stretto sezione">
+    <p class="sopratitolo">Il progetto</p>
+    <h1>Di cosa si tratta</h1>
+
+    <div class="prosa introduzione">
+      <p class="occhiello">
+        {/* ✏️ MODIFICA QUI: due o tre righe che spiegano il progetto a chi non vi conosce. */}
+        Tripster Tales nasce da un viaggio e dal desiderio di raccontarlo mentre accade, senza
+        aspettare di essere tornati.
+      </p>
+
+      <p>
+        {/* ✏️ MODIFICA QUI: il racconto esteso. Puoi aggiungere quanti paragrafi vuoi. */}
+        Qui puoi spiegare con calma che cosa vi ha spinti a partire, che tipo di viaggio è, quanto
+        dura, con quale mezzo vi muovete e che cosa cercate lungo la strada.
+      </p>
+    </div>
+  </div>
+
+  <div class="contenitore sezione">
+    <ol class="fasi">
+      {
+        fasi.map((fase, indice) => (
+          <li class="fase">
+            <p class="fase-numero" aria-hidden="true">
+              {String(indice + 1).padStart(2, '0')}
+            </p>
+            <h2>{fase.titolo}</h2>
+            <p class="tenue">{fase.testo}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="contenitore-stretto">
+    <p class="chiusura">
+      Vuoi seguire il viaggio tappa per tappa? <a href="/racconti/">Leggi i racconti</a> oppure
+      scopri <a href="/dove-siamo/">dove siamo adesso</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .introduzione {
+    margin-block-start: var(--sp-8);
+  }
+
+  .occhiello {
+    font-size: var(--t-lg);
+    color: var(--testo-tenue);
+  }
+
+  .fasi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--sp-8);
+    list-style: none;
+    padding: 0;
+    counter-reset: fase;
+  }
+
+  .fase {
+    padding: var(--sp-8);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    background-color: var(--superficie);
+  }
+
+  /* Specificità alzata: senza `.fase` davanti, la regola `.fase p`
+     più sotto vincerebbe e il numero uscirebbe minuscolo. */
+  .fase .fase-numero {
+    font-family: var(--font-titoli);
+    font-size: var(--t-2xl);
+    font-weight: 600;
+    color: var(--accento);
+    line-height: 1;
+  }
+
+  .fase h2 {
+    margin-block: var(--sp-3) var(--sp-2);
+    font-size: var(--t-lg);
+  }
+
+  .fase p {
+    font-size: var(--t-sm);
+  }
+
+  .chiusura {
+    padding-block-start: var(--sp-8);
+    border-block-start: 1px solid var(--bordo);
+    color: var(--testo-tenue);
+  }
+</style>
