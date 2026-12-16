@@ -89,6 +89,23 @@ Poi, e **questo è il passaggio che risolve l'errore 1033**:
 > Il passaggio 6 va fatto **prima** del 7: Cloudflare non sovrascrive un record
 > esistente, e il collegamento del dominio fallirebbe con un messaggio di conflitto.
 
+### C. Netlify — che risulta già collegato
+
+Durante questo lavoro è emerso che il repository ha **già un progetto Netlify attivo**:
+`chimerical-selkie-f0187e`. Costruisce il sito a ogni pull request e pubblica
+un'anteprima (verificato: la build del 16/12/2026 è andata a buon fine).
+
+Se quel progetto è tuo e lo vuoi usare, il dominio si collega da lì:
+
+1. Netlify → il progetto → **Domain management** → **Add a domain** → `tripster-tales.com`
+2. Netlify indica i record da creare; nel DNS di Cloudflare **cancella prima** il record
+   del tunnel, poi aggiungi quelli che Netlify chiede
+3. Imposta il proxy Cloudflare su **DNS only** (nuvoletta grigia) per quei record,
+   altrimenti i certificati di Netlify non si emettono
+
+Vale la pena decidere **una sola** destinazione fra Pages, Netlify e server di casa:
+tenerne attive tre che costruiscono lo stesso sito confonde e basta.
+
 ### Se vuoi tenere il server di casa per altro
 
 Le due cose non si escludono. Puoi tenere il tunnel attivo su un sottodominio
