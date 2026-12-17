@@ -27,10 +27,11 @@ export function Hero() {
   return (
     <section
       ref={ref}
-      className="relative h-[190svh] [--p:0]"
+      className="on-dark relative h-[190svh] [--p:0]"
+      data-hero="dark"
       aria-label="Apertura"
     >
-      <div className="sticky top-0 h-svh overflow-hidden bg-ink vignette">
+      <div className="on-dark sticky top-0 h-svh overflow-hidden vignette">
         {/* --- Sky ------------------------------------------------------- */}
         <div className="absolute inset-0 bg-[radial-gradient(135%_95%_at_52%_90%,#c26a10_0%,#8a4a14_14%,#46372a_36%,#242a2d_62%,#111517_100%)]" />
 
@@ -71,7 +72,7 @@ export function Hero() {
           <TruckArt
             decorative
             active={null}
-            className="w-[176%] max-w-none opacity-90 sm:w-[128%] lg:w-[72%]"
+            className="w-[176%] max-w-none opacity-90 sm:w-[128%] lg:w-[56%] xl:w-[54%]"
           />
         </div>
 
@@ -91,7 +92,7 @@ export function Hero() {
             {SITE.name} — Capitolo 00
           </p>
 
-          <h1 className="t-display t-mega max-w-[15ch] text-[var(--fg)]">
+          <h1 className="t-display t-mega max-w-[15ch] text-[var(--fg)] lg:max-w-[44%]">
             <SplitText as="span" stagger={90} delay={120}>
               La parte importante
             </SplitText>{" "}

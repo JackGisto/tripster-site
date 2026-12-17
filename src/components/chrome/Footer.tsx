@@ -11,7 +11,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-[var(--rule)] bg-void pt-20 md:pt-32">
+    <footer className="relative overflow-hidden border-t border-[var(--rule)] on-dark pt-20 md:pt-32">
       <div className="shell">
         <SplitText as="p" className="t-display t-huge text-[var(--fg)]" stagger={80}>
           La strada non finisce qui.

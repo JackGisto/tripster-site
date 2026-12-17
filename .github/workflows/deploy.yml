@@ -6,7 +6,6 @@ on:
   push:
     branches:
       - main
-      - claude/quirky-tesla-qge3wk
   workflow_dispatch:
 
 permissions:

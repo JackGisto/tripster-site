@@ -14,7 +14,7 @@ export function StoriesRail() {
         ...STORIES.map((story) => (
           <article key={story.slug}>
             <Link href={`/stories/${story.slug}/`} data-cue="Leggi" className="group block">
-              <div className="relative aspect-[4/5] overflow-hidden bg-void">
+              <div className="relative aspect-[4/5] overflow-hidden bg-[var(--card)]">
                 <Still
                   seed={story.seed}
                   mood={story.mood}

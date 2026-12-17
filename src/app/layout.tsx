@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Big_Shoulders, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Rethink_Sans, Zilla_Slab } from "next/font/google";
 import { SITE } from "@/content/site";
 import { Nav } from "@/components/chrome/Nav";
 import { Footer } from "@/components/chrome/Footer";
@@ -11,19 +11,18 @@ import { EasterEggs } from "@/components/chrome/EasterEggs";
 import { RevealRoot } from "@/components/chrome/RevealRoot";
 import "./globals.css";
 
-/* Three voices. The display face shouts, the sans speaks, the mono reports. */
-const display = Big_Shoulders({
+/* Three voices. The slab names things, the sans speaks, the mono reports.
+   Zilla Slab has the weight of a workshop sign; Rethink Sans stays quiet. */
+const display = Zilla_Slab({
   subsets: ["latin"],
-  variable: "--font-big-shoulders",
+  variable: "--font-display-face",
   display: "swap",
-  // The optical-size axis is what makes this face work at 13rem: the display
-  // cut tightens the joins that look loose at text sizes.
-  axes: ["opsz"],
+  weight: ["500", "600", "700"],
 });
 
-const sans = Archivo({
+const sans = Rethink_Sans({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-sans-face",
   display: "swap",
 });
 
@@ -71,8 +70,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d0e",
-  colorScheme: "dark",
+  themeColor: "#e9e9e7",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

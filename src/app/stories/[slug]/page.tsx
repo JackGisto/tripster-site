@@ -69,7 +69,7 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
       />
 
       {/* The cover fills the screen, then the type lands on top of it. */}
-      <header className="relative flex min-h-[86svh] items-end overflow-hidden border-b border-[var(--rule)] pb-14 pt-32">
+      <header data-hero="dark" className="on-dark relative flex min-h-[86svh] items-end overflow-hidden border-b border-[var(--rule)] pb-14 pt-32">
         <div aria-hidden="true" className="absolute inset-0">
           <Still seed={story.seed} mood={story.mood} alt="" className="h-full w-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/25" />
@@ -150,7 +150,7 @@ export default async function StoryPage({ params }: { params: Promise<Params> })
       <Link
         href={`/stories/${next.slug}/`}
         data-cue="Prossima"
-        className="group relative block overflow-hidden border-t border-[var(--rule)]"
+        className="on-dark group relative block overflow-hidden border-t border-[var(--rule)]"
       >
         <div aria-hidden="true" className="absolute inset-0 opacity-45 transition-opacity duration-700 group-hover:opacity-65">
           <Still seed={next.seed} mood={next.mood} alt="" className="h-full w-full" />

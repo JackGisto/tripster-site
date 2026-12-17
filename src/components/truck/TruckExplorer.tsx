@@ -52,8 +52,8 @@ export function TruckExplorer() {
                 aria-hidden="true"
                 className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   activeId === hotspot.id
-                    ? "scale-110 border-[var(--accent)] bg-[var(--accent)] text-ink"
-                    : "border-[var(--rule-strong)] bg-ink/70 text-[var(--fg-dim)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+                    ? "scale-110 border-[var(--accent)] bg-[var(--accent)] text-[var(--surface)]"
+                    : "border-[var(--rule-strong)] bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] text-[var(--fg-dim)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
                 }`}
               >
                 <span className="t-mono-sm">{hotspot.code}</span>

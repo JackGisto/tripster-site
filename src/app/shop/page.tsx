@@ -36,7 +36,7 @@ export default function ShopPage() {
               data-reveal="auto"
               style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}
             >
-              <div className="relative aspect-square overflow-hidden bg-void">
+              <div className="relative aspect-square overflow-hidden bg-[var(--card)]">
                 <Still
                   seed={product.seed}
                   mood={i % 2 === 0 ? "steel" : "dust"}

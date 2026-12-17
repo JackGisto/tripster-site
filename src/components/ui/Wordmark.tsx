@@ -16,7 +16,7 @@ export function Wordmark({ className }: { className?: string }) {
       width={1162}
       height={497}
       decoding="async"
-      className={className}
+      className={`mark ${className ?? ""}`}
     />
   );
 }

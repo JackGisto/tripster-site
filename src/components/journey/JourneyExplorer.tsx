@@ -65,7 +65,7 @@ export function JourneyExplorer() {
 
   return (
     <div ref={stage} tabIndex={-1} className="outline-none">
-      <div className="relative overflow-hidden border-y border-[var(--rule)] bg-void">
+      <div className="on-dark relative overflow-hidden border-y border-[var(--rule)]">
         <WorldMap
           stops={STOPS}
           selectedId={stop.id}

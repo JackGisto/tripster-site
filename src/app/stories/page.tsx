@@ -46,7 +46,7 @@ export default function StoriesPage() {
                   }`}
                 >
                   <div className={wide ? "md:col-span-5" : ""}>
-                    <div className={`relative overflow-hidden bg-void ${wide ? "aspect-[16/9]" : "aspect-[3/2]"}`}>
+                    <div className={`relative overflow-hidden bg-[var(--card)] ${wide ? "aspect-[16/9]" : "aspect-[3/2]"}`}>
                       <Still
                         seed={story.seed}
                         mood={story.mood}

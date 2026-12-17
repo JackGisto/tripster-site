@@ -97,7 +97,7 @@ export function Nav() {
       <header
         ref={bar}
         data-state="clear"
-        className="group fixed inset-x-0 top-0 z-[100] transition-[background-color,backdrop-filter,border-color] duration-500 data-[state=solid]:border-b data-[state=solid]:border-[var(--rule)] data-[state=solid]:bg-ink/75 data-[state=solid]:backdrop-blur-md"
+        className="site-header group fixed inset-x-0 top-0 z-[100] transition-[background-color,backdrop-filter,border-color] duration-500 data-[state=solid]:border-b data-[state=solid]:border-[var(--rule)] data-[state=solid]:bg-[color-mix(in_srgb,var(--surface)_82%,transparent)] data-[state=solid]:backdrop-blur-md"
       >
         <div className="flex items-center justify-between gap-4 px-[var(--gutter)] py-4 md:py-5">
           <Link
@@ -165,7 +165,7 @@ export function Nav() {
         aria-label="Navigazione"
         data-open={open}
         inert={!open ? true : undefined}
-        className="fixed inset-0 z-[95] flex flex-col justify-end bg-ink transition-[clip-path,opacity] duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] data-[open=false]:pointer-events-none data-[open=false]:opacity-0 data-[open=false]:[clip-path:inset(0_0_100%_0)] data-[open=true]:[clip-path:inset(0_0_0_0)]"
+        className="on-dark fixed inset-0 z-[95] flex flex-col justify-end transition-[clip-path,opacity] duration-[700ms] ease-[cubic-bezier(0.76,0,0.24,1)] data-[open=false]:pointer-events-none data-[open=false]:opacity-0 data-[open=false]:[clip-path:inset(0_0_100%_0)] data-[open=true]:[clip-path:inset(0_0_0_0)]"
       >
         {/* Menu preview: the destination, before you arrive. */}
         <div

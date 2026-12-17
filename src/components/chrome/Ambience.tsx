@@ -111,7 +111,7 @@ export function Ambience() {
         type="button"
         onClick={toggle}
         aria-pressed={on}
-        className="group flex items-center gap-2.5 rounded-full border border-[var(--rule)] bg-ink/70 px-3 py-2 backdrop-blur-sm transition-colors hover:border-[var(--accent)]"
+        className="group flex items-center gap-2.5 rounded-full border border-[var(--rule)] bg-[color-mix(in_srgb,var(--surface)_75%,transparent)] px-3 py-2 backdrop-blur-sm transition-colors hover:border-[var(--accent)]"
       >
         <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
           {[0, 1, 2, 3].map((i) => (
@@ -130,7 +130,7 @@ export function Ambience() {
       </button>
 
       {on && (
-        <label className="flex items-center gap-2 rounded-full border border-[var(--rule)] bg-ink/70 px-3 py-2 backdrop-blur-sm">
+        <label className="flex items-center gap-2 rounded-full border border-[var(--rule)] bg-[color-mix(in_srgb,var(--surface)_75%,transparent)] px-3 py-2 backdrop-blur-sm">
           <span className="sr-only">Volume dell&apos;audio ambientale</span>
           <input
             type="range"

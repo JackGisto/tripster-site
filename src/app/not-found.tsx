@@ -13,7 +13,7 @@ export const metadata = {
  */
 export default function NotFound() {
   return (
-    <section className="relative flex min-h-svh items-center overflow-hidden">
+    <section data-hero="dark" className="on-dark relative flex min-h-svh items-center overflow-hidden">
       <div aria-hidden="true" className="absolute inset-0">
         <Still seed={4040} mood="night" alt="" className="h-full w-full opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-ink/40" />
