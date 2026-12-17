@@ -24,7 +24,7 @@ export function Player({ episode, large = false }: { episode: Episode; large?: b
 
   if (playing && episode.youtubeId) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden bg-void">
+      <div className="on-dark relative aspect-video w-full overflow-hidden">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${episode.youtubeId}?autoplay=1&rel=0`}
           title={episode.title}
@@ -79,7 +79,7 @@ export function Player({ episode, large = false }: { episode: Episode; large?: b
     </>
   );
 
-  const shell = `group relative block w-full overflow-hidden bg-void ${large ? "aspect-[16/10] md:aspect-[21/9]" : "aspect-video"}`;
+  const shell = `on-dark group relative block w-full overflow-hidden ${large ? "aspect-[16/10] md:aspect-[21/9]" : "aspect-video"}`;
 
   if (pending) {
     return (

@@ -27,7 +27,7 @@ export function Photo({
   fade?: boolean;
 }) {
   return (
-    <figure className={`relative overflow-hidden bg-void ${className ?? ""}`}>
+    <figure className={`relative overflow-hidden bg-[var(--card)] ${className ?? ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={asset(src)}

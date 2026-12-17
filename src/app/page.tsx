@@ -63,7 +63,8 @@ export default function HomePage() {
       <Hero />
 
       {/* ---- The story ---------------------------------------------------- */}
-      <div className="relative">
+      {/* The chapters are the cinematic run: they keep the dark ground. */}
+      <div className="on-dark relative">
         {CHAPTERS.map((chapter, i) => (
           <Chapter key={chapter.id} chapter={chapter} index={i} visual={VISUALS[i]} />
         ))}
@@ -133,7 +134,7 @@ export default function HomePage() {
       {/* ---- Map ---------------------------------------------------------- */}
       <section
         aria-labelledby="map-title"
-        className="relative overflow-hidden border-y border-[var(--rule)] bg-void py-24 md:py-36"
+        className="on-dark relative overflow-hidden border-y border-[var(--rule)] py-24 md:py-36"
       >
         <div className="shell">
           <SectionHead

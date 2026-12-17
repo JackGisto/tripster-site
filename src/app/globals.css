@@ -32,8 +32,8 @@
   --color-signal-dim: #96500a;
   --color-rust: #a8451a;
 
-  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), "Rockwell", Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -47,31 +47,42 @@
 :root {
   --gutter: clamp(1.25rem, 4vw, 5rem);
   /* Semantic roles. Every section reads these instead of naming a colour, so
-     a block can invert to the light ground by redefining four values. */
-  --surface: var(--color-ink);
+     a block can switch ground by redefining them. The page is light: Telegrau
+     paper, Schwarzgrau ink. The accent on text is the dark cut of Gelborange,
+     because #da6e00 on a light ground only reaches 2.79:1. */
+  --surface: var(--color-bone);
   /* A panel that has to lift off the surface without becoming a box. */
-  --card: var(--color-void);
-  --fg: var(--color-ash);
-  --fg-dim: var(--color-smoke);
-  --accent: var(--color-signal);
-  --rule: color-mix(in srgb, var(--color-ash) 14%, transparent);
-  --rule-strong: color-mix(in srgb, var(--color-ash) 26%, transparent);
+  --card: #dbdbd8;
+  --fg: #15181a;
+  --fg-dim: #4a5053;
+  --accent: #8a3510;
+  --rule: color-mix(in srgb, #15181a 16%, transparent);
+  --rule-strong: color-mix(in srgb, #15181a 34%, transparent);
+  /* The white brush mark turns to ink on paper. */
+  --mark-filter: brightness(0);
   --grain-src: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
   min-width: 0;
 }
 
+/* Entrances that slide in from the side start outside the column. Clipping
+   on <main> keeps them from widening the page on a phone (clip, not hidden,
+   so the sticky scenes inside still stick). */
+main {
+  overflow-x: clip;
+}
+
 html {
-  background: var(--color-ink);
+  background: var(--surface);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-ash);
+  background: var(--surface);
+  color: var(--fg);
   font-family: var(--font-sans);
   font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
   line-height: 1.6;
@@ -81,12 +92,12 @@ body {
 }
 
 ::selection {
-  background: var(--color-signal);
-  color: var(--color-ink);
+  background: var(--accent);
+  color: var(--surface);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-signal);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 1px;
 }
@@ -113,29 +124,26 @@ video {
 .t-display {
   font-family: var(--font-display);
   font-weight: 700;
-  /* Display optical size: tighter apertures, made for the very large sizes. */
-  font-variation-settings: "opsz" 64;
-  line-height: 0.84;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
 /* The chapter headline: as big as the viewport will allow. */
 .t-mega {
-  font-size: clamp(2.7rem, 8.8vw, 9.25rem);
+  font-size: clamp(2.4rem, 6.2vw, 6.75rem);
 }
 
 .t-huge {
-  font-size: clamp(2.4rem, 7vw, 6.5rem);
+  font-size: clamp(2.2rem, 5.2vw, 5.25rem);
 }
 
 .t-large {
-  font-size: clamp(2rem, 5.5vw, 4.75rem);
+  font-size: clamp(1.9rem, 4.2vw, 3.9rem);
 }
 
 .t-medium {
-  font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+  font-size: clamp(1.4rem, 2.5vw, 2.3rem);
 }
 
 .t-mono {
@@ -183,29 +191,50 @@ video {
 }
 
 /* --------------------------------------------------------------------------
-   The light ground.
+   Grounds.
 
-   The brief asks for carbon to own the cinematic passages and grey to own the
-   editorial ones. A page that is dark from top to bottom flattens into one
-   long tunnel, so the reading sections invert: grey paper, carbon ink, and a
-   deeper burnt orange that still clears the contrast floor on a light field.
+   The page is paper. `.on-light` is the second paper, one step darker, so a
+   long page alternates instead of running as one sheet. `.on-dark` is the
+   Schwarzgrau band: the cinematic passages, photographs with type over them,
+   the footer. Each one only redefines the roles above.
    -------------------------------------------------------------------------- */
 
 .on-light {
-  --surface: var(--color-ash);
+  --surface: #dbdbd8;
   --card: var(--color-bone);
-  --fg: #23272a;
-  --fg-dim: #4a5053;
-  --accent: #8a3510;
-  --rule: color-mix(in srgb, #23272a 20%, transparent);
-  --rule-strong: color-mix(in srgb, #23272a 38%, transparent);
   background: var(--surface);
   color: var(--fg);
 }
 
-.on-light ::selection {
-  background: var(--accent);
-  color: var(--color-ash);
+.on-dark {
+  --surface: var(--color-ink);
+  --card: var(--color-void);
+  --fg: var(--color-ash);
+  --fg-dim: var(--color-smoke);
+  --accent: var(--color-signal);
+  --rule: color-mix(in srgb, var(--color-ash) 14%, transparent);
+  --rule-strong: color-mix(in srgb, var(--color-ash) 26%, transparent);
+  --mark-filter: none;
+  color-scheme: dark;
+  background: var(--surface);
+  color: var(--fg);
+}
+
+/* The header has no ground of its own while it floats over the opening shot,
+   so it borrows the dark roles from whatever dark hero sits under it. */
+body:has([data-hero="dark"]) .site-header[data-state="clear"] {
+  --fg: var(--color-ash);
+  --accent: var(--color-signal);
+  --mark-filter: none;
+  color: var(--fg);
+}
+
+.site-header {
+  color: var(--fg);
+}
+
+.mark {
+  filter: var(--mark-filter);
 }
 
 /* --------------------------------------------------------------------------
@@ -245,7 +274,8 @@ video {
   inset: -50%;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.22;
+  /* On paper the grain is a texture, not a film stock: barely there. */
+  opacity: 0.1;
   mix-blend-mode: overlay;
   background-image: var(--grain-src);
   background-size: 220px 220px;
@@ -384,7 +414,7 @@ video {
   overflow: hidden;
   vertical-align: bottom;
   line-height: 1.3;
-  margin-block: -0.23em;
+  margin-block: -0.16em;
 }
 
 .split-word > span {
@@ -563,8 +593,8 @@ video {
   left: 0.75rem;
   z-index: 200;
   transform: translateY(-200%);
-  background: var(--color-signal);
-  color: var(--color-ink);
+  background: var(--accent);
+  color: var(--surface);
   padding: 0.75rem 1.25rem;
   border-radius: 999px;
   font-family: var(--font-mono);

@@ -13,7 +13,7 @@ export const SITE = {
    * NEXT_PUBLIC_SITE_URL at build time to point it at a preview deployment;
    * the default is the real domain.
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripster.life",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripster-tales.com",
   tagline: "Il primo capitolo digitale del viaggio.",
   description:
     "TRIPSTER è il viaggio di J e Ali intorno al mondo a bordo di un MAN 12.232 del 1995, ex mezzo dei vigili del fuoco, trasformato in expedition truck. La costruzione, gli errori, le persone, la strada.",

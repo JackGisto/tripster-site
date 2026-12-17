@@ -24,7 +24,12 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-[var(--rule)] pb-12 pt-32 md:pb-16 md:pt-44">
+    <header
+      // Artwork behind the type is photographic and dark, so the hero takes the
+      // dark ground with it; a hero of type alone sits on the paper.
+      data-hero={children ? "dark" : undefined}
+      className={`relative overflow-hidden border-b border-[var(--rule)] pb-12 pt-32 md:pb-16 md:pt-44 ${children ? "on-dark" : ""}`}
+    >
       {children && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {children}
