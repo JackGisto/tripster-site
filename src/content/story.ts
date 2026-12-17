@@ -26,70 +26,116 @@ export const CHAPTERS = [
 
 export type ChapterId = (typeof CHAPTERS)[number]["id"];
 
+export type Who = "j" | "ali";
+
+/** Una frase raccontata in due voci: quella di J e quella di Ali. */
+export type Voiced = Record<Who, string>;
+
+export const PEOPLE: Record<Who, { name: string; role: string; choose: string }> = {
+  j: { name: "J", role: "Guida, salda, rompe, ripara", choose: "Vivi il viaggio come J" },
+  ali: { name: "Ali", role: "Filma, monta, scrive, decide", choose: "Vivi il viaggio come Ali" },
+};
+
 export const HERO = {
   kicker: "Viaggio · Scoperta · Volontariato",
-  line: "Due persone, un camion dei pompieri del 1995 e il mondo davanti.",
+  line: "Due persone, un camion dei pompieri del 1995 e il mondo davanti. Con gli occhi di chi vuoi viverlo?",
   cue: "Scorri per partire",
 };
 
-export const CREW = [
-  {
-    name: "J",
-    role: "Guida, salda, rompe, ripara",
-    line: "Quello che apre il cofano prima di leggere il manuale.",
+/*
+ * ATTENZIONE: i testi in prima persona sono una prima stesura scritta da
+ * Claude. Vanno riletti e riscritti da J e Ali con le loro parole.
+ */
+export const LINES: Record<string, { kicker?: string; title?: Voiced; body?: Voiced }> = {
+  intro: {
+    title: {
+      j: "Mi chiamo J. Questa è la storia di come ho preso Ali per mano e abbiamo cambiato strada.",
+      ali: "Sono Ali. Questa è la storia di come io e J abbiamo smesso di rimandare.",
+    },
   },
-  {
-    name: "Ali",
-    role: "Filma, monta, scrive, decide",
-    line: "Quella che il manuale lo ha letto due volte.",
+  before: {
+    title: {
+      j: "Avevo un lavoro fisso, un affitto e le ferie contate. Non stavo scappando da niente.",
+      ali: "Avevamo due vite che funzionavano. Proprio per questo cambiarle faceva paura.",
+    },
   },
-];
-
-export const LINES = {
-  intro: "Questa è la storia di J e Ali.",
-  before:
-    "Avevamo due vite che funzionavano. Non stavamo scappando da niente.",
-  idea: "Poi, un martedì sera in cucina, una battuta è diventata un'idea. E l'idea è diventata un piano.",
+  idea: {
+    title: {
+      j: "Una sera in cucina ho buttato lì una battuta su un camion. Ali non ha riso.",
+      ali: "J ha fatto una battuta su un camion. Alle due di notte avevo già un foglio di calcolo con i conti.",
+    },
+  },
   truck: {
     kicker: "MAN 12.232 · 1995",
-    title: "Lui.",
-    body: "Ventisei anni da camion dei vigili del fuoco, sempre pronto a partire e mai portato lontano. Lo abbiamo comprato a un'asta, da una foto sfocata.",
+    title: { j: "Lui.", ali: "Lui." },
+    body: {
+      j: "Ventisei anni da camion dei vigili del fuoco, sempre pronto a partire e mai portato lontano. L'ho visto in una foto sfocata e in ventiquattro ore era nostro.",
+      ali: "Un camion dei pompieri di trent'anni. Gli altri vedevano un rottame, io vedevo già dove sarebbe andato il letto.",
+    },
   },
-  board: "Le chiavi in tasca. Si sale a bordo.",
-  go: "Km 0. Si parte.",
+  board: {
+    title: {
+      j: "Le chiavi in tasca. Salgo e accendo il motore.",
+      ali: "Salgo accanto a J, la telecamera accesa.",
+    },
+  },
+  go: {
+    title: { j: "Km 0. Si parte.", ali: "Km 0. Si parte." },
+  },
   world: {
     kicker: "Prima tratta",
-    title: "12 paesi. 13.800 km.",
-    body: "Il percorso cambierà: cambiano i confini, i visti, il meteo, cambiamo noi. Questa mappa è un'intenzione, non una promessa.",
+    title: { j: "12 paesi. 13.800 km. Io guido.", ali: "12 paesi. 13.800 km. Io racconto." },
+    body: {
+      j: "Il percorso cambierà: confini, visti, meteo, guasti. Questa mappa è un'intenzione, non una promessa.",
+      ali: "Cambierà tutto: i confini, i visti, il meteo, noi. Questa mappa è un'intenzione, non una promessa.",
+    },
   },
   volunteer: {
     kicker: "Lungo la strada",
-    title: "Ci fermiamo dove serve una mano.",
-    body: "Progetti di volontariato, comunità, persone che incontriamo. Il viaggio non è solo andare: è restare abbastanza da essere utili.",
+    title: {
+      j: "Dove serve una mano, ci fermiamo.",
+      ali: "Ci fermiamo dove possiamo essere utili.",
+    },
+    body: {
+      j: "Costruire, riparare, aggiustare: le cose che so fare, messe a disposizione di chi incontriamo.",
+      ali: "Insegnare, raccontare, ascoltare. Il viaggio non è solo andare: è restare abbastanza da essere utili.",
+    },
   },
 };
 
-/** Le fasi della trasformazione, una per ogni passo dell'animazione del camion. */
-export const BUILD = [
+/** Le fasi della trasformazione, in due voci. */
+export const BUILD: { code: string; title: string; body: Voiced }[] = [
   {
     code: "01",
     title: "Lo smontaggio",
-    body: "Via la scala, la pompa, i cassoni, le manichette. Sotto è comparso un telaio nudo e sorprendentemente sano.",
+    body: {
+      j: "Via la scala, la pompa, i cassoni. Sotto c'era un telaio sano e io ero felice come un bambino.",
+      ali: "Ho filmato ogni vite e segnato ogni pezzo. Qualcuno doveva ricordarsi dove andava tutto.",
+    },
   },
   {
     code: "02",
     title: "La cellula",
-    body: "Il momento in cui il camion ha smesso di essere un camion ed è diventato una casa.",
+    body: {
+      j: "Misurare, saldare, rimisurare. La cellula è salita sul telaio al primo colpo. Quasi.",
+      ali: "Il giorno in cui la cellula è salita sul telaio ho capito che quella era casa nostra.",
+    },
   },
   {
     code: "03",
     title: "Gli impianti",
-    body: "Finestre, pannelli solari, acqua, riscaldamento. Chilometri di cavo e una quantità di errori che nessuno mostra sui social.",
+    body: {
+      j: "Cavi, tubi, pannelli solari. Ogni errore possibile l'ho fatto almeno una volta.",
+      ali: "Finestre, luce, acqua calda: ogni centimetro dentro ha un motivo per essere lì.",
+    },
   },
   {
     code: "04",
     title: "4x4, pronto per tutto",
-    body: "Gomme da fuoristrada, snorkel, piastre da sabbia. Meglio rompere qualcosa a quaranta chilometri da casa che a quattromila.",
+    body: {
+      j: "Gomme da fuoristrada, snorkel, piastre da sabbia. Ora va dove la strada finisce.",
+      ali: "Ora il camion è pronto. E anche noi, più o meno.",
+    },
   },
 ];
 
