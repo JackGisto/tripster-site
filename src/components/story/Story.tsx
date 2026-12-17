@@ -70,6 +70,14 @@ const P = {
   snorkelO: 0,
   sandO: 0,
   lightbarO: 0,
+  // effetti
+  birds: 0,
+  drive: 0,
+  spark: 0,
+  sparkX: 300,
+  sparkY: -110,
+  heart: 0,
+  veil: 0,
   // inquadratura
   cam: 1,
   camO: 1,
@@ -109,6 +117,7 @@ export function Story() {
     const canvas = q("canvas.map") as HTMLCanvasElement;
     const ctx = canvas.getContext("2d")!;
     const tiles = {
+      clouds: part("clouds"),
       far: part("far"),
       mid: part("mid"),
       near: part("near"),
@@ -153,6 +162,13 @@ export function Story() {
       lightbar: part("lightbar"),
     };
     const camera = part("camera");
+    const birds = part("birds");
+    const heart = part("heart");
+    const puffs = qa("[data-puff]");
+    const motes = qa("[data-mote]");
+    const sparks = part("sparks");
+    const sparkLines = qa("[data-spark]");
+    const veil = q(".veil") as HTMLElement;
 
     setMapFont(getComputedStyle(document.documentElement).getPropertyValue("--font-mono") || "monospace");
 
@@ -174,12 +190,15 @@ export function Story() {
       } else {
         const w = Math.max(1000, Math.min(1600, 900 * a));
         const h = w / a;
-        const x0 = 840 - w / 2;
-        const y0 = GROUND - h * 0.62;
+        const x0 = 837 - w / 2;
+        const y0 = GROUND - h * 0.56;
         svg.setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`);
       }
       render();
     };
+
+    // eslint-disable-next-line prefer-const
+    let tl: gsap.core.Timeline | undefined;
 
     /* ---------- render ---------- */
     let lastStop = -2;
@@ -197,6 +216,7 @@ export function Story() {
     const render = () => {
       // parallasse
       const wrap = (v: number) => -(((v % 1600) + 1600) % 1600);
+      tiles.clouds.setAttribute("transform", `translate(${wrap(P.travel * 0.06 + P.birds * 500)} 0)`);
       tiles.far.setAttribute("transform", `translate(${wrap(P.travel * 0.15)} 0)`);
       tiles.mid.setAttribute("transform", `translate(${wrap(P.travel * 0.4)} 0)`);
       tiles.near.setAttribute("transform", `translate(${wrap(P.travel * 0.7)} 0)`);
@@ -212,6 +232,19 @@ export function Story() {
       clasp.setAttribute("transform", `translate(${P.jx + 33} 0)`);
       clasp.setAttribute("opacity", String(P.hold > 0.9 ? 1 : 0));
       (peoplePos as SVGGElement).style.opacity = String(P.peopleO);
+      const hp = Math.sin(Math.PI * Math.min(Math.max(P.heart, 0), 1));
+      heart.setAttribute(
+        "transform",
+        `translate(${P.jx + 33} ${-118 - P.heart * 40}) scale(${(0.6 + hp * 0.9).toFixed(3)})`,
+      );
+      heart.setAttribute("opacity", hp.toFixed(3));
+
+      // uccelli
+      const bx = -200 + P.birds * 2300;
+      birds.setAttribute(
+        "transform",
+        `translate(${bx} ${240 + Math.sin(P.birds * 18) * 16}) scale(1 ${(0.7 + Math.abs(Math.sin(P.birds * 260)) * 0.5).toFixed(2)})`,
+      );
 
       // camion
       const bump = Math.sin(P.wheel * 0.09) * P.bounce;
@@ -223,6 +256,36 @@ export function Story() {
         const grow = 52 * (P.tyreS - 1);
         t.setAttribute("transform", `translate(${cx} ${-52 - grow}) scale(${P.tyreS}) translate(${-cx} 52)`);
       });
+      // fumo dallo scarico e polvere dalle ruote: legati al giro delle ruote
+      const cyc = -P.wheel * 0.012;
+      puffs.forEach((c, k) => {
+        const t = (((cyc + k / puffs.length) % 1) + 1) % 1;
+        c.setAttribute("cx", (10 - t * 130).toFixed(1));
+        c.setAttribute("cy", (-100 - t * 50).toFixed(1));
+        c.setAttribute("r", (6 + t * 18).toFixed(1));
+        c.setAttribute("opacity", (P.drive * (1 - t) * 0.65).toFixed(3));
+      });
+      motes.forEach((c, k) => {
+        const t = (((cyc * 1.3 + k / motes.length) % 1) + 1) % 1;
+        c.setAttribute("cx", (120 - t * 190).toFixed(1));
+        c.setAttribute("cy", (-8 - t * 36).toFixed(1));
+        c.setAttribute("r", (8 + t * 22).toFixed(1));
+        c.setAttribute("opacity", (P.drive * (1 - t) * 0.55).toFixed(3));
+      });
+
+      // scintille del cantiere
+      const now = tl ? tl.time() : 0;
+      sparks.setAttribute("transform", `translate(${P.sparkX} ${P.sparkY})`);
+      (sparks as SVGGElement).style.opacity = String(P.spark * (0.6 + 0.4 * Math.abs(Math.sin(now * 23))));
+      sparkLines.forEach((l, k) => {
+        const a = ((k * 45 + now * 160) * Math.PI) / 180;
+        const len = 18 + (Math.sin(now * 41 + k * 1.7) + 1) * 20;
+        l.setAttribute("x1", (Math.cos(a) * 6).toFixed(1));
+        l.setAttribute("y1", (Math.sin(a) * 6).toFixed(1));
+        l.setAttribute("x2", (Math.cos(a) * len).toFixed(1));
+        l.setAttribute("y2", (Math.sin(a) * len).toFixed(1));
+      });
+
       const op = (e: Element, v: number) => ((e as SVGGElement).style.opacity = String(v));
       T.ladder.setAttribute("transform", `translate(0 ${P.ladderY})`);
       op(T.ladder, P.ladderO);
@@ -251,6 +314,11 @@ export function Story() {
       );
       (svg as SVGSVGElement).style.opacity = String(P.camO);
 
+      // nuvole davanti all'obiettivo mentre l'inquadratura sale
+      const vv = Math.min(Math.max(P.veil, 0), 1);
+      veil.style.opacity = Math.sin(Math.PI * vv).toFixed(3);
+      veil.style.transform = `translateY(${(-70 + 140 * vv).toFixed(1)}vh)`;
+
       // mappa
       canvas.style.opacity = String(P.mapO);
       canvas.style.transform = `translate(${P.mapX}vw, ${P.mapY}vh)`;
@@ -265,7 +333,7 @@ export function Story() {
     };
 
     /* ---------- timeline ---------- */
-    const tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: render });
+    tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: render });
     const cap = (sel: string, at: number, hold: number) => {
       const node = q(sel);
       tl.fromTo(node, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: "power2.out" }, at);
@@ -279,6 +347,7 @@ export function Story() {
     tl.to(".hero", { autoAlpha: 0, y: -60, duration: 3, ease: "power1.in" }, 1.5);
     tl.to(".scroll-cue", { autoAlpha: 0, duration: 1 }, 0.5);
     sky(0, 8, "#f6c99a", "#fbe7c9");
+    tl.to(P, { birds: 1, duration: 40 }, 0);
 
     // 5 — J e Ali si vengono incontro
     tl.addLabel("noi", 5);
@@ -290,6 +359,7 @@ export function Story() {
     tl.to(P, { aliFacing: 1, duration: 1, ease: "power2.inOut" }, 14.4);
     tl.to(P, { ax: J_MEET + PAIR_GAP, duration: 1.4, ease: "power2.inOut" }, 14.6);
     tl.to(P, { hold: 1, duration: 1.2, ease: "power2.inOut" }, 15.4);
+    tl.to(P, { heart: 1, duration: 2.4, ease: "power1.out" }, 16.4);
     cap(".cap-crew", 15, 4.5);
     sky(14, 10, "#9fd0ea", "#e7f3f6");
 
@@ -303,6 +373,8 @@ export function Story() {
     // 30 — arriva il camion
     tl.addLabel("camion", 30);
     tl.to(P, { truckX: TRUCK_X, wheel: -900, duration: 5, ease: "power2.out" }, 30);
+    tl.fromTo(P, { drive: 0 }, { drive: 1, duration: 0.5, immediateRender: false }, 30);
+    tl.to(P, { drive: 0, duration: 1.5 }, 33.5);
     cap(".cap-truck", 33, 5);
 
     // 40 — la trasformazione
@@ -312,6 +384,17 @@ export function Story() {
     tl.to(P, { blueO: 0, decalO: 0, duration: 1 }, 41);
     tl.to(P, { fireY: 260, fireO: 0, duration: 2.2, ease: "power2.in" }, 42);
     cap(".cap-build-0", 40, 3.5);
+    const weld = (at: number, x: number, y: number, dur: number) => {
+      tl!.set(P, { sparkX: x, sparkY: y }, at);
+      tl!.to(P, { spark: 1, duration: 0.3 }, at);
+      tl!.to(P, { spark: 0, duration: 0.3 }, at + dur);
+    };
+    weld(40.2, 470, -330, 1.4);
+    weld(42.4, 250, -100, 1.6);
+    weld(48, 120, -104, 1.6);
+    weld(51.4, 380, -280, 1.2);
+    weld(53.2, 200, -392, 1.2);
+    weld(56.6, 590, -52, 1.4);
     // cellula
     tl.to(P, { cellO: 1, duration: 0.4 }, 45.6);
     tl.to(P, { cellY: 0, duration: 2.4, ease: "bounce.out" }, 45.6);
@@ -337,7 +420,7 @@ export function Story() {
 
     // 68 — si parte
     tl.addLabel("viaggio", 68);
-    tl.to(P, { bounce: 2.5, duration: 1 }, 68);
+    tl.to(P, { bounce: 2.5, drive: 1, duration: 1 }, 68);
     tl.to(P, { travel: 2600 + 9000, wheel: -900 - 4600, duration: 12, ease: "power1.in" }, 68);
     cap(".cap-go", 68.5, 3.5);
     sky(68, 8, "#f2a36b", "#fbe0b8");
@@ -346,6 +429,7 @@ export function Story() {
     tl.to(P, { cam: 0.12, duration: 5, ease: "power2.in" }, 76);
     tl.to(P, { camO: 0, duration: 1.6 }, 79.2);
     tl.to(P, { mapO: 1, duration: 1.6 }, 79);
+    tl.to(P, { veil: 1, duration: 4, ease: "power1.inOut" }, 77.8);
     tl.to(WORLD, { zoom: 9, duration: 3, ease: "power2.out" }, 79);
     tl.to(WORLD, { labels: 1, duration: 1 }, 82);
 
@@ -364,6 +448,9 @@ export function Story() {
     const wide = () => (window.innerWidth / window.innerHeight > 1.2 ? 18 : 0);
     tl.to(P, { mapX: wide, duration: 3, ease: "power2.inOut" }, 98);
     tl.to(P, { mapX: 0, duration: 4, ease: "power2.inOut" }, 111);
+    // sul telefono il globo sale per lasciare spazio al testo sotto
+    const narrow = () => (window.innerWidth / window.innerHeight < 0.8 ? -14 : 0);
+    tl.to(P, { mapY: narrow, duration: 3, ease: "power2.inOut" }, 98);
     tl.to(WORLD, { lon: 52 + 360, duration: 16 }, 100);
     cap(".cap-world", 100, 3.5);
     cap(".cap-volunteer", 105.5, 3.5);
@@ -376,11 +463,14 @@ export function Story() {
     tl.to({}, { duration: 2 }, 116);
 
     const total = tl.duration();
+    const tlx = tl;
     (q(".track") as HTMLElement).style.height = `${total * VH_PER_UNIT + 100}vh`;
 
     /* ---------- scroll ---------- */
-    const lenis = new Lenis({ lerp: 0.09 });
-    const raf = (t: number) => lenis.raf(t * 1000);
+    // Scroll morbido, tranne per chi ha chiesto al sistema di ridurre il movimento.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lenis = reduce ? null : new Lenis({ lerp: 0.09 });
+    const raf = (t: number) => lenis?.raf(t * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
@@ -389,21 +479,22 @@ export function Story() {
       trigger: q(".track"),
       start: "top top",
       end: "bottom bottom",
-      animation: tl,
+      animation: tlx,
       scrub: true,
       onUpdate: (self) => {
         (q(".progress span") as HTMLElement).style.transform = `scaleX(${self.progress})`;
         const t = self.progress * total;
         let current: ChapterId | "intro" = "intro";
-        for (const id of order) if (t >= tl.labels[id] - 0.5) current = id;
+        for (const id of order) if (t >= tlx.labels[id] - 0.5) current = id;
         setChapter(current);
       },
     });
-    lenis.on("scroll", ScrollTrigger.update);
+    lenis?.on("scroll", ScrollTrigger.update);
 
     jump.current = (id) => {
-      const target = st.start + ((tl.labels[id] + 0.6) / total) * (st.end - st.start);
-      lenis.scrollTo(target, { duration: 2.2 });
+      const target = st.start + ((tlx.labels[id] + 0.6) / total) * (st.end - st.start);
+      if (lenis) lenis.scrollTo(target, { duration: 2.2 });
+      else window.scrollTo({ top: target });
     };
 
     window.addEventListener("resize", fit);
@@ -414,8 +505,8 @@ export function Story() {
       window.removeEventListener("resize", fit);
       gsap.ticker.remove(raf);
       st.kill();
-      tl.kill();
-      lenis.destroy();
+      tlx.kill();
+      lenis?.destroy();
     };
   }, []);
 
@@ -450,6 +541,7 @@ export function Story() {
           <div className="stars" aria-hidden="true" />
           <canvas className="map" aria-hidden="true" />
           <Scene />
+          <div className="veil" aria-hidden="true" />
 
           <div className="hero">
             <p className="kicker">{HERO.kicker}</p>

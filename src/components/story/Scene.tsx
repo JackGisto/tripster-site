@@ -52,6 +52,16 @@ function Tree({ x, y, s }: { x: number; y: number; s: number }) {
   );
 }
 
+function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} fill="#fffaf2">
+      <ellipse cx={0} cy={0} rx={70} ry={24} />
+      <ellipse cx={-30} cy={-14} rx={34} ry={24} />
+      <ellipse cx={18} cy={-22} rx={40} ry={30} />
+    </g>
+  );
+}
+
 function Tile({ children, id }: { children: React.ReactNode; id: string }) {
   // Lo stesso pezzo ripetuto: scorrendo di 1600 px torna identico, e quando
   // l'inquadratura si allontana i bordi restano fuori campo.
@@ -92,6 +102,7 @@ function PersonJ() {
   );
   return (
     <g data-part="j">
+      <ellipse cx={4} cy={1} rx={26} ry={5} fill="rgba(40,30,20,.22)" />
       <g data-bob>
         <g data-limb="leg-back">
           <g filter="url(#shade)">{leg}</g>
@@ -132,6 +143,7 @@ function PersonAli() {
   );
   return (
     <g data-part="ali">
+      <ellipse cx={3} cy={1} rx={24} ry={5} fill="rgba(40,30,20,.22)" />
       <g data-bob>
         {/* capelli dietro */}
         <path d="M-16,-182 Q-24,-150 -18,-128 Q-6,-124 6,-130 L4,-182 Z" fill="#2b1c15" />
@@ -299,12 +311,34 @@ function Truck() {
               <circle key={k} cx={556 + k * 22} cy={-340} r={4} fill="#fff3c4" />
             ))}
           </g>
+          {/* specchietto e griglia */}
+          <path d="M714,-292 L736,-292 L736,-250" stroke="#2a2a2a" strokeWidth={4} fill="none" />
+          <rect x={730} y={-262} width={14} height={40} rx={4} fill="#2a2a2a" />
+          {[0, 1, 2, 3].map((k) => (
+            <rect key={k} x={704} y={-200 + k * 12} width={10} height={6} rx={2} fill={RED_DARK} />
+          ))}
           <g data-part="snorkel">
             <path d="M708,-150 L708,-300 Q708,-360 690,-366 L676,-366" stroke="#2a2a2a" strokeWidth={12} fill="none" strokeLinecap="round" />
           </g>
         </g>
       </g>
 
+      <g data-part="exhaust">
+        {[0, 1, 2, 3].map((k) => (
+          <circle key={k} data-puff={k} cx={0} cy={-96} r={10} fill="#e9e4da" />
+        ))}
+      </g>
+      <g data-part="dust">
+        {[0, 1, 2, 3, 4, 5].map((k) => (
+          <circle key={k} data-mote={k} cx={110} cy={-12} r={14} fill="#d9c49a" />
+        ))}
+      </g>
+      <g data-part="sparks">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
+          <line key={k} data-spark={k} x1={0} y1={0} x2={0} y2={0} stroke="#ffd36b" strokeWidth={4} strokeLinecap="round" />
+        ))}
+        <circle data-part="spark-core" cx={0} cy={0} r={10} fill="#fff6d6" />
+      </g>
       <g data-part="tyres">
         <Wheel cx={170} />
         <Wheel cx={590} />
@@ -337,6 +371,31 @@ export function Scene() {
 
       <g data-part="camera">
       <g data-part="world">
+        <Tile id="clouds">
+          <g opacity={0.85}>
+            <Cloud x={180} y={170} s={1} />
+            <Cloud x={620} y={110} s={0.7} />
+            <Cloud x={980} y={200} s={1.2} />
+            <Cloud x={1380} y={130} s={0.8} />
+          </g>
+        </Tile>
+        <g data-part="birds">
+          {[
+            [0, 0, 1],
+            [40, 18, 0.8],
+            [-34, 24, 0.7],
+          ].map(([x, y, k]) => (
+            <path
+              key={x}
+              data-bird
+              d={`M${x - 12 * k},${y} q${6 * k},${-8 * k} ${12 * k},0 q${6 * k},${-8 * k} ${12 * k},0`}
+              stroke="#4b4038"
+              strokeWidth={2.4}
+              fill="none"
+              strokeLinecap="round"
+            />
+          ))}
+        </g>
         <Tile id="far">
           <path d={FAR} fill="#a9b7c6" />
           {FAR_SNOW.map((d) => (
@@ -387,6 +446,9 @@ export function Scene() {
           </g>
         </g>
         <circle data-part="clasp" cx={0} cy={-88} r={7} fill={SKIN} opacity={0} />
+        <g data-part="heart" opacity={0}>
+          <path d="M0,8 C-14,-2 -16,-14 -8,-18 C-3,-20 0,-16 0,-13 C0,-16 3,-20 8,-18 C16,-14 14,-2 0,8 Z" fill="#d2491f" />
+        </g>
       </g>
       </g>
     </svg>

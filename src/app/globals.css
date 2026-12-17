@@ -172,6 +172,21 @@ body {
   background-size: 420px 420px;
 }
 
+.veil {
+  position: absolute;
+  inset: -20vh -10vw;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(40% 30% at 20% 30%, #fff 0%, rgba(255, 255, 255, 0.9) 40%, transparent 70%),
+    radial-gradient(45% 35% at 75% 45%, #fff 0%, rgba(255, 255, 255, 0.92) 40%, transparent 72%),
+    radial-gradient(50% 35% at 40% 70%, #fffaf2 0%, rgba(255, 250, 242, 0.9) 45%, transparent 75%),
+    radial-gradient(35% 25% at 85% 85%, #fff 0%, rgba(255, 255, 255, 0.85) 40%, transparent 70%),
+    radial-gradient(40% 30% at 10% 80%, #fff 0%, rgba(255, 255, 255, 0.85) 40%, transparent 70%);
+  filter: blur(6px);
+  will-change: transform, opacity;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Apertura                                                           */
 /* ------------------------------------------------------------------ */
@@ -449,4 +464,34 @@ body {
 
 .notfound a {
   color: var(--accent);
+}
+
+/* Telefono in verticale: il cielo resta pulito, i testi stanno sulla terra. */
+@media (max-aspect-ratio: 4/5) {
+  .cap:not(.cap-night) {
+    top: auto;
+    bottom: 5vh;
+  }
+
+  .cap p.mid {
+    color: #2a2520;
+  }
+
+  .stopcard {
+    bottom: 4vh;
+  }
+
+  .crew {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+  }
+
+  .crew article {
+    width: 50%;
+    padding: 0.9rem 1rem;
+  }
+
+  .crew h3 {
+    font-size: 2rem;
+  }
 }
