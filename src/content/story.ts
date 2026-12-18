@@ -140,13 +140,52 @@ export const LINES: Record<string, { kicker?: string; title?: Voiced; body?: Voi
   },
 };
 
-/** Specifiche mostrate quando arriva il camion. */
-export const SPECS = [
-  { k: "Motore", v: "7.000 cc · 6 marce + ridotte" },
-  { k: "Trazione", v: "4x4 inseribile · bloccaggi differenziali" },
-  { k: "Peso", v: "12 t" },
-  { k: "Misure", v: "7,5 × 2,3 × 3,9 m" },
-  { k: "Gomme", v: "385/65 R22.5" },
+/**
+ * Punti da toccare sul camion quando arriva. `x`/`y` sono coordinate nel
+ * disegno del camion (src/components/story/Scene.tsx): ruota posteriore a
+ * x 170, anteriore a x 590, cabina da x 476 a 716, terra a y 0.
+ */
+export const HOTSPOTS: { id: string; x: number; y: number; k: string; title: string; v: string }[] = [
+  {
+    id: "storia",
+    x: 540,
+    y: -280,
+    k: "Il camion",
+    title: "MAN 12.232 · 1995",
+    v: "Ex vigili del fuoco, trovato nel sud della Germania. Rosso, pochi chilometri, tenuto benissimo.",
+  },
+  {
+    id: "motore",
+    x: 660,
+    y: -150,
+    k: "Motore",
+    title: "7.000 cc",
+    v: "Cambio a 6 marce con le ridotte, per salite ripide e fuoristrada lento.",
+  },
+  {
+    id: "trazione",
+    x: 590,
+    y: -52,
+    k: "Trazione",
+    title: "4x4 inseribile",
+    v: "Trazione integrale quando serve e bloccaggi dei differenziali.",
+  },
+  {
+    id: "gomme",
+    x: 170,
+    y: -52,
+    k: "Gomme",
+    title: "385/65 R22.5",
+    v: "Grandi e larghe, fatte per sabbia, fango e sterrati.",
+  },
+  {
+    id: "misure",
+    x: 240,
+    y: -220,
+    k: "Misure e peso",
+    title: "7,5 × 2,3 × 3,9 m",
+    v: "Lungo 7,5 metri, largo 2,3 e alto 3,9. Portata 12 tonnellate.",
+  },
 ];
 
 /** Le fasi della trasformazione. */
@@ -215,39 +254,52 @@ export const EMAIL = "ciao@tripster-tales.com";
  * Canali. `audience` è facoltativo: quando Jack manda i numeri, scriverli qui
  * (es. "12.400 follower") e compaiono sulla scheda.
  */
-export const CHANNELS: { label: string; handle: string; href: string; what: string; audience?: string }[] = [
+export const CHANNELS: {
+  label: string;
+  icon: "instagram" | "youtube" | "facebook" | "linkedin" | "patreon" | "article";
+  handle: string;
+  href: string;
+  what: string;
+  audience?: string;
+}[] = [
   {
     label: "Instagram",
+    icon: "instagram",
     handle: "@tripster.tales",
     href: "https://www.instagram.com/tripster.tales",
     what: "Il diario di ogni giorno: reel, storie, il cantiere in diretta.",
   },
   {
     label: "YouTube",
+    icon: "youtube",
     handle: "@tripster_tales_official",
     href: "https://www.youtube.com/@tripster_tales_official",
     what: "I racconti lunghi: la costruzione, le tappe, le persone.",
   },
   {
     label: "Turisti per Caso",
+    icon: "article",
     handle: "Rubrica mensile",
     href: "https://turistipercaso.it/consigli-e-itinerari-di-viaggio/tripster",
     what: "Ogni mese un capitolo del progetto, scritto da noi.",
   },
   {
     label: "Facebook",
+    icon: "facebook",
     handle: "TRIPSTERtales",
     href: "https://www.facebook.com/TRIPSTERtales",
     what: "Aggiornamenti e album per chi ci segue da qui.",
   },
   {
     label: "LinkedIn",
+    icon: "linkedin",
     handle: "Tripster Tales",
     href: "https://www.linkedin.com/in/tripster-tales-3634a9365/",
     what: "Il progetto per aziende e partner.",
   },
   {
     label: "Patreon",
+    icon: "patreon",
     handle: "tripster_tales",
     href: "https://www.patreon.com/tripster_tales",
     what: "Il dietro le quinte, per chi ci sostiene.",

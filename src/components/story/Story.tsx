@@ -32,7 +32,7 @@ import {
   PARTNER_SECTION,
   PEOPLE,
   PROMISE,
-  SPECS,
+  HOTSPOTS,
   STORY_SECTION,
   type ChapterId,
   type Voice,
@@ -41,6 +41,7 @@ import {
 import { STOPS, ROUTE_NOTE } from "@/content/stops";
 import { asset } from "@/lib/asset";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SocialIcon } from "@/components/ui/social-icon";
 
 /** Lunghezza totale del racconto in unità di timeline; 1 unità ≈ 11vh di scroll. */
 const VH_PER_UNIT = 11;
@@ -104,6 +105,8 @@ const P = {
   starsO: 0,
   // schede delle tappe visibili
   cards: 0,
+  // punti da toccare sul camion
+  hotO: 0,
 };
 
 /** Quanto dura l'apertura (schermo nero, logo, promessa) prima del film. */
@@ -143,6 +146,8 @@ export function Story() {
     setAsked(true);
   };
   const jump = useRef<(id: ChapterId) => void>(() => {});
+  // punto del camion aperto (null = nessuno)
+  const [spot, setSpot] = useState<string | null>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -218,6 +223,9 @@ export function Story() {
     const sparks = part("sparks");
     const sparkLines = qa("[data-spark]");
     const veil = q(".veil") as HTMLElement;
+    const hsLayer = q(".hotspots") as HTMLElement;
+    const hsNodes = qa(".hs") as HTMLElement[];
+    let hsShown = false;
 
     setMapFont(getComputedStyle(document.documentElement).getPropertyValue("--font-mono") || "monospace");
 
@@ -354,6 +362,26 @@ export function Story() {
       op(T.jerry, P.sandO);
       op(T.lightbar, P.lightbarO);
 
+      // punti da toccare: seguono il camion sullo schermo
+      const showHs = P.hotO > 0.05;
+      hsLayer.style.opacity = P.hotO.toFixed(3);
+      hsLayer.style.visibility = showHs ? "visible" : "hidden";
+      if (showHs) {
+        const m = (truckBody as SVGGraphicsElement).getScreenCTM();
+        const box = stage.getBoundingClientRect();
+        if (m) {
+          hsNodes.forEach((n, i) => {
+            const h = HOTSPOTS[i];
+            const x = m.a * h.x + m.c * h.y + m.e - box.left;
+            const y = m.b * h.x + m.d * h.y + m.f - box.top;
+            n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+            n.dataset.side = x > box.width * 0.55 ? "left" : "right";
+          });
+        }
+      }
+      if (hsShown && !showHs) setSpot(null);
+      hsShown = showHs;
+
       // inquadratura: zoom indietro centrato sul camion
       const fx = P.truckX + 358;
       const fy = GROUND - 200;
@@ -462,7 +490,7 @@ export function Story() {
     film.to(P, { truckX: TRUCK_X, wheel: -900, duration: 5, ease: "power2.out" }, 30);
     film.fromTo(P, { drive: 0 }, { drive: 1, duration: 0.5, immediateRender: false }, 30);
     film.to(P, { drive: 0, duration: 1.5 }, 33.5);
-    cap(".cap-truck", 33, 5.4);
+    cap(".cap-truck", 33, 0);
 
     // 40 — la trasformazione
     film.to(P, { ladderY: -260, ladderO: 0, duration: 2, ease: "power2.in" }, 40.5);
@@ -545,6 +573,13 @@ export function Story() {
     film.to(P, { mapY: -20, duration: 5, ease: "power2.inOut" }, 124);
     film.fromTo(".film-end", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 3, ease: "power2.out" }, 126);
     film.to({}, { duration: 3 }, 129);
+
+    // più tempo per esplorare il camion: tutto ciò che viene dopo slitta
+    const EXPLORE = 4;
+    film.shiftChildren(EXPLORE, true, 39.5);
+    film.to(P, { hotO: 1, duration: 0.8 }, 34.4);
+    film.to(P, { hotO: 0, duration: 0.6 }, 42.8);
+    film.to(".cap-truck", { autoAlpha: 0, y: -40, duration: 1, ease: "power2.in" }, 42.6);
 
     tl.add(film, OPEN);
     for (const [name, at] of Object.entries(film.labels)) tl.addLabel(name, OPEN + at);
@@ -731,14 +766,9 @@ export function Story() {
               <p className="kicker">{LINES.truck.kicker}</p>
               <h2 className="big">{LINES.truck.title![voice]}</h2>
               <p>{LINES.truck.body![voice]}</p>
-              <dl className="specs">
-                {SPECS.map((s) => (
-                  <div key={s.k}>
-                    <dt>{s.k}</dt>
-                    <dd>{s.v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <p className="hint">
+                <span aria-hidden="true" /> Tocca i punti sul camion per scoprirlo
+              </p>
             </section>
             {BUILD.map((b, i) => (
               <section key={b.code} className={`cap cap-build cap-build-${i}`}>
@@ -778,6 +808,30 @@ export function Story() {
               <h2>{LINES.world.title![voice]}</h2>
               <p>{LINES.world.body![voice]}</p>
             </section>
+          </div>
+
+          {/* Punti da toccare sul camion */}
+          <div className="hotspots">
+            {HOTSPOTS.map((h) => (
+              <div key={h.id} className={`hs${spot === h.id ? " open" : ""}`}>
+                <button
+                  type="button"
+                  className="hs-dot"
+                  aria-expanded={spot === h.id}
+                  aria-label={`Scopri: ${h.k}`}
+                  onClick={() => setSpot(spot === h.id ? null : h.id)}
+                >
+                  <span aria-hidden="true">{spot === h.id ? "×" : "+"}</span>
+                </button>
+                {spot === h.id && (
+                  <div className="hs-card" role="dialog" aria-label={h.k}>
+                    <p className="kicker">{h.k}</p>
+                    <h3>{h.title}</h3>
+                    <p>{h.v}</p>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
 
           {/* La scelta: un piccolo invito in un angolo, mai a tutto schermo. */}
@@ -837,13 +891,11 @@ export function Story() {
           <p className="kicker">{STORY_SECTION.kicker}</p>
           <h2>{STORY_SECTION.title}</h2>
           <p className="lead">{STORY_SECTION.body}</p>
-          <ul className="channels">
+          <ul className="icons" aria-label="I nostri canali">
             {CHANNELS.map((c) => (
               <li key={c.label}>
-                <a href={c.href} target="_blank" rel="noreferrer">
-                  <span className="kicker">{c.label}</span>
-                  <strong>{c.handle}</strong>
-                  <span className="what">{c.what}</span>
+                <a href={c.href} target="_blank" rel="noreferrer" aria-label={`${c.label}: ${c.handle}`} title={c.label}>
+                  <SocialIcon name={c.icon} />
                   {c.audience && <span className="aud">{c.audience}</span>}
                 </a>
               </li>
@@ -855,29 +907,36 @@ export function Story() {
           <p className="kicker">{PARTNER_SECTION.kicker}</p>
           <h2>{PARTNER_SECTION.title}</h2>
           <p className="lead">{PARTNER_SECTION.body}</p>
-          <ul className="tiers">
-            {PARTNER_SECTION.tiers.map((t) => (
-              <li key={t.name}>
-                <h3>{t.name}</h3>
-                <p>{t.text}</p>
-                {t.href && (
-                  <a href={t.href} target="_blank" rel="noreferrer">
-                    {t.cta} →
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-          <div className="offer">
-            <h3>Cosa offriamo ai partner</h3>
-            <ul>
-              {PARTNER_SECTION.offer.map((o) => (
-                <li key={o}>{o}</li>
+          <div className="partner-grid">
+            <ul className="tiers">
+              {PARTNER_SECTION.tiers.map((t) => (
+                <li key={t.name}>
+                  <h3>{t.name}</h3>
+                  <p>
+                    {t.text}
+                    {t.href && (
+                      <>
+                        {" "}
+                        <a href={t.href} target="_blank" rel="noreferrer">
+                          {t.cta} →
+                        </a>
+                      </>
+                    )}
+                  </p>
+                </li>
               ))}
             </ul>
-            <a className="button" href={`mailto:${EMAIL}?subject=${encodeURIComponent("Media kit TRIPSTER")}`}>
-              {PARTNER_SECTION.cta}
-            </a>
+            <div className="offer">
+              <h3>Cosa offriamo</h3>
+              <ul>
+                {PARTNER_SECTION.offer.map((o) => (
+                  <li key={o}>{o}</li>
+                ))}
+              </ul>
+              <a className="button" href={`mailto:${EMAIL}?subject=${encodeURIComponent("Media kit TRIPSTER")}`}>
+                {PARTNER_SECTION.cta}
+              </a>
+            </div>
           </div>
         </section>
 
@@ -885,18 +944,14 @@ export function Story() {
           <p className="kicker">{OUTRO.kicker}</p>
           <h2>{OUTRO.title}</h2>
           <p className="lead">{OUTRO.body}</p>
-          <ul>
-            <li>
-              <a href={`mailto:${EMAIL}`}>
-                <span>Email</span>
-                {EMAIL}
-              </a>
-            </li>
-            {CHANNELS.filter((c) => c.label !== "Turisti per Caso").map((c) => (
+          <a className="mail" href={`mailto:${EMAIL}`}>
+            <SocialIcon name="mail" /> {EMAIL}
+          </a>
+          <ul className="icons center" aria-label="Seguici">
+            {CHANNELS.filter((c) => c.icon !== "article").map((c) => (
               <li key={c.label}>
-                <a href={c.href} target="_blank" rel="noreferrer">
-                  <span>{c.label}</span>
-                  {c.handle}
+                <a href={c.href} target="_blank" rel="noreferrer" aria-label={`${c.label}: ${c.handle}`} title={c.label}>
+                  <SocialIcon name={c.icon} />
                 </a>
               </li>
             ))}
