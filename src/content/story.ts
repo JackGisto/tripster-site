@@ -141,21 +141,36 @@ export const LINES: Record<string, { kicker?: string; title?: Voiced; body?: Voi
 };
 
 /**
- * Punti da toccare sul camion quando arriva. `x`/`y` sono coordinate nel
- * disegno del camion (src/components/story/Scene.tsx): ruota posteriore a
- * x 170, anteriore a x 590, cabina da x 476 a 716, terra a y 0.
+ * Punti da toccare sul camion, in due momenti: "base" quando arriva il camion
+ * dei pompieri, "expedition" a trasformazione finita.
+ * `x`/`y` sono coordinate nel disegno del camion (src/components/story/Scene.tsx):
+ * ruota posteriore a x 170, anteriore a x 590, cabina da x 476 a 716,
+ * terra a y 0, tetto della cellula a y -368.
  */
-export const HOTSPOTS: { id: string; x: number; y: number; k: string; title: string; v: string }[] = [
+export type Hotspot = {
+  id: string;
+  phase: "base" | "expedition";
+  x: number;
+  y: number;
+  k: string;
+  title: string;
+  v: string;
+};
+
+export const HOTSPOTS: Hotspot[] = [
+  // ---- il camion com'era ----
   {
-    id: "storia",
+    id: "cabina",
+    phase: "base",
     x: 540,
     y: -280,
-    k: "Il camion",
+    k: "La cabina",
     title: "MAN 12.232 · 1995",
     v: "Ex vigili del fuoco, trovato nel sud della Germania. Rosso, pochi chilometri, tenuto benissimo.",
   },
   {
     id: "motore",
+    phase: "base",
     x: 660,
     y: -150,
     k: "Motore",
@@ -163,7 +178,17 @@ export const HOTSPOTS: { id: string; x: number; y: number; k: string; title: str
     v: "Cambio a 6 marce con le ridotte, per salite ripide e fuoristrada lento.",
   },
   {
+    id: "telaio",
+    phase: "base",
+    x: 330,
+    y: -92,
+    k: "Telaio",
+    title: "Sano, senza ruggine",
+    v: "Prima di comprarlo l'abbiamo controllato sotto e sopra e provato su strada. Portata 12 tonnellate.",
+  },
+  {
     id: "trazione",
+    phase: "base",
     x: 590,
     y: -52,
     k: "Trazione",
@@ -171,20 +196,50 @@ export const HOTSPOTS: { id: string; x: number; y: number; k: string; title: str
     v: "Trazione integrale quando serve e bloccaggi dei differenziali.",
   },
   {
-    id: "gomme",
+    id: "misure",
+    phase: "base",
+    x: 240,
+    y: -220,
+    k: "Misure",
+    title: "7,5 × 2,3 × 3,9 m",
+    v: "Lungo 7,5 metri, largo 2,3 e alto 3,9. Tutto quello che ci serve deve stare qui.",
+  },
+  // ---- l'expedition truck ----
+  {
+    id: "cellula",
+    phase: "expedition",
+    x: 110,
+    y: -280,
+    k: "La cellula",
+    title: "Costruita da noi",
+    v: "Carpenteria, lamiera tagliata a mano, isolamento. Nessuno dei due l'aveva mai fatto prima.",
+  },
+  {
+    id: "elettrico",
+    phase: "expedition",
+    x: 180,
+    y: -404,
+    k: "Impianto elettrico",
+    title: "Riscritto da zero",
+    v: "Pannelli solari sul tetto e un impianto rifatto da capo, per vivere ovunque senza allacci.",
+  },
+  {
+    id: "ruote",
+    phase: "expedition",
     x: 170,
-    y: -52,
-    k: "Gomme",
+    y: -46,
+    k: "Ruote",
     title: "385/65 R22.5",
     v: "Grandi e larghe, fatte per sabbia, fango e sterrati.",
   },
   {
-    id: "misure",
-    x: 240,
-    y: -220,
-    k: "Misure e peso",
-    title: "7,5 × 2,3 × 3,9 m",
-    v: "Lungo 7,5 metri, largo 2,3 e alto 3,9. Portata 12 tonnellate.",
+    id: "libretto",
+    phase: "expedition",
+    x: 650,
+    y: -180,
+    k: "Documenti",
+    title: "Da camion a camper",
+    v: "Finiti i lavori in Italia, di nuovo in Germania: la conversione a camper anche sul libretto.",
   },
 ];
 

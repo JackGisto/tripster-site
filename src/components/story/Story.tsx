@@ -105,8 +105,9 @@ const P = {
   starsO: 0,
   // schede delle tappe visibili
   cards: 0,
-  // punti da toccare sul camion
-  hotO: 0,
+  // punti da toccare sul camion: A = camion base, B = expedition truck
+  hotA: 0,
+  hotB: 0,
 };
 
 /** Quanto dura l'apertura (schermo nero, logo, promessa) prima del film. */
@@ -123,6 +124,56 @@ function useBuildCount() {
   return n;
 }
 const fmt = (n: number) => n.toLocaleString("it-IT");
+
+/**
+ * Vibrazione "a rotella" mentre si scorre, sui telefoni che la supportano
+ * (Android con Chrome, Firefox, Samsung Internet; Safari su iPhone no).
+ * Il browser la attiva solo dopo il primo tocco sulla pagina.
+ * Spenta per chi chiede movimento ridotto; si può spegnere dalla barra.
+ */
+function useHaptics() {
+  const [supported, setSupported] = useState(false);
+  const [on, setOn] = useState(true);
+  const onRef = useRef(true);
+  onRef.current = on;
+  useEffect(() => {
+    const ok =
+      "vibrate" in navigator &&
+      window.matchMedia("(pointer: coarse)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setSupported(ok);
+    if (!ok) return;
+    if (localStorage.getItem("tripster-vibra") === "off") setOn(false);
+    let lastY = window.scrollY;
+    let acc = 0;
+    let lastBuzz = 0;
+    const STEP = 56; // px di scroll per ogni "scatto"
+    const onScroll = () => {
+      const y = window.scrollY;
+      acc += Math.abs(y - lastY);
+      lastY = y;
+      if (acc < STEP) return;
+      acc %= STEP;
+      const now = performance.now();
+      if (onRef.current && now - lastBuzz > 40) {
+        lastBuzz = now;
+        navigator.vibrate(4);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const buzz = (ms: number | number[]) => {
+    if (supported && onRef.current) navigator.vibrate(ms);
+  };
+  const toggle = () => {
+    const next = !onRef.current;
+    setOn(next);
+    localStorage.setItem("tripster-vibra", next ? "on" : "off");
+    if (next) navigator.vibrate(12);
+  };
+  return { supported, on, buzz, toggle };
+}
 
 const WORLD: WorldState = { morph: 0, lon: 9.19, lat: 45.46, zoom: 40, route: 0, labels: 0 };
 
@@ -148,6 +199,13 @@ export function Story() {
   const jump = useRef<(id: ChapterId) => void>(() => {});
   // punto del camion aperto (null = nessuno)
   const [spot, setSpot] = useState<string | null>(null);
+  const haptics = useHaptics();
+  // un colpo più deciso a ogni cambio di capitolo
+  const buzzRef = useRef(haptics.buzz);
+  buzzRef.current = haptics.buzz;
+  useEffect(() => {
+    if (chapter !== "intro") buzzRef.current([10, 40, 10]);
+  }, [chapter]);
 
   useEffect(() => {
     const el = root.current;
@@ -225,7 +283,7 @@ export function Story() {
     const veil = q(".veil") as HTMLElement;
     const hsLayer = q(".hotspots") as HTMLElement;
     const hsNodes = qa(".hs") as HTMLElement[];
-    let hsShown = false;
+    let hsShown: string | null = null;
 
     setMapFont(getComputedStyle(document.documentElement).getPropertyValue("--font-mono") || "monospace");
 
@@ -363,24 +421,25 @@ export function Story() {
       op(T.lightbar, P.lightbarO);
 
       // punti da toccare: seguono il camion sullo schermo
-      const showHs = P.hotO > 0.05;
-      hsLayer.style.opacity = P.hotO.toFixed(3);
-      hsLayer.style.visibility = showHs ? "visible" : "hidden";
-      if (showHs) {
+      const hsPhase = P.hotA > 0.05 ? "base" : P.hotB > 0.05 ? "expedition" : null;
+      hsLayer.style.opacity = (hsPhase === "base" ? P.hotA : P.hotB).toFixed(3);
+      hsLayer.style.visibility = hsPhase ? "visible" : "hidden";
+      if (hsPhase) {
         const m = (truckBody as SVGGraphicsElement).getScreenCTM();
         const box = stage.getBoundingClientRect();
-        if (m) {
-          hsNodes.forEach((n, i) => {
-            const h = HOTSPOTS[i];
-            const x = m.a * h.x + m.c * h.y + m.e - box.left;
-            const y = m.b * h.x + m.d * h.y + m.f - box.top;
-            n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-            n.dataset.side = x > box.width * 0.55 ? "left" : "right";
-          });
-        }
+        hsNodes.forEach((n, i) => {
+          const h = HOTSPOTS[i];
+          const on = h.phase === hsPhase;
+          n.style.display = on ? "" : "none";
+          if (!on || !m) return;
+          const x = m.a * h.x + m.c * h.y + m.e - box.left;
+          const y = m.b * h.x + m.d * h.y + m.f - box.top;
+          n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+          n.dataset.side = x > box.width * 0.55 ? "left" : "right";
+        });
       }
-      if (hsShown && !showHs) setSpot(null);
-      hsShown = showHs;
+      if (hsShown !== hsPhase) setSpot(null);
+      hsShown = hsPhase;
 
       // inquadratura: zoom indietro centrato sul camion
       const fx = P.truckX + 358;
@@ -575,10 +634,13 @@ export function Story() {
     film.to({}, { duration: 3 }, 129);
 
     // più tempo per esplorare il camion: tutto ciò che viene dopo slitta
-    const EXPLORE = 4;
-    film.shiftChildren(EXPLORE, true, 39.5);
-    film.to(P, { hotO: 1, duration: 0.8 }, 34.4);
-    film.to(P, { hotO: 0, duration: 0.6 }, 42.8);
+    film.shiftChildren(4, true, 39.5);
+    // ...e di nuovo a trasformazione finita, per l'expedition truck
+    film.shiftChildren(5, true, 63.4);
+    film.to(P, { hotA: 1, duration: 0.8 }, 34.4);
+    film.to(P, { hotA: 0, duration: 0.6 }, 42.8);
+    film.to(P, { hotB: 1, duration: 0.8 }, 63.2);
+    film.to(P, { hotB: 0, duration: 0.6 }, 69.6);
     film.to(".cap-truck", { autoAlpha: 0, y: -40, duration: 1, ease: "power2.in" }, 42.6);
 
     tl.add(film, OPEN);
@@ -702,6 +764,20 @@ export function Story() {
               ))}
             </ToggleGroup>
           </div>
+          {haptics.supported && (
+            <button
+              type="button"
+              className="buzz"
+              aria-pressed={haptics.on}
+              aria-label={haptics.on ? "Spegni la vibrazione" : "Accendi la vibrazione"}
+              onClick={haptics.toggle}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                <rect x="7" y="3" width="10" height="18" rx="2" />
+                {haptics.on ? <path d="M3 8v8M21 8v8" /> : <path d="M3 3l18 18" />}
+              </svg>
+            </button>
+          )}
           <button type="button" className="cta-partner" onClick={() => jump.current("partner")}>
             <span className="cta-long">Diventa </span>partner
           </button>
@@ -777,6 +853,11 @@ export function Story() {
                 </p>
                 <h2>{b.title}</h2>
                 <p>{b.body[voice]}</p>
+                {i === BUILD.length - 1 && (
+                  <p className="hint">
+                    <span aria-hidden="true" /> Tocca i punti per scoprire cosa abbiamo fatto
+                  </p>
+                )}
               </section>
             ))}
             <section className="cap cap-build cap-counter">
@@ -819,7 +900,10 @@ export function Story() {
                   className="hs-dot"
                   aria-expanded={spot === h.id}
                   aria-label={`Scopri: ${h.k}`}
-                  onClick={() => setSpot(spot === h.id ? null : h.id)}
+                  onClick={() => {
+                    haptics.buzz(12);
+                    setSpot(spot === h.id ? null : h.id);
+                  }}
                 >
                   <span aria-hidden="true">{spot === h.id ? "×" : "+"}</span>
                 </button>

@@ -1214,7 +1214,7 @@ body {
   position: absolute;
   bottom: 30px;
   left: -16px;
-  width: min(17rem, 70vw);
+  width: min(17rem, 62vw);
   background: rgba(251, 244, 232, 0.97);
   border-radius: 1rem;
   padding: 0.9rem 1.1rem 1rem;
@@ -1288,4 +1288,40 @@ body {
 .block.outro .fine {
   margin: 0 auto;
   text-align: center;
+}
+
+/* Interruttore della vibrazione (solo telefoni che la supportano) */
+.buzz {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 244, 232, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.buzz[aria-pressed="false"] {
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+@media (max-width: 420px) {
+  .topbar-end {
+    gap: 0.35rem;
+  }
+
+  .toggle-group-item {
+    min-width: 34px;
+    padding: 0 0.55rem;
+  }
+
+  .who {
+    padding-left: 0.3rem;
+  }
 }
