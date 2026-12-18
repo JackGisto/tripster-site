@@ -137,6 +137,9 @@ const fmt = (n: number) => n.toLocaleString("it-IT");
 function useHaptics() {
   const [supported, setSupported] = useState(false);
   const [on, setOn] = useState(true);
+  // Il browser lascia vibrare solo dopo un tocco vero sulla pagina
+  // (scorrere non basta): finché non c'è, chiediamo un tocco per iniziare.
+  const [armed, setArmed] = useState(true);
   const onRef = useRef(true);
   onRef.current = on;
   useEffect(() => {
@@ -146,6 +149,19 @@ function useHaptics() {
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setSupported(ok);
     if (!ok) return;
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (!ua?.hasBeenActive) {
+      setArmed(false);
+      const arm = () => {
+        // primo tocco: un piccolo saluto, da qui in poi la rotella vibra
+        if (onRef.current) navigator.vibrate([15, 60, 15]);
+        setArmed(true);
+        window.removeEventListener("pointerup", arm);
+        window.removeEventListener("keydown", arm);
+      };
+      window.addEventListener("pointerup", arm);
+      window.addEventListener("keydown", arm);
+    }
     if (localStorage.getItem("tripster-vibra") === "off") setOn(false);
     let lastY = window.scrollY;
     let acc = 0;
@@ -188,7 +204,7 @@ function useHaptics() {
     localStorage.setItem("tripster-vibra", next ? "on" : "off");
     if (next) navigator.vibrate(12);
   };
-  return { supported, on, buzz, tap, toggle };
+  return { supported, on, armed, buzz, tap, toggle };
 }
 
 const WORLD: WorldState = { morph: 0, lon: 9.19, lat: 45.46, zoom: 40, route: 0, labels: 0 };
@@ -988,6 +1004,12 @@ export function Story() {
                 {line}
               </p>
             ))}
+            {haptics.supported && haptics.on && !haptics.armed && (
+              <button type="button" className="tap-start">
+                Tocca per iniziare
+                <small>così il telefono vibra mentre scorri</small>
+              </button>
+            )}
           </div>
           <p className="scroll-cue">
             {HERO.cue}
