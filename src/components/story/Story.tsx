@@ -108,6 +108,9 @@ const P = {
   // punti da toccare sul camion: A = camion base, B = expedition truck
   hotA: 0,
   hotB: 0,
+  // primo piano su J e Ali, e la scelta
+  close: 0,
+  chooseO: 0,
 };
 
 /** Quanto dura l'apertura (schermo nero, logo, promessa) prima del film. */
@@ -166,13 +169,26 @@ function useHaptics() {
   const buzz = (ms: number | number[]) => {
     if (supported && onRef.current) navigator.vibrate(ms);
   };
+  /**
+   * Tocco su un pulsante. Su iPhone (iOS 18+) Safari non ha la vibrazione,
+   * ma un interruttore nativo <input switch> dà un piccolo colpo quando lo si
+   * attiva: lo teniamo nascosto e lo "tocchiamo" noi, solo dopo un tocco vero.
+   */
+  const tap = (ms = 12) => {
+    if (!onRef.current) return;
+    if ("vibrate" in navigator && supported) {
+      navigator.vibrate(ms);
+      return;
+    }
+    document.getElementById("ios-tap-label")?.click();
+  };
   const toggle = () => {
     const next = !onRef.current;
     setOn(next);
     localStorage.setItem("tripster-vibra", next ? "on" : "off");
     if (next) navigator.vibrate(12);
   };
-  return { supported, on, buzz, toggle };
+  return { supported, on, buzz, tap, toggle };
 }
 
 const WORLD: WorldState = { morph: 0, lon: 9.19, lat: 45.46, zoom: 40, route: 0, labels: 0 };
@@ -189,12 +205,10 @@ export function Story() {
   const [chapter, setChapter] = useState<ChapterId | "intro">("intro");
   // chi racconta: "noi" finché non si sceglie J o Ali
   const [voice, setVoice] = useState<Voice>("noi");
-  const [asked, setAsked] = useState(false);
   const voiceRef = useRef<Voice>("noi");
   voiceRef.current = voice;
   const choose = (v: Voice) => {
     setVoice(v);
-    setAsked(true);
   };
   const jump = useRef<(id: ChapterId) => void>(() => {});
   // punto del camion aperto (null = nessuno)
@@ -282,6 +296,8 @@ export function Story() {
     const sparkLines = qa("[data-spark]");
     const veil = q(".veil") as HTMLElement;
     const hsLayer = q(".hotspots") as HTMLElement;
+    const chooseEl = q(".choose") as HTMLElement;
+    const vb = { x: 0, y: 0, w: 1600, h: 900 };
     const hsNodes = qa(".hs") as HTMLElement[];
     let hsShown: string | null = null;
 
@@ -301,14 +317,13 @@ export function Story() {
       // i lati: il camion deve restare tutto in vista.
       const a = vw / vh;
       if (a >= 1600 / 900) {
-        svg.setAttribute("viewBox", "0 0 1600 900");
+        Object.assign(vb, { x: 0, y: 0, w: 1600, h: 900 });
       } else {
         const w = Math.max(1000, Math.min(1600, 900 * a));
         const h = w / a;
-        const x0 = 837 - w / 2;
-        const y0 = GROUND - h * 0.56;
-        svg.setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`);
+        Object.assign(vb, { x: 837 - w / 2, y: GROUND - h * 0.56, w, h });
       }
+      svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
       render();
     };
 
@@ -450,12 +465,24 @@ export function Story() {
       const py = GROUND - 90;
       const z = 1 + f;
       const tx = px + (820 - px) * f * 0.9;
+      // primo piano: J e Ali vengono verso lo schermo
+      const c = P.close;
+      const mx = (P.jx + P.ax) / 2;
+      const my = GROUND - 88;
+      const wideScr = vb.w / vb.h > 1.3;
+      const cz = 1 + c * (wideScr ? 1.7 : 1.5);
+      const cx = mx + (vb.x + vb.w / 2 - mx) * c;
+      const cy = my + (vb.y + vb.h * (wideScr ? 0.52 : 0.42) - my) * c;
       camera.setAttribute(
         "transform",
         `translate(${fx} ${fy}) scale(${P.cam}) translate(${-fx} ${-fy}) ` +
+          `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${cz.toFixed(4)}) translate(${-mx.toFixed(1)} ${-my}) ` +
           `translate(${tx.toFixed(1)} ${py}) scale(${z.toFixed(4)}) translate(${-px.toFixed(1)} ${-py})`,
       );
-      const blur = f * 9;
+      chooseEl.style.opacity = P.chooseO.toFixed(3);
+      chooseEl.style.visibility = P.chooseO > 0.02 ? "visible" : "hidden";
+      chooseEl.style.pointerEvents = P.chooseO > 0.5 ? "auto" : "none";
+      const blur = Math.max(f * 9, c * 4);
       if (blur > 0.05) {
         blurDev.setAttribute("stdDeviation", blur.toFixed(2));
         worldG.setAttribute("filter", "url(#bgblur)");
@@ -470,7 +497,7 @@ export function Story() {
         if (d > 0.5) g.setAttribute("filter", "url(#dimmed)");
         else g.removeAttribute("filter");
       }
-      focusVeil.style.opacity = Math.min(1, f * 2.2).toFixed(3);
+      focusVeil.style.opacity = Math.min(1, Math.max(f * 2.2, c * 0.8)).toFixed(3);
       (svg as SVGSVGElement).style.opacity = String(P.camO);
 
       // nuvole davanti all'obiettivo mentre l'inquadratura sale
@@ -532,7 +559,6 @@ export function Story() {
     film.to(P, { ax: J_MEET + PAIR_GAP, duration: 1.4, ease: "power2.inOut" }, 14.6);
     film.to(P, { hold: 1, duration: 1.2, ease: "power2.inOut" }, 15.4);
     film.to(P, { heart: 1, duration: 2.4, ease: "power1.out" }, 16.4);
-    cap(".cap-crew", 15, 4.5);
     sky(14, 10, "#9fd0ea", "#e7f3f6");
 
     // 18 — camminano insieme, il mondo scorre
@@ -643,6 +669,13 @@ export function Story() {
     film.to(P, { hotB: 0, duration: 0.6 }, 69.6);
     film.to(".cap-truck", { autoAlpha: 0, y: -40, duration: 1, ease: "power2.in" }, 42.6);
 
+    // J e Ali si avvicinano allo schermo: si sceglie con chi viaggiare
+    film.shiftChildren(8, true, 17.9);
+    film.to(P, { close: 1, duration: 2.2, ease: "power2.inOut" }, 17.2);
+    film.to(P, { chooseO: 1, duration: 0.8 }, 19.2);
+    film.to(P, { chooseO: 0, duration: 0.6 }, 24.6);
+    film.to(P, { close: 0, duration: 2.2, ease: "power2.inOut" }, 24.8);
+
     tl.add(film, OPEN);
     for (const [name, at] of Object.entries(film.labels)) tl.addLabel(name, OPEN + at);
 
@@ -725,7 +758,6 @@ export function Story() {
 
   const current = stop >= 0 ? STOPS[stop] : null;
   const count = useBuildCount();
-  const inFilm = chapter !== "intro" && FILM_CHAPTERS.includes(chapter);
 
   return (
     <div ref={root} className="story">
@@ -821,17 +853,6 @@ export function Story() {
               {voice !== "noi" && <p className="kicker">{PEOPLE[voice].name} racconta</p>}
               <h2 className={voice === "noi" ? "big" : undefined}>{LINES.intro.title![voice]}</h2>
             </section>
-            <section className="cap cap-crew">
-              <div className="crew">
-                {(["j", "ali"] as Who[]).map((w) => (
-                  <article key={w} className={voice === w ? "me" : undefined}>
-                    <h3>{PEOPLE[w].name}</h3>
-                    <p className="kicker">{PEOPLE[w].role}</p>
-                    <p>{PEOPLE[w].line}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
             <section className="cap cap-before">
               <p className="mid">{LINES.before.title![voice]}</p>
             </section>
@@ -901,7 +922,7 @@ export function Story() {
                   aria-expanded={spot === h.id}
                   aria-label={`Scopri: ${h.k}`}
                   onClick={() => {
-                    haptics.buzz(12);
+                    haptics.tap();
                     setSpot(spot === h.id ? null : h.id);
                   }}
                 >
@@ -918,23 +939,28 @@ export function Story() {
             ))}
           </div>
 
-          {/* La scelta: un piccolo invito in un angolo, mai a tutto schermo. */}
-          <aside
-            className={`pick${!asked && inFilm ? " show" : ""}`}
-            aria-label="Con gli occhi di chi vuoi vivere il viaggio"
-          >
-            <button type="button" className="pick-close" aria-label="Chiudi, continua senza scegliere" onClick={() => setAsked(true)}>
-              ×
-            </button>
-            <p>Vuoi vivere il viaggio con gli occhi di uno di noi?</p>
-            <div className="pick-row">
-              {(["j", "ali"] as Who[]).map((w) => (
-                <button key={w} type="button" onClick={() => choose(w)}>
-                  {PEOPLE[w].name}
+          {/* Primo piano: J e Ali, e la scelta di chi seguire */}
+          <div className="choose" aria-label="Con chi vuoi vivere il viaggio">
+            <p className="choose-q">Con chi vuoi vivere il viaggio?</p>
+            {(["j", "ali"] as Who[]).map((w) => (
+              <article key={w} className={`choose-card choose-${w}${voice === w ? " me" : ""}`}>
+                <h3>{PEOPLE[w].name}</h3>
+                <p className="kicker">{PEOPLE[w].role}</p>
+                <p>{PEOPLE[w].line}</p>
+                <button
+                  type="button"
+                  aria-pressed={voice === w}
+                  onClick={() => {
+                    haptics.tap();
+                    choose(voice === w ? "noi" : w);
+                  }}
+                >
+                  {voice === w ? `Stai viaggiando con ${PEOPLE[w].name}` : PEOPLE[w].choose}
                 </button>
-              ))}
-            </div>
-          </aside>
+              </article>
+            ))}
+            <p className="choose-skip">Oppure continua a scorrere e ve lo raccontiamo insieme.</p>
+          </div>
 
           <aside className={`stopcard${current ? " show" : ""}`} aria-live="polite">
             {current && (
@@ -969,6 +995,11 @@ export function Story() {
           </p>
         </div>
       </div>
+
+      {/* interruttore nascosto: dà il "tocco" su iPhone */}
+      <label id="ios-tap-label" htmlFor="ios-tap" className="ios-tap" aria-hidden="true">
+        <input id="ios-tap" type="checkbox" tabIndex={-1} {...{ switch: "" }} />
+      </label>
 
       <main className="after">
         <section id="racconto" className="block">
