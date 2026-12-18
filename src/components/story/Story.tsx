@@ -1044,6 +1044,14 @@ export function Story() {
           <p className="kicker">{PARTNER_SECTION.kicker}</p>
           <h2>{PARTNER_SECTION.title}</h2>
           <p className="lead">{PARTNER_SECTION.body}</p>
+          <ol className="steps">
+            {PARTNER_SECTION.steps.map((st) => (
+              <li key={st.k}>
+                <h3>{st.k}</h3>
+                <p>{st.v}</p>
+              </li>
+            ))}
+          </ol>
           <div className="partner-grid">
             <ul className="tiers">
               {PARTNER_SECTION.tiers.map((t) => (
@@ -1073,6 +1081,7 @@ export function Story() {
               <a className="button" href={`mailto:${EMAIL}?subject=${encodeURIComponent("Media kit TRIPSTER")}`}>
                 {PARTNER_SECTION.cta}
               </a>
+              <p className="note">{PARTNER_SECTION.note}</p>
             </div>
           </div>
         </section>

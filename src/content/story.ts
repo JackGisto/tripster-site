@@ -12,7 +12,7 @@
 export const SITE = {
   name: "TRIPSTER",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripster-tales.com",
-  title: "TRIPSTER — Due persone, un camion, il mondo",
+  title: "TRIPSTER · Due persone, un camion, il mondo",
   description:
     "J e Ali stanno trasformando con le loro mani un camion dei vigili del fuoco del 1995 in un expedition truck 4x4. A metà 2027 partono verso est, tra scoperta e volontariato.",
   locale: "it_IT",
@@ -56,7 +56,7 @@ export const PEOPLE: Record<Who, { name: string; role: string; line: string; cho
   ali: {
     name: "Ali",
     role: "Chef · 14 anni di cucine",
-    line: "Quattordici anni di cucine professionali, gli ultimi nel reparto pasta fresca. Ritmi da brigata e niente spazio sprecato.",
+    line: "Quattordici anni nelle cucine professionali, gli ultimi al reparto pasta fresca. Ogni mattina il treno per Bellinzona, poi il turno.",
     choose: "Vivi il viaggio come Ali",
   },
 };
@@ -70,14 +70,14 @@ export const OPENING = [
 
 export const HERO = {
   kicker: "Viaggio · Scoperta · Volontariato",
-  line: "Due persone, un camion costruito con le nostre mani e il mondo davanti.",
+  line: "Dal 1° giugno 2025 costruiamo con le nostre mani la casa con cui gireremo il mondo.",
   cue: "Scorri per partire",
 };
 
 export const PROMISE = {
   kicker: "Il progetto",
-  title: "Stiamo trasformando un camion dei pompieri in una casa capace di andare ovunque.",
-  body: "A metà 2027 partiamo verso est. Lungo la strada raccontiamo le realtà locali che incontriamo e raccogliamo fondi per aiutarle, di persona.",
+  title: "Stiamo trasformando un camion dei pompieri del 1995 nella casa che ci porterà su cinque continenti.",
+  body: "Partiamo a metà 2027, direzione est. Lungo la strada racconteremo le realtà locali che incontriamo e raccoglieremo fondi per aiutarle, di persona.",
   stats: [
     { value: "counter", label: "ore di lavoro sul camion, dal 1° giugno 2025" },
     { value: "5", label: "continenti sulla rotta" },
@@ -221,7 +221,7 @@ export const HOTSPOTS: Hotspot[] = [
     y: -404,
     k: "Impianto elettrico",
     title: "Riscritto da zero",
-    v: "Pannelli solari sul tetto e un impianto rifatto da capo, per vivere ovunque senza allacci.",
+    v: "Pannelli solari sul tetto e un impianto rifatto da capo, per non dipendere dalle colonnine dei campeggi.",
   },
   {
     id: "ruote",
@@ -265,9 +265,9 @@ export const BUILD: { code: string; title: string; body: Voiced }[] = [
     code: "03",
     title: "Gli impianti",
     body: {
-      noi: "L'impianto elettrico riscritto da capo, i pannelli solari, la luce. Ogni centimetro dentro ha un motivo per essere lì.",
+      noi: "L'impianto elettrico l'abbiamo riscritto da capo e sul tetto sono saliti i pannelli solari. Ogni cavo passa da mani nostre.",
       j: "L'impianto elettrico l'abbiamo riscritto da capo. Qui la mia testa da perito è servita davvero.",
-      ali: "Pannelli solari, luce, una cucina vera. Ogni centimetro dentro ha un motivo per essere lì.",
+      ali: "J ha riscritto l'impianto elettrico da capo e sul tetto sono saliti i pannelli solari. Ogni cavo è passato dalle nostre mani.",
     },
   },
   {
@@ -284,15 +284,15 @@ export const MISSION = {
   title: "Viaggio. Scoperta. Volontariato.",
   pillars: [
     { k: "Viaggio", v: "Verso est, senza fretta, fin dove la strada lo permette." },
-    { k: "Scoperta", v: "Cerchiamo le realtà locali: persone e progetti che nessuno racconta." },
-    { k: "Volontariato", v: "Raccogliamo fondi dai nostri canali e li doniamo direttamente. E aiutiamo di persona." },
+    { k: "Scoperta", v: "Cerchiamo le realtà locali, le persone e i piccoli progetti che restano fuori dalle guide." },
+    { k: "Volontariato", v: "Raccogliamo fondi attraverso i nostri canali e li consegniamo noi, di persona, a chi li usa." },
   ],
 };
 
 export const FILM_END = {
   kicker: "Partenza: metà 2027",
-  title: "Il viaggio sta per iniziare.",
-  body: "Continua a scorrere: ecco come seguirci e come salire a bordo.",
+  title: "C'è ancora posto a bordo.",
+  body: "Qui sotto trovi i nostri canali e come viaggiare con noi da partner.",
 };
 
 /* ------------------------------------------------------------------ */
@@ -363,14 +363,19 @@ export const CHANNELS: {
 
 export const STORY_SECTION = {
   kicker: "Il racconto",
-  title: "Ogni chilometro diventa una storia.",
-  body: "Raccontiamo la costruzione, il viaggio e le persone che incontriamo. Chi viaggia con noi viene raccontato con noi.",
+  title: "Ogni mese, un capitolo nuovo.",
+  body: "Da settembre 2025 scriviamo una rubrica mensile su Turisti per Caso e mostriamo il cantiere su Instagram e YouTube. In viaggio racconteremo le tappe e le persone che incontriamo. Chi viaggia con noi entra nel racconto.",
 };
 
 export const PARTNER_SECTION = {
-  kicker: "Diventa parte del viaggio",
+  kicker: "Diventa partner",
   title: "C'è posto a bordo.",
-  body: "Alcuni sponsor hanno già scelto di accompagnarci e saranno con noi all'evento di partenza, a metà 2027. Cerchiamo altri compagni di viaggio.",
+  body: "Il vostro marchio su un camion che attraverserà cinque continenti, dentro una storia che le persone seguono capitolo dopo capitolo. Alcuni sponsor ci hanno già scelto e saranno con noi all'evento di partenza, a metà 2027.",
+  steps: [
+    { k: "Scriveteci", v: "Due righe su chi siete e cosa vi piacerebbe fare insieme." },
+    { k: "Riceverete il media kit", v: "Canali, formati e spazi disponibili, poi costruiamo la collaborazione su misura." },
+    { k: "Partiamo insieme", v: "Il vostro nome sul camion e nel racconto, dall'evento di partenza in poi." },
+  ],
   tiers: [
     {
       name: "Sponsor principale",
@@ -378,11 +383,11 @@ export const PARTNER_SECTION = {
     },
     {
       name: "Sponsor tecnico",
-      text: "Attrezzatura, energia, pneumatici, outdoor: prodotti usati ogni giorno in condizioni vere, e raccontati senza filtri.",
+      text: "Attrezzatura, energia, pneumatici, outdoor. Usiamo i vostri prodotti ogni giorno, in condizioni vere, e raccontiamo come se la cavano.",
     },
     {
       name: "Partner per il volontariato",
-      text: "Associazioni e fondazioni: vi aiutiamo a raccontare e sostenere i progetti che incontriamo sulla strada.",
+      text: "Associazioni e fondazioni: portiamo la vostra causa nelle comunità che incontriamo e la raccontiamo a chi ci segue.",
     },
     {
       name: "Sostenitore",
@@ -398,11 +403,12 @@ export const PARTNER_SECTION = {
     "Presenza all'evento di partenza",
     "Aggiornamenti su dove arriva il vostro supporto",
   ],
-  cta: "Chiedici il media kit",
+  note: "Lo spazio sul camion è poco e lo assegniamo prima della partenza.",
+  cta: "Richiedi il media kit",
 };
 
 export const OUTRO = {
   kicker: "Contatti",
   title: "Vieni con noi.",
-  body: "Seguici, scrivici, proponi una tappa o un progetto in cui possiamo dare una mano.",
+  body: "Conosci un progetto lungo la rotta che merita una mano? Scrivici, e seguici per vedere dove arriviamo.",
 };

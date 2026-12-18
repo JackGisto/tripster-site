@@ -1516,3 +1516,77 @@ body {
   0%, 100% { box-shadow: 0 0 0 0 rgba(255, 155, 107, 0.0); }
   50% { box-shadow: 0 0 0 8px rgba(255, 155, 107, 0.18); }
 }
+
+/* Partner: i tre passi */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0 0 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.steps li {
+  counter-increment: step;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: rgba(243, 237, 226, 0.06);
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font: 800 0.9rem/1 var(--display);
+  margin-bottom: 0.6rem;
+}
+
+.steps h3 {
+  font: 700 1.05rem/1.2 var(--display);
+  margin: 0 0 0.3rem;
+}
+
+.steps p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(243, 237, 226, 0.72);
+}
+
+.offer .note {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .steps {
+    gap: 0.4rem;
+  }
+
+  .steps li {
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+  }
+
+  .steps li::before {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .steps h3 {
+    font-size: 0.82rem;
+  }
+
+  .steps p {
+    display: none;
+  }
+}
