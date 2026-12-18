@@ -1,13 +1,80 @@
 /**
- * I disegni di J, Ali e del camion.
+ * L'illustrazione della prima metà del racconto: paesaggio, J e Ali, il camion.
  *
- * Non vengono mostrati così come sono: shapes.ts li disegna fuori schermo e
- * ne ricava le migliaia di punti che compongono le figure in 3D. Ogni pezzo
- * che cambia (scala, cellula, gomme...) ha un `data-part` per accenderlo o
- * spegnerlo prima del campionamento.
+ * È un solo SVG da 1600×900. Ogni pezzo che si muove ha un `data-part` che
+ * Story.tsx usa per animarlo con lo scroll. Qui c'è solo il disegno.
  */
 
+const W = 1600;
 export const GROUND = 760;
+
+/** Crea un profilo collinare che si ripete senza giunture ogni 1600 px. */
+function ridge(ys: number[], bottom: number): string {
+  const step = W / (ys.length - 1);
+  let d = `M0,${bottom} L0,${ys[0]}`;
+  for (let i = 1; i < ys.length; i++) {
+    const x0 = (i - 1) * step;
+    const x1 = i * step;
+    const mx = (x0 + x1) / 2;
+    d += ` C${mx},${ys[i - 1]} ${mx},${ys[i]} ${x1},${ys[i]}`;
+  }
+  return `${d} L${W},${bottom} Z`;
+}
+
+/** Montagne con le punte: spezzata invece di curve. */
+function peaks(ys: number[], bottom: number): string {
+  const step = W / (ys.length - 1);
+  return `M0,${bottom} ` + ys.map((y, i) => `L${i * step},${y}`).join(" ") + ` L${W},${bottom} Z`;
+}
+
+const FAR = peaks([520, 430, 480, 360, 455, 400, 470, 340, 440, 500, 410, 470, 520], 760);
+const FAR_SNOW = [
+  // piccoli cappucci di neve sulle cime più alte
+  "M363,370 L400,360 L440,382 L418,380 L400,372 L380,384 Z",
+  "M920,352 L933,340 L960,362 L945,360 L932,352 L922,364 Z",
+];
+const MID = ridge([610, 585, 600, 570, 595, 620, 590, 575, 605, 610], 760);
+const NEAR = ridge([690, 675, 700, 680, 665, 690, 700, 680, 690], 760);
+
+/** Alberi sul crinale medio: [x, y, scala]. */
+const TREES: [number, number, number][] = [
+  [70, 650, 1], [130, 660, 0.8], [330, 640, 1.2], [380, 650, 0.9], [610, 660, 1],
+  [840, 645, 1.1], [890, 655, 0.8], [1120, 650, 1], [1190, 662, 0.7], [1420, 648, 1.15], [1480, 660, 0.85],
+];
+
+function Tree({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <rect x={-3} y={-10} width={6} height={30} fill="#5b4632" />
+      <path d="M0,-70 L22,-8 L-22,-8 Z" fill="#3f6248" />
+      <path d="M0,-90 L17,-40 L-17,-40 Z" fill="#4d7556" />
+    </g>
+  );
+}
+
+function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} fill="#fffaf2">
+      <ellipse cx={0} cy={0} rx={70} ry={24} />
+      <ellipse cx={-30} cy={-14} rx={34} ry={24} />
+      <ellipse cx={18} cy={-22} rx={40} ry={30} />
+    </g>
+  );
+}
+
+function Tile({ children, id }: { children: React.ReactNode; id: string }) {
+  // Lo stesso pezzo ripetuto: scorrendo di 1600 px torna identico, e quando
+  // l'inquadratura si allontana i bordi restano fuori campo.
+  return (
+    <g data-part={id}>
+      {[-2, -1, 0, 1, 2, 3].map((k) => (
+        <g key={k} transform={`translate(${k * W},0)`}>
+          {children}
+        </g>
+      ))}
+    </g>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Le persone                                                                 */
@@ -17,7 +84,7 @@ const SKIN = "#e7b48f";
 const SKIN_SHADE = "#d39c76";
 
 /** J: cappellino, occhiali da sole, barba, maglietta nera, bermuda. */
-export function PersonJ() {
+function PersonJ() {
   const leg = (
     <>
       <rect x={-9} y={-92} width={18} height={42} rx={4} fill="#cdb98f" />
@@ -60,7 +127,7 @@ export function PersonJ() {
 }
 
 /** Ali: capelli lunghi scuri, top bianco, pantaloni larghi a fantasia. */
-export function PersonAli() {
+function PersonAli() {
   const leg = (
     <>
       <path d="M-11,-96 L11,-96 L17,-14 L-15,-14 Z" fill="url(#ikat)" />
@@ -133,7 +200,7 @@ function Wheel({ cx }: { cx: number }) {
   );
 }
 
-export function Truck() {
+function Truck() {
   return (
     <g data-part="truck">
       <ellipse cx={360} cy={4} rx={390} ry={14} fill="rgba(40,30,20,.22)" />
@@ -280,9 +347,15 @@ export function Truck() {
   );
 }
 
-export function Defs() {
+export function Scene() {
   return (
-    <defs>
+    <svg
+      className="scene"
+      viewBox="0 0 1600 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <defs>
         <pattern id="ikat" width="12" height="12" patternUnits="userSpaceOnUse">
           <rect width="12" height="12" fill="#efe4d2" />
           <path d="M6,0 L12,6 L6,12 L0,6 Z" fill="#7a3f24" />
@@ -291,6 +364,93 @@ export function Defs() {
         <filter id="shade">
           <feColorMatrix type="matrix" values="0.78 0 0 0 0  0 0.78 0 0 0  0 0 0.78 0 0  0 0 0 1 0" />
         </filter>
-    </defs>
+      </defs>
+
+      {/* sole */}
+      <circle data-part="sun" cx={1180} cy={330} r={70} fill="#fff1c9" />
+
+      <g data-part="camera">
+      <g data-part="world">
+        <Tile id="clouds">
+          <g opacity={0.85}>
+            <Cloud x={180} y={170} s={1} />
+            <Cloud x={620} y={110} s={0.7} />
+            <Cloud x={980} y={200} s={1.2} />
+            <Cloud x={1380} y={130} s={0.8} />
+          </g>
+        </Tile>
+        <g data-part="birds">
+          {[
+            [0, 0, 1],
+            [40, 18, 0.8],
+            [-34, 24, 0.7],
+          ].map(([x, y, k]) => (
+            <path
+              key={x}
+              data-bird
+              d={`M${x - 12 * k},${y} q${6 * k},${-8 * k} ${12 * k},0 q${6 * k},${-8 * k} ${12 * k},0`}
+              stroke="#4b4038"
+              strokeWidth={2.4}
+              fill="none"
+              strokeLinecap="round"
+            />
+          ))}
+        </g>
+        <Tile id="far">
+          <path d={FAR} fill="#a9b7c6" />
+          {FAR_SNOW.map((d) => (
+            <path key={d} d={d} fill="#eef2f5" />
+          ))}
+        </Tile>
+        <Tile id="mid">
+          <path d={MID} fill="#8fa77c" />
+          {TREES.map(([x, y, s]) => (
+            <Tree key={x} x={x} y={y} s={s} />
+          ))}
+        </Tile>
+        <Tile id="near">
+          <path d={NEAR} fill="#b5b87f" />
+        </Tile>
+        {/* strada */}
+        <rect x={-4 * W} y={GROUND - 14} width={9 * W} height={2400} fill="#c9b182" />
+        <rect x={-4 * W} y={GROUND - 4} width={9 * W} height={70} fill="#5e5c58" />
+        <rect x={-4 * W} y={GROUND - 6} width={9 * W} height={4} fill="#4a4844" />
+        <Tile id="road">
+          {Array.from({ length: 8 }, (_, k) => (
+            <rect key={k} x={k * 200} y={GROUND + 28} width={100} height={6} rx={3} fill="#e8e2d2" />
+          ))}
+        </Tile>
+        <Tile id="grass">
+          {Array.from({ length: 22 }, (_, k) => (
+            <path
+              key={k}
+              d={`M${k * 73 + 10},880 q6,-40 14,-60 q-2,30 4,60 z`}
+              fill="#8c8a55"
+              opacity={0.7}
+            />
+          ))}
+        </Tile>
+      </g>
+
+      <g data-part="truck-pos" transform={`translate(1700,${GROUND + 6})`}>
+        <Truck />
+      </g>
+
+      <g data-part="people-pos" transform={`translate(0,${GROUND + 8})`}>
+        <g data-part="j-pos">
+          <PersonJ />
+        </g>
+        <g data-part="ali-pos">
+          <g data-part="ali-flip">
+            <PersonAli />
+          </g>
+        </g>
+        <circle data-part="clasp" cx={0} cy={-88} r={7} fill={SKIN} opacity={0} />
+        <g data-part="heart" opacity={0}>
+          <path d="M0,8 C-14,-2 -16,-14 -8,-18 C-3,-20 0,-16 0,-13 C0,-16 3,-20 8,-18 C16,-14 14,-2 0,8 Z" fill="#d2491f" />
+        </g>
+      </g>
+      </g>
+    </svg>
   );
 }
