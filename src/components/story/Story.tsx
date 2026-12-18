@@ -111,6 +111,8 @@ const P = {
   // primo piano su J e Ali, e la scelta
   close: 0,
   chooseO: 0,
+  // giorni che passano: ogni unità è un giro completo del sole
+  day: 0,
 };
 
 /** Quanto dura l'apertura (schermo nero, logo, promessa) prima del film. */
@@ -313,6 +315,10 @@ export function Story() {
     const veil = q(".veil") as HTMLElement;
     const hsLayer = q(".hotspots") as HTMLElement;
     const chooseEl = q(".choose") as HTMLElement;
+    const sun = part("sun") as SVGCircleElement;
+    const moon = part("moon");
+    const duskEl = q(".dusk") as HTMLElement;
+    const nightEl = q(".night") as HTMLElement;
     const vb = { x: 0, y: 0, w: 1600, h: 900 };
     const hsNodes = qa(".hs") as HTMLElement[];
     let hsShown: string | null = null;
@@ -391,6 +397,26 @@ export function Story() {
         "transform",
         `translate(${bx} ${240 + Math.sin(P.birds * 18) * 16}) scale(1 ${(0.7 + Math.abs(Math.sin(P.birds * 260)) * 0.5).toFixed(2)})`,
       );
+
+      // il sole fa il suo arco, la luna quello opposto; tramonto e notte
+      const th = Math.PI * 0.62 + P.day * Math.PI * 2;
+      const acx = vb.x + vb.w / 2;
+      const rx = vb.w * 0.44;
+      const hy = 640;
+      const sunY = Math.sin(th);
+      sun.setAttribute("cx", (acx - rx * Math.cos(th)).toFixed(1));
+      sun.setAttribute("cy", (hy - 400 * sunY).toFixed(1));
+      moon.setAttribute(
+        "transform",
+        `translate(${(acx + rx * Math.cos(th)).toFixed(1)} ${(hy + 400 * sunY).toFixed(1)})`,
+      );
+      const vis = P.camO * (1 - P.close);
+      const dusk = Math.max(0, 1 - Math.abs(sunY) / 0.35);
+      duskEl.style.opacity = (dusk * 0.45 * vis).toFixed(3);
+      const night = Math.min(1, Math.max(0, -sunY * 2.2)) * vis;
+      nightEl.style.opacity = (night * 0.5).toFixed(3);
+      // di notte i testi sul cielo diventano chiari
+      stage.style.setProperty("--night", night.toFixed(3));
 
       // camion
       const bump = Math.sin(P.wheel * 0.09) * P.bounce;
@@ -562,6 +588,8 @@ export function Story() {
 
     /* --- il film --- */
     sky(0, 8, "#f6c99a", "#fbe7c9");
+    // i giorni passano mentre si scorre, fino a quando il camion parte
+    film.to(P, { day: 5, duration: 92 }, 0);
     film.to(P, { birds: 1, duration: 40 }, 0);
 
     // 5 — J e Ali si vengono incontro
@@ -841,6 +869,8 @@ export function Story() {
           <div className="stars" aria-hidden="true" />
           <canvas className="map" aria-hidden="true" />
           <Scene />
+          <div className="dusk" aria-hidden="true" />
+          <div className="night" aria-hidden="true" />
           <div className="focus-vignette" aria-hidden="true" />
           <div className="veil" aria-hidden="true" />
 

@@ -1590,3 +1590,33 @@ body {
     display: none;
   }
 }
+
+/* Tramonto e notte: velature sopra la scena, sotto ai testi */
+.dusk,
+.night {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.dusk {
+  background: linear-gradient(180deg, rgba(255, 120, 60, 0.55), rgba(255, 170, 90, 0.25) 60%, rgba(120, 50, 30, 0.2));
+  mix-blend-mode: multiply;
+}
+
+.night {
+  background: linear-gradient(180deg, #0c1530, #1d2742 70%, #241d2c);
+  mix-blend-mode: multiply;
+}
+
+.cap:not(.cap-build):not(.cap-night) > h2,
+.cap:not(.cap-build):not(.cap-night) > p.mid,
+.cap:not(.cap-build):not(.cap-night) > .hint,
+.cap-mission > h2 {
+  color: color-mix(in srgb, var(--ink), var(--night-ink) calc(var(--night, 0) * 100%));
+}
+
+.cap:not(.cap-build):not(.cap-night) > p:not(.kicker):not(.mid):not(.hint) {
+  color: color-mix(in srgb, var(--ink-soft), rgba(243, 237, 226, 0.85) calc(var(--night, 0) * 100%));
+}

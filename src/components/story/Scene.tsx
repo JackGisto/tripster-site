@@ -379,8 +379,13 @@ export function Scene() {
         </filter>
       </defs>
 
-      {/* sole */}
+      {/* sole e luna: girano mentre si scorre, un giorno ogni tanto */}
       <circle data-part="sun" cx={1180} cy={330} r={70} fill="#fff1c9" />
+      <g data-part="moon">
+        <circle cx={0} cy={0} r={44} fill="#f3efe2" />
+        <circle cx={-12} cy={-8} r={8} fill="#e2dccb" />
+        <circle cx={14} cy={10} r={5} fill="#e2dccb" />
+      </g>
 
       <g data-part="camera">
       <g data-part="world">
