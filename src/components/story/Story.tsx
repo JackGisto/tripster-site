@@ -702,7 +702,7 @@ export function Story() {
     /* ---------- scroll ---------- */
     // Scroll morbido, tranne per chi ha chiesto al sistema di ridurre il movimento.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = reduce ? null : new Lenis({ lerp: 0.09 });
+    const lenis = reduce ? null : new Lenis({ lerp: 0.075 });
     const raf = (t: number) => {
       lenis?.raf(t * 1000);
       // il focus segue la scelta con dolcezza, anche senza scorrere
@@ -724,7 +724,8 @@ export function Story() {
       start: "top top",
       end: "bottom bottom",
       animation: tlx,
-      scrub: true,
+      // la scena insegue lo scroll con un piccolo ritardo: quando ti fermi, "scivola" ancora un attimo
+      scrub: reduce ? true : 1.1,
       onUpdate: (self) => {
         (q(".progress span") as HTMLElement).style.transform = `scaleX(${self.progress})`;
         const t = self.progress * total;
