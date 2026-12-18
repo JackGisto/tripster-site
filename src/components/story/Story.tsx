@@ -82,6 +82,8 @@ const P = {
   heart: 0,
   veil: 0,
   // inquadratura
+  // quanto l'inquadratura può stringere sul personaggio scelto in ogni scena
+  pz: 0.4,
   cam: 1,
   camO: 1,
   mapO: 0,
@@ -105,6 +107,8 @@ export function Story() {
   // chi racconta: "noi" finché non si sceglie J o Ali
   const [voice, setVoice] = useState<Voice>("noi");
   const [asked, setAsked] = useState(false);
+  const voiceRef = useRef<Voice>("noi");
+  voiceRef.current = voice;
   const choose = (v: Voice) => {
     setVoice(v);
     setAsked(true);
@@ -172,6 +176,12 @@ export function Story() {
       lightbar: part("lightbar"),
     };
     const camera = part("camera");
+    const worldG = part("world");
+    const blurDev = part("bgblur-dev");
+    const spot = part("spot");
+    const focusVeil = q(".focus-vignette") as HTMLElement;
+    // F.amt: 0 = racconto a due voci, 1 = con gli occhi di qualcuno; F.side: 0 = J, 1 = Ali
+    const F = { amt: 0, side: 0 };
     const birds = part("birds");
     const heart = part("heart");
     const puffs = qa("[data-puff]");
@@ -318,10 +328,33 @@ export function Story() {
       // inquadratura: zoom indietro centrato sul camion
       const fx = P.truckX + 358;
       const fy = GROUND - 200;
+      // ...e prima ancora, l'avvicinamento a chi racconta
+      const f = F.amt * P.pz;
+      const px = P.jx + (P.ax - P.jx) * F.side;
+      const py = GROUND - 90;
+      const z = 1 + f;
+      const tx = px + (820 - px) * f * 0.9;
       camera.setAttribute(
         "transform",
-        `translate(${fx} ${fy}) scale(${P.cam}) translate(${-fx} ${-fy})`,
+        `translate(${fx} ${fy}) scale(${P.cam}) translate(${-fx} ${-fy}) ` +
+          `translate(${tx.toFixed(1)} ${py}) scale(${z.toFixed(4)}) translate(${-px.toFixed(1)} ${-py})`,
       );
+      const blur = f * 9;
+      if (blur > 0.05) {
+        blurDev.setAttribute("stdDeviation", blur.toFixed(2));
+        worldG.setAttribute("filter", "url(#bgblur)");
+      } else worldG.removeAttribute("filter");
+      spot.setAttribute("transform", `translate(${px.toFixed(1)} 0)`);
+      spot.setAttribute("opacity", Math.min(1, f * 3).toFixed(3));
+      const dimJ = F.amt * F.side;
+      const dimA = F.amt * (1 - F.side);
+      (jPos as SVGGElement).style.opacity = String(1 - dimJ * 0.4);
+      (aPos as SVGGElement).style.opacity = String(1 - dimA * 0.4);
+      for (const [g, d] of [[jPos, dimJ], [aPos, dimA]] as const) {
+        if (d > 0.5) g.setAttribute("filter", "url(#dimmed)");
+        else g.removeAttribute("filter");
+      }
+      focusVeil.style.opacity = Math.min(1, f * 2.2).toFixed(3);
       (svg as SVGSVGElement).style.opacity = String(P.camO);
 
       // nuvole davanti all'obiettivo mentre l'inquadratura sale
@@ -382,6 +415,8 @@ export function Story() {
 
     // 30 — arriva il camion
     tl.addLabel("camion", 30);
+    tl.to(P, { pz: 0.12, duration: 3, ease: "power1.inOut" }, 29);
+    tl.to(P, { pz: 0, duration: 2, ease: "power1.inOut" }, 62);
     tl.to(P, { truckX: TRUCK_X, wheel: -900, duration: 5, ease: "power2.out" }, 30);
     tl.fromTo(P, { drive: 0 }, { drive: 1, duration: 0.5, immediateRender: false }, 30);
     tl.to(P, { drive: 0, duration: 1.5 }, 33.5);
@@ -480,7 +515,19 @@ export function Story() {
     // Scroll morbido, tranne per chi ha chiesto al sistema di ridurre il movimento.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lenis = reduce ? null : new Lenis({ lerp: 0.09 });
-    const raf = (t: number) => lenis?.raf(t * 1000);
+    const raf = (t: number) => {
+      lenis?.raf(t * 1000);
+      // il focus segue la scelta con dolcezza, anche senza scorrere
+      const target = voiceRef.current === "noi" ? 0 : 1;
+      const side = voiceRef.current === "ali" ? 1 : voiceRef.current === "j" ? 0 : F.side;
+      const da = (target - F.amt) * 0.05;
+      const ds = (side - F.side) * 0.06;
+      if (Math.abs(da) > 1e-4 || Math.abs(ds) > 1e-4) {
+        F.amt += da;
+        F.side += ds;
+        render();
+      }
+    };
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
@@ -568,6 +615,7 @@ export function Story() {
           <div className="stars" aria-hidden="true" />
           <canvas className="map" aria-hidden="true" />
           <Scene />
+          <div className="focus-vignette" aria-hidden="true" />
           <div className="veil" aria-hidden="true" />
 
           <div className="hero">

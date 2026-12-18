@@ -361,6 +361,19 @@ export function Scene() {
           <path d="M6,0 L12,6 L6,12 L0,6 Z" fill="#7a3f24" />
           <path d="M6,3 L9,6 L6,9 L3,6 Z" fill="#efe4d2" />
         </pattern>
+        {/* sfocatura dello sfondo quando si guarda con gli occhi di J o di Ali */}
+        <filter id="bgblur" x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur data-part="bgblur-dev" stdDeviation="0" />
+        </filter>
+        {/* chi non racconta resta in scena, ma più spento */}
+        <filter id="dimmed">
+          <feColorMatrix type="saturate" values="0.35" />
+        </filter>
+        <radialGradient id="spot">
+          <stop offset="0%" stopColor="#fff6dd" stopOpacity="0.95" />
+          <stop offset="60%" stopColor="#fff1cc" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#fff1cc" stopOpacity="0" />
+        </radialGradient>
         <filter id="shade">
           <feColorMatrix type="matrix" values="0.78 0 0 0 0  0 0.78 0 0 0  0 0 0.78 0 0  0 0 0 1 0" />
         </filter>
@@ -437,6 +450,7 @@ export function Scene() {
       </g>
 
       <g data-part="people-pos" transform={`translate(0,${GROUND + 8})`}>
+        <ellipse data-part="spot" cx={0} cy={-110} rx={150} ry={210} fill="url(#spot)" opacity={0} />
         <g data-part="j-pos">
           <PersonJ />
         </g>

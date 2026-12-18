@@ -649,3 +649,12 @@ body {
     display: none;
   }
 }
+
+/* Vignettatura quando si guarda con gli occhi di J o di Ali */
+.focus-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 55% 60% at 50% 62%, transparent 45%, rgba(40, 24, 10, 0.38) 100%);
+}
