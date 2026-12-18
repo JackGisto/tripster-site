@@ -13,20 +13,32 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { Scene, GROUND } from "./Scene";
-import { drawWorld, reachedStop, setMapFont, type WorldState } from "./world";
+import { drawWorld, reachedStop, setMapFont, STOP_AT, type WorldState } from "./world";
+import { FLAT_UNTIL } from "@/content/stops";
 import {
   BUILD,
+  BUILD_START,
+  CHANNELS,
   CHAPTERS,
-  CONTACTS,
+  EMAIL,
+  FILM_CHAPTERS,
+  FILM_END,
   HERO,
+  HOURS_PER_DAY,
   LINES,
+  MISSION,
+  OPENING,
+  OUTRO,
+  PARTNER_SECTION,
   PEOPLE,
+  PROMISE,
+  SPECS,
+  STORY_SECTION,
+  type ChapterId,
   type Voice,
   type Who,
-  OUTRO,
-  type ChapterId,
 } from "@/content/story";
-import { STOPS, CURRENT_LEG } from "@/content/stops";
+import { STOPS, ROUTE_NOTE } from "@/content/stops";
 import { asset } from "@/lib/asset";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -90,7 +102,24 @@ const P = {
   mapY: 0,
   mapX: 0,
   starsO: 0,
+  // schede delle tappe visibili
+  cards: 0,
 };
+
+/** Quanto dura l'apertura (schermo nero, logo, promessa) prima del film. */
+const OPEN = 10;
+
+/** Giorni e ore di lavoro sul camion, contati da oggi. */
+function useBuildCount() {
+  const [n, setN] = useState<{ days: number; hours: number } | null>(null);
+  useEffect(() => {
+    const start = new Date(`${BUILD_START}T00:00:00`).getTime();
+    const days = Math.max(1, Math.floor((Date.now() - start) / 86_400_000) + 1);
+    setN({ days, hours: days * HOURS_PER_DAY });
+  }, []);
+  return n;
+}
+const fmt = (n: number) => n.toLocaleString("it-IT");
 
 const WORLD: WorldState = { morph: 0, lon: 9.19, lat: 45.46, zoom: 40, route: 0, labels: 0 };
 
@@ -368,7 +397,7 @@ export function Story() {
       if (P.mapO > 0.001 && vw > 0) drawWorld(ctx, vw, vh, WORLD);
       (q(".stars") as HTMLElement).style.opacity = String(P.starsO);
 
-      const s = P.mapO > 0.5 && WORLD.morph < 0.5 ? reachedStop(WORLD.route) : -1;
+      const s = P.mapO > 0.5 && P.cards > 0.5 ? reachedStop(WORLD.route) : -1;
       if (s !== lastStop) {
         lastStop = s;
         setStop(s);
@@ -376,63 +405,74 @@ export function Story() {
     };
 
     /* ---------- timeline ---------- */
+    // `tl` è la regia completa: apertura + film. Il film ha i suoi tempi
+    // interni e viene inserito dopo l'apertura.
     tl = gsap.timeline({ defaults: { ease: "none" }, onUpdate: render });
-    const cap = (sel: string, at: number, hold: number) => {
+    const film = gsap.timeline({ defaults: { ease: "none" } });
+    const capOn = (t: gsap.core.Timeline) => (sel: string, at: number, hold: number) => {
       const node = q(sel);
-      tl.fromTo(node, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: "power2.out" }, at);
-      if (hold > 0) tl.to(node, { autoAlpha: 0, y: -40, duration: 1, ease: "power2.in" }, at + 1.2 + hold);
+      t.fromTo(node, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: "power2.out" }, at);
+      if (hold > 0) t.to(node, { autoAlpha: 0, y: -40, duration: 1, ease: "power2.in" }, at + 1.2 + hold);
     };
+    const cap = capOn(film);
     const sky = (at: number, dur: number, top: string, bottom: string) =>
-      tl.to(stage, { "--sky-top": top, "--sky-bottom": bottom, duration: dur }, at);
+      film.to(stage, { "--sky-top": top, "--sky-bottom": bottom, duration: dur }, at);
 
-    // 0 — apertura
+    /* --- apertura: schermo nero, tre righe, poi l'alba --- */
     tl.addLabel("intro", 0);
-    tl.to(".hero", { autoAlpha: 0, y: -60, duration: 3, ease: "power1.in" }, 1.5);
-    tl.to(".scroll-cue", { autoAlpha: 0, duration: 1 }, 0.5);
+    tl.to(".scroll-cue", { autoAlpha: 0, duration: 0.6 }, 0.3);
+    tl.fromTo(".op-2", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 0.5);
+    tl.fromTo(".op-3", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.3);
+    tl.to(".opening", { autoAlpha: 0, duration: 1.6, ease: "power1.inOut" }, 2.6);
+    tl.fromTo(".hero", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1.4, ease: "power2.out" }, 3.2);
+    tl.to(".hero", { autoAlpha: 0, y: -60, duration: 1.4, ease: "power1.in" }, 6.2);
+    // la promessa: tre numeri
+    tl.fromTo(".promise", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: "power2.out" }, 7.4);
+    tl.to(".promise", { autoAlpha: 0, y: -40, duration: 1, ease: "power2.in" }, 12.2);
+
+    /* --- il film --- */
     sky(0, 8, "#f6c99a", "#fbe7c9");
-    tl.to(P, { birds: 1, duration: 40 }, 0);
+    film.to(P, { birds: 1, duration: 40 }, 0);
 
     // 5 — J e Ali si vengono incontro
-    tl.addLabel("noi", 5);
+    film.addLabel("noi", 5);
     cap(".cap-intro", 5, 5);
-    tl.to(P, { jx: J_MEET, phaseJ: 34, duration: 10 }, 4);
-    tl.to(P, { ax: J_MEET + 150, phaseA: 34, duration: 10 }, 4);
-    tl.to(P, { ampJ: 0, ampA: 0, duration: 0.8 }, 13.4);
-    // lei si gira, si avvicinano, si prendono per mano
-    tl.to(P, { aliFacing: 1, duration: 1, ease: "power2.inOut" }, 14.4);
-    tl.to(P, { ax: J_MEET + PAIR_GAP, duration: 1.4, ease: "power2.inOut" }, 14.6);
-    tl.to(P, { hold: 1, duration: 1.2, ease: "power2.inOut" }, 15.4);
-    tl.to(P, { heart: 1, duration: 2.4, ease: "power1.out" }, 16.4);
+    film.to(P, { jx: J_MEET, phaseJ: 34, duration: 10 }, 4);
+    film.to(P, { ax: J_MEET + 150, phaseA: 34, duration: 10 }, 4);
+    film.to(P, { ampJ: 0, ampA: 0, duration: 0.8 }, 13.4);
+    // si girano, si avvicinano, si prendono per mano
+    film.to(P, { aliFacing: 1, duration: 1, ease: "power2.inOut" }, 14.4);
+    film.to(P, { ax: J_MEET + PAIR_GAP, duration: 1.4, ease: "power2.inOut" }, 14.6);
+    film.to(P, { hold: 1, duration: 1.2, ease: "power2.inOut" }, 15.4);
+    film.to(P, { heart: 1, duration: 2.4, ease: "power1.out" }, 16.4);
     cap(".cap-crew", 15, 4.5);
     sky(14, 10, "#9fd0ea", "#e7f3f6");
 
     // 18 — camminano insieme, il mondo scorre
-    tl.to(P, { ampJ: 1, ampA: 1, duration: 1 }, 18);
-    tl.to(P, { travel: 2600, phaseJ: 34 + 40, phaseA: 34 + 40, duration: 12 }, 18);
-    tl.to(P, { ampJ: 0, ampA: 0, duration: 1 }, 29.5);
+    film.to(P, { ampJ: 1, ampA: 1, duration: 1 }, 18);
+    film.to(P, { travel: 2600, phaseJ: 34 + 40, phaseA: 34 + 40, duration: 12 }, 18);
+    film.to(P, { ampJ: 0, ampA: 0, duration: 1 }, 29.5);
     cap(".cap-before", 21, 2.5);
     cap(".cap-idea", 25.4, 2.5);
 
-    // 30 — arriva il camion
-    tl.addLabel("camion", 30);
-    tl.to(P, { pz: 0.12, duration: 3, ease: "power1.inOut" }, 29);
-    tl.to(P, { pz: 0, duration: 2, ease: "power1.inOut" }, 62);
-    tl.to(P, { truckX: TRUCK_X, wheel: -900, duration: 5, ease: "power2.out" }, 30);
-    tl.fromTo(P, { drive: 0 }, { drive: 1, duration: 0.5, immediateRender: false }, 30);
-    tl.to(P, { drive: 0, duration: 1.5 }, 33.5);
-    cap(".cap-truck", 33, 5);
+    // 30 — arriva il camion, con la sua scheda
+    film.addLabel("camion", 30);
+    film.to(P, { pz: 0.12, duration: 3, ease: "power1.inOut" }, 29);
+    film.to(P, { pz: 0, duration: 2, ease: "power1.inOut" }, 62);
+    film.to(P, { truckX: TRUCK_X, wheel: -900, duration: 5, ease: "power2.out" }, 30);
+    film.fromTo(P, { drive: 0 }, { drive: 1, duration: 0.5, immediateRender: false }, 30);
+    film.to(P, { drive: 0, duration: 1.5 }, 33.5);
+    cap(".cap-truck", 33, 5.4);
 
     // 40 — la trasformazione
-    tl.addLabel("trasformazione", 40);
-    // smontaggio
-    tl.to(P, { ladderY: -260, ladderO: 0, duration: 2, ease: "power2.in" }, 40.5);
-    tl.to(P, { blueO: 0, decalO: 0, duration: 1 }, 41);
-    tl.to(P, { fireY: 260, fireO: 0, duration: 2.2, ease: "power2.in" }, 42);
+    film.to(P, { ladderY: -260, ladderO: 0, duration: 2, ease: "power2.in" }, 40.5);
+    film.to(P, { blueO: 0, decalO: 0, duration: 1 }, 41);
+    film.to(P, { fireY: 260, fireO: 0, duration: 2.2, ease: "power2.in" }, 42);
     cap(".cap-build-0", 40, 3.5);
     const weld = (at: number, x: number, y: number, dur: number) => {
-      tl!.set(P, { sparkX: x, sparkY: y }, at);
-      tl!.to(P, { spark: 1, duration: 0.3 }, at);
-      tl!.to(P, { spark: 0, duration: 0.3 }, at + dur);
+      film.set(P, { sparkX: x, sparkY: y }, at);
+      film.to(P, { spark: 1, duration: 0.3 }, at);
+      film.to(P, { spark: 0, duration: 0.3 }, at + dur);
     };
     weld(40.2, 470, -330, 1.4);
     weld(42.4, 250, -100, 1.6);
@@ -440,72 +480,74 @@ export function Story() {
     weld(51.4, 380, -280, 1.2);
     weld(53.2, 200, -392, 1.2);
     weld(56.6, 590, -52, 1.4);
-    // cellula
-    tl.to(P, { cellO: 1, duration: 0.4 }, 45.6);
-    tl.to(P, { cellY: 0, duration: 2.4, ease: "bounce.out" }, 45.6);
-    tl.to(P, { doorO: 1, duration: 0.8 }, 48.2);
+    film.to(P, { cellO: 1, duration: 0.4 }, 45.6);
+    film.to(P, { cellY: 0, duration: 2.4, ease: "bounce.out" }, 45.6);
+    film.to(P, { doorO: 1, duration: 0.8 }, 48.2);
     cap(".cap-build-1", 45.2, 3.6);
-    // impianti
-    tl.to(P, { winO: 1, duration: 1 }, 51);
-    tl.to(P, { roofO: 1, duration: 1 }, 52);
-    tl.to(P, { solarO: 1, duration: 1 }, 53);
+    film.to(P, { winO: 1, duration: 1 }, 51);
+    film.to(P, { roofO: 1, duration: 1 }, 52);
+    film.to(P, { solarO: 1, duration: 1 }, 53);
     cap(".cap-build-2", 50.6, 3.6);
-    // 4x4
-    tl.to(P, { tyreS: 1.2, lift: 16, duration: 2, ease: "back.out(2)" }, 56.4);
-    tl.to(P, { snorkelO: 1, sandO: 1, duration: 1 }, 57.4);
-    tl.to(P, { lightbarO: 1, logoO: 1, duration: 1 }, 58.4);
+    film.to(P, { tyreS: 1.2, lift: 16, duration: 2, ease: "back.out(2)" }, 56.4);
+    film.to(P, { snorkelO: 1, sandO: 1, duration: 1 }, 57.4);
+    film.to(P, { lightbarO: 1, logoO: 1, duration: 1 }, 58.4);
     cap(".cap-build-3", 56, 3.8);
     sky(52, 10, "#86c4e6", "#f4ecd9");
 
-    // 62 — si sale a bordo
-    tl.to(P, { ampJ: 1, ampA: 1, duration: 0.6 }, 62);
-    tl.to(P, { jx: DOOR_X - PAIR_GAP, ax: DOOR_X, phaseJ: 74 + 30, phaseA: 74 + 30, duration: 5 }, 62);
-    tl.to(P, { peopleO: 0, duration: 0.8 }, 66.6);
-    cap(".cap-board", 62, 3.5);
+    // 62 — il contatore del cantiere, mentre salgono a bordo
+    film.to(P, { ampJ: 1, ampA: 1, duration: 0.6 }, 62);
+    film.to(P, { jx: DOOR_X - PAIR_GAP, ax: DOOR_X, phaseJ: 74 + 30, phaseA: 74 + 30, duration: 5 }, 62);
+    film.to(P, { peopleO: 0, duration: 0.8 }, 66.6);
+    cap(".cap-counter", 61.6, 4.6);
 
-    // 68 — si parte
-    tl.addLabel("viaggio", 68);
-    tl.to(P, { bounce: 2.5, drive: 1, duration: 1 }, 68);
-    tl.to(P, { travel: 2600 + 9000, wheel: -900 - 4600, duration: 12, ease: "power1.in" }, 68);
-    cap(".cap-go", 68.5, 3.5);
+    // 68 — si parte: la missione
+    film.addLabel("missione", 68);
+    film.to(P, { bounce: 2.5, drive: 1, duration: 1 }, 68);
+    film.to(P, { travel: 2600 + 13000, wheel: -900 - 6600, duration: 18, ease: "power1.in" }, 68);
+    cap(".cap-go", 68.2, 2.6);
+    cap(".cap-mission", 72.6, 6);
     sky(68, 8, "#f2a36b", "#fbe0b8");
 
-    // 76 — l'inquadratura si allontana e diventa mappa
-    tl.to(P, { cam: 0.12, duration: 5, ease: "power2.in" }, 76);
-    tl.to(P, { camO: 0, duration: 1.6 }, 79.2);
-    tl.to(P, { mapO: 1, duration: 1.6 }, 79);
-    tl.to(P, { veil: 1, duration: 4, ease: "power1.inOut" }, 77.8);
-    tl.to(WORLD, { zoom: 9, duration: 3, ease: "power2.out" }, 79);
-    tl.to(WORLD, { labels: 1, duration: 1 }, 82);
+    // 82 — l'inquadratura si allontana e diventa mappa
+    film.addLabel("percorso", 82.5);
+    film.to(P, { cam: 0.12, duration: 5, ease: "power2.in" }, 81);
+    film.to(P, { camO: 0, duration: 1.6 }, 84.2);
+    film.to(P, { mapO: 1, duration: 1.6 }, 84);
+    film.to(P, { veil: 1, duration: 4, ease: "power1.inOut" }, 82.8);
+    film.to(WORLD, { zoom: 9, duration: 3, ease: "power2.out" }, 84);
+    film.to(WORLD, { labels: 1, duration: 1 }, 87);
+    film.to(P, { cards: 1, duration: 0.5 }, 87);
+    sky(85, 3, "#cfe0e6", "#cfe0e6");
 
-    // 82 — il percorso, tappa per tappa
-    tl.to(WORLD, { route: 1, duration: 12, ease: "power1.inOut" }, 82);
-    tl.to(WORLD, { zoom: 3.2, lon: 52, lat: 43, duration: 8, ease: "power1.inOut" }, 82);
-    sky(80, 3, "#cfe0e6", "#cfe0e6");
+    // 87 — verso est, fino alla sosta in Australia, sulla mappa piatta
+    film.to(WORLD, { route: STOP_AT[FLAT_UNTIL], duration: 12, ease: "power1.inOut" }, 87);
+    film.to(WORLD, { zoom: 2.3, lon: 82, lat: 6, duration: 11, ease: "power1.inOut" }, 87);
 
-    // 95 — la mappa si arrotola nel globo
-    tl.addLabel("mondo", 95);
-    tl.to(WORLD, { morph: 1, zoom: 1, lat: 30, duration: 5, ease: "power2.inOut" }, 95);
-    tl.to(WORLD, { labels: 0, duration: 1 }, 95);
-    sky(95, 5, "#0e1a2b", "#1d2c44");
-    tl.to(P, { starsO: 1, duration: 3 }, 97);
-    // sugli schermi larghi il globo si sposta a destra per lasciare spazio al testo
+    // 100 — la mappa si arrotola nel globo, la rotta attraversa il Pacifico
+    film.to(WORLD, { morph: 1, zoom: 1, lat: -5, lon: 140, duration: 5, ease: "power2.inOut" }, 100);
+    film.to(WORLD, { labels: 0, duration: 1 }, 100);
+    sky(100, 5, "#0e1a2b", "#1d2c44");
+    film.to(P, { starsO: 1, duration: 3 }, 102);
+    film.to(WORLD, { route: 1, duration: 11, ease: "power1.inOut" }, 105);
+    film.to(WORLD, { lon: 255, lat: 12, duration: 11, ease: "power1.inOut" }, 105);
+    film.to(P, { cards: 0, duration: 0.5 }, 116.5);
+
+    // 117 — la rotta intera, il globo gira
     const wide = () => (window.innerWidth / window.innerHeight > 1.2 ? 18 : 0);
-    tl.to(P, { mapX: wide, duration: 3, ease: "power2.inOut" }, 98);
-    tl.to(P, { mapX: 0, duration: 4, ease: "power2.inOut" }, 111);
-    // sul telefono il globo sale per lasciare spazio al testo sotto
     const narrow = () => (window.innerWidth / window.innerHeight < 0.8 ? -14 : 0);
-    tl.to(P, { mapY: narrow, duration: 3, ease: "power2.inOut" }, 98);
-    tl.to(WORLD, { lon: 52 + 360, duration: 16 }, 100);
-    cap(".cap-world", 100, 3.5);
-    cap(".cap-volunteer", 105.5, 3.5);
+    film.to(P, { mapX: wide, mapY: narrow, duration: 3, ease: "power2.inOut" }, 116.5);
+    film.to(WORLD, { lon: 255 + 220, duration: 14 }, 117);
+    cap(".cap-world", 117.5, 4);
 
-    // 111 — il mondo si allontana: fine e contatti
-    tl.addLabel("contatti", 111);
-    tl.to(WORLD, { zoom: 0.6, duration: 5, ease: "power2.inOut" }, 111);
-    tl.to(P, { mapY: -20, duration: 5, ease: "power2.inOut" }, 111);
-    tl.fromTo(".outro", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 3, ease: "power2.out" }, 113);
-    tl.to({}, { duration: 2 }, 116);
+    // 124 — il mondo si allontana: si chiude il film
+    film.to(P, { mapX: 0, duration: 4, ease: "power2.inOut" }, 124);
+    film.to(WORLD, { zoom: 0.6, duration: 5, ease: "power2.inOut" }, 124);
+    film.to(P, { mapY: -20, duration: 5, ease: "power2.inOut" }, 124);
+    film.fromTo(".film-end", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 3, ease: "power2.out" }, 126);
+    film.to({}, { duration: 3 }, 129);
+
+    tl.add(film, OPEN);
+    for (const [name, at] of Object.entries(film.labels)) tl.addLabel(name, OPEN + at);
 
     const total = tl.duration();
     const tlx = tl;
@@ -531,7 +573,6 @@ export function Story() {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    const order: ChapterId[] = ["noi", "camion", "trasformazione", "viaggio", "mondo", "contatti"];
     const st = ScrollTrigger.create({
       trigger: q(".track"),
       start: "top top",
@@ -542,13 +583,30 @@ export function Story() {
         (q(".progress span") as HTMLElement).style.transform = `scaleX(${self.progress})`;
         const t = self.progress * total;
         let current: ChapterId | "intro" = "intro";
-        for (const id of order) if (t >= tlx.labels[id] - 0.5) current = id;
-        setChapter(current);
+        for (const id of FILM_CHAPTERS) if (t >= tlx.labels[id] - 0.5) current = id;
+        if (self.progress < 0.995) setChapter(current);
       },
     });
     lenis?.on("scroll", ScrollTrigger.update);
 
+    // dopo il film: sezioni normali, ognuna accende il suo capitolo
+    const after = CHAPTERS.filter((c) => !FILM_CHAPTERS.includes(c.id)).map((c) =>
+      ScrollTrigger.create({
+        trigger: `#${c.id}`,
+        start: "top 55%",
+        end: "bottom 55%",
+        onToggle: (self) => self.isActive && setChapter(c.id),
+        onLeaveBack: () => c.id === "racconto" && setChapter("percorso"),
+      }),
+    );
+
     jump.current = (id) => {
+      if (!FILM_CHAPTERS.includes(id)) {
+        const node = document.getElementById(id)!;
+        if (lenis) lenis.scrollTo(node, { duration: 2.2, offset: -60 });
+        else node.scrollIntoView();
+        return;
+      }
       const target = st.start + ((tlx.labels[id] + 0.6) / total) * (st.end - st.start);
       if (lenis) lenis.scrollTo(target, { duration: 2.2 });
       else window.scrollTo({ top: target });
@@ -562,12 +620,15 @@ export function Story() {
       window.removeEventListener("resize", fit);
       gsap.ticker.remove(raf);
       st.kill();
+      after.forEach((a) => a.kill());
       tlx.kill();
       lenis?.destroy();
     };
   }, []);
 
   const current = stop >= 0 ? STOPS[stop] : null;
+  const count = useBuildCount();
+  const inFilm = chapter !== "intro" && FILM_CHAPTERS.includes(chapter);
 
   return (
     <div ref={root} className="story">
@@ -588,22 +649,27 @@ export function Story() {
             </button>
           ))}
         </nav>
-        <div className="who">
-          <span className="who-label" id="who-label">
-            Racconta
-          </span>
-          <ToggleGroup
-            type="single"
-            aria-labelledby="who-label"
-            value={voice}
-            onValueChange={(v) => v && choose(v as Voice)}
-          >
-            {(["noi", "j", "ali"] as Voice[]).map((v) => (
-              <ToggleGroupItem key={v} value={v}>
-                {v === "noi" ? "Noi" : PEOPLE[v].name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+        <div className="topbar-end">
+          <div className="who">
+            <span className="who-label" id="who-label">
+              Racconta
+            </span>
+            <ToggleGroup
+              type="single"
+              aria-labelledby="who-label"
+              value={voice}
+              onValueChange={(v) => v && choose(v as Voice)}
+            >
+              {(["noi", "j", "ali"] as Voice[]).map((v) => (
+                <ToggleGroupItem key={v} value={v}>
+                  {v === "noi" ? "Noi" : PEOPLE[v].name}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+          <button type="button" className="cta-partner" onClick={() => jump.current("partner")}>
+            <span className="cta-long">Diventa </span>partner
+          </button>
         </div>
         <div className="progress" aria-hidden="true">
           <span />
@@ -624,10 +690,20 @@ export function Story() {
             <img className="hero-mark" src={asset("/media/wordmark.png")} alt="TRIPSTER" />
             <p className="hero-line">{HERO.line}</p>
           </div>
-          <p className="scroll-cue">
-            {HERO.cue}
-            <span aria-hidden="true" />
-          </p>
+
+          <section className="promise" aria-label={PROMISE.kicker}>
+            <p className="kicker">{PROMISE.kicker}</p>
+            <h2>{PROMISE.title}</h2>
+            <p>{PROMISE.body}</p>
+            <dl className="stats">
+              {PROMISE.stats.map((s) => (
+                <div key={s.label}>
+                  <dt>{s.value === "counter" ? (count ? fmt(count.hours) : "—") : s.value}</dt>
+                  <dd>{s.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           <div className="caps" aria-live="polite">
             <section className="cap cap-intro">
@@ -655,6 +731,14 @@ export function Story() {
               <p className="kicker">{LINES.truck.kicker}</p>
               <h2 className="big">{LINES.truck.title![voice]}</h2>
               <p>{LINES.truck.body![voice]}</p>
+              <dl className="specs">
+                {SPECS.map((s) => (
+                  <div key={s.k}>
+                    <dt>{s.k}</dt>
+                    <dd>{s.v}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
             {BUILD.map((b, i) => (
               <section key={b.code} className={`cap cap-build cap-build-${i}`}>
@@ -665,24 +749,40 @@ export function Story() {
                 <p>{b.body[voice]}</p>
               </section>
             ))}
-            <section className="cap cap-board">
-              <p className="mid">{LINES.board.title![voice]}</p>
+            <section className="cap cap-build cap-counter">
+              <p className="kicker">{LINES.counter.kicker}</p>
+              <p className="count">
+                <strong>{count ? fmt(count.days) : "—"}</strong> giorni
+                <br />
+                <strong>{count ? fmt(count.hours) : "—"}+</strong> ore di lavoro
+              </p>
+              <p>{LINES.counter.body![voice]}</p>
             </section>
             <section className="cap cap-go">
               <h2 className="big">{LINES.go.title![voice]}</h2>
             </section>
-            {(["world", "volunteer"] as const).map((key) => (
-              <section key={key} className={`cap cap-${key} cap-night`}>
-                <p className="kicker">{LINES[key].kicker}</p>
-                <h2>{LINES[key].title![voice]}</h2>
-                <p>{LINES[key].body![voice]}</p>
-              </section>
-            ))}
+            <section className="cap cap-mission">
+              <p className="kicker">{MISSION.kicker}</p>
+              <h2>{MISSION.title}</h2>
+              <ul className="pillars">
+                {MISSION.pillars.map((m) => (
+                  <li key={m.k}>
+                    <h3>{m.k}</h3>
+                    <p>{m.v}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="cap cap-world cap-night">
+              <p className="kicker">{LINES.world.kicker}</p>
+              <h2>{LINES.world.title![voice]}</h2>
+              <p>{LINES.world.body![voice]}</p>
+            </section>
           </div>
 
           {/* La scelta: un piccolo invito in un angolo, mai a tutto schermo. */}
           <aside
-            className={`pick${!asked && chapter !== "intro" && chapter !== "contatti" ? " show" : ""}`}
+            className={`pick${!asked && inFilm ? " show" : ""}`}
             aria-label="Con gli occhi di chi vuoi vivere il viaggio"
           >
             <button type="button" className="pick-close" aria-label="Chiudi, continua senza scegliere" onClick={() => setAsked(true)}>
@@ -702,7 +802,7 @@ export function Story() {
             {current && (
               <>
                 <p className="kicker">
-                  {CURRENT_LEG.code} · Tappa {current.code} · km {current.km.toLocaleString("it-IT")}
+                  {ROUTE_NOTE} · Tappa {current.code}
                 </p>
                 <h3>
                   {current.name} <span>{current.country}</span>
@@ -712,24 +812,98 @@ export function Story() {
             )}
           </aside>
 
-          <section className="outro">
-            <p className="kicker">{OUTRO.kicker}</p>
-            <h2>{OUTRO.title}</h2>
-            <p>{OUTRO.body}</p>
-            <ul>
-              {CONTACTS.map((c) => (
-                <li key={c.label}>
-                  <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-                    <span>{c.label}</span>
-                    {c.handle}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="fine">© {new Date().getFullYear()} TRIPSTER · J &amp; Ali</p>
+          <section className="film-end">
+            <p className="kicker">{FILM_END.kicker}</p>
+            <h2>{FILM_END.title}</h2>
+            <p>{FILM_END.body}</p>
           </section>
+
+          <div className="opening" aria-label="Introduzione">
+            {OPENING.map((line, i) => (
+              <p key={line} className={`op-${i + 1}`}>
+                {line}
+              </p>
+            ))}
+          </div>
+          <p className="scroll-cue">
+            {HERO.cue}
+            <span aria-hidden="true" />
+          </p>
         </div>
       </div>
+
+      <main className="after">
+        <section id="racconto" className="block">
+          <p className="kicker">{STORY_SECTION.kicker}</p>
+          <h2>{STORY_SECTION.title}</h2>
+          <p className="lead">{STORY_SECTION.body}</p>
+          <ul className="channels">
+            {CHANNELS.map((c) => (
+              <li key={c.label}>
+                <a href={c.href} target="_blank" rel="noreferrer">
+                  <span className="kicker">{c.label}</span>
+                  <strong>{c.handle}</strong>
+                  <span className="what">{c.what}</span>
+                  {c.audience && <span className="aud">{c.audience}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="partner" className="block">
+          <p className="kicker">{PARTNER_SECTION.kicker}</p>
+          <h2>{PARTNER_SECTION.title}</h2>
+          <p className="lead">{PARTNER_SECTION.body}</p>
+          <ul className="tiers">
+            {PARTNER_SECTION.tiers.map((t) => (
+              <li key={t.name}>
+                <h3>{t.name}</h3>
+                <p>{t.text}</p>
+                {t.href && (
+                  <a href={t.href} target="_blank" rel="noreferrer">
+                    {t.cta} →
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="offer">
+            <h3>Cosa offriamo ai partner</h3>
+            <ul>
+              {PARTNER_SECTION.offer.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+            <a className="button" href={`mailto:${EMAIL}?subject=${encodeURIComponent("Media kit TRIPSTER")}`}>
+              {PARTNER_SECTION.cta}
+            </a>
+          </div>
+        </section>
+
+        <section id="contatti" className="block outro">
+          <p className="kicker">{OUTRO.kicker}</p>
+          <h2>{OUTRO.title}</h2>
+          <p className="lead">{OUTRO.body}</p>
+          <ul>
+            <li>
+              <a href={`mailto:${EMAIL}`}>
+                <span>Email</span>
+                {EMAIL}
+              </a>
+            </li>
+            {CHANNELS.filter((c) => c.label !== "Turisti per Caso").map((c) => (
+              <li key={c.label}>
+                <a href={c.href} target="_blank" rel="noreferrer">
+                  <span>{c.label}</span>
+                  {c.handle}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="fine">© {new Date().getFullYear()} TRIPSTER · J &amp; Ali</p>
+        </section>
+      </main>
     </div>
   );
 }

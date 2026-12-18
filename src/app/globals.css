@@ -192,6 +192,8 @@ body {
 /* ------------------------------------------------------------------ */
 
 .hero {
+  visibility: hidden;
+  opacity: 0;
   position: absolute;
   inset: 0 0 auto 0;
   padding: 18vh var(--gutter) 0;
@@ -375,7 +377,7 @@ body {
 /*  Fine e contatti                                                    */
 /* ------------------------------------------------------------------ */
 
-.outro {
+.film-end {
   position: absolute;
   left: 50%;
   bottom: 6vh;
@@ -387,16 +389,19 @@ body {
   opacity: 0;
 }
 
+.film-end .kicker,
 .outro .kicker {
   color: #ff9b6b;
 }
 
+.film-end h2,
 .outro h2 {
   font: 800 clamp(2.6rem, 7vw, 5.4rem) / 1 var(--display);
   letter-spacing: -0.02em;
   margin: 0 0 0.8rem;
 }
 
+.film-end > p,
 .outro > p {
   color: rgba(243, 237, 226, 0.78);
   line-height: 1.5;
@@ -657,4 +662,451 @@ body {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(ellipse 55% 60% at 50% 62%, transparent 45%, rgba(40, 24, 10, 0.38) 100%);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Apertura: schermo nero e promessa                                  */
+/* ------------------------------------------------------------------ */
+
+.opening {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #0b0a09;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 var(--gutter);
+  color: var(--night-ink);
+}
+
+.opening p {
+  font: 700 clamp(1.5rem, 3.6vw, 3rem) / 1.12 var(--display);
+  letter-spacing: -0.015em;
+  margin: 0;
+  max-width: 40rem;
+}
+
+.opening .op-2,
+.opening .op-3 {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.opening .op-3 {
+  color: #ff9b6b;
+}
+
+.scroll-cue {
+  z-index: 5;
+}
+
+.promise {
+  position: absolute;
+  top: 13vh;
+  left: var(--gutter);
+  right: var(--gutter);
+  max-width: 62rem;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.promise h2 {
+  font: 700 clamp(1.7rem, 3.8vw, 3.1rem) / 1.05 var(--display);
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+  max-width: 46rem;
+}
+
+.promise > p {
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 36rem;
+  margin: 0 0 2rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  max-width: 52rem;
+}
+
+.stats div {
+  background: rgba(251, 244, 232, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 1.1rem;
+  padding: 1.1rem 1.3rem;
+}
+
+.stats dt {
+  font: 800 clamp(2rem, 4.6vw, 3.6rem) / 1 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.stats dd {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+/* Scheda tecnica del camion */
+.specs {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  margin: 1.1rem 0 0;
+  padding: 1rem 1.2rem;
+  background: rgba(251, 244, 232, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 1rem;
+}
+
+.specs div {
+  display: contents;
+}
+
+.specs dt {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 0.2rem;
+}
+
+.specs dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.cap .count {
+  font: 600 clamp(1.1rem, 1.6vw, 1.35rem) / 1.25 var(--display);
+  color: var(--ink);
+  margin: 0 0 0.8rem;
+}
+
+.cap .count strong {
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+/* La missione: tre pilastri */
+.cap-mission {
+  max-width: min(60rem, calc(100vw - 2 * var(--gutter)));
+}
+
+.pillars {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.pillars li {
+  background: rgba(251, 244, 232, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 1rem;
+  padding: 1rem 1.2rem;
+}
+
+.pillars h3 {
+  font: 800 1.35rem/1 var(--display);
+  margin: 0 0 0.45rem;
+}
+
+.cap .pillars p {
+  font-size: 0.95rem;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Barra in alto: partner                                             */
+/* ------------------------------------------------------------------ */
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cta-partner {
+  min-height: 40px;
+  font: 700 0.85rem/1 var(--sans);
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(210, 73, 31, 0.35);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.cta-partner:hover {
+  background: #b93b14;
+  transform: translateY(-1px);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dopo il film: racconto, partner, contatti                          */
+/* ------------------------------------------------------------------ */
+
+.after {
+  background: linear-gradient(180deg, #1d2c44 0%, #0e1a2b 40%, #0b1422 100%);
+  color: var(--night-ink);
+  padding: 8vh var(--gutter) 4vh;
+}
+
+.block {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 10vh 0;
+}
+
+.block > .kicker {
+  color: #ff9b6b;
+}
+
+.block h2 {
+  font: 800 clamp(2.2rem, 5.4vw, 4.4rem) / 1 var(--display);
+  letter-spacing: -0.025em;
+  margin: 0 0 1rem;
+}
+
+.block .lead {
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  color: rgba(243, 237, 226, 0.78);
+  max-width: 40rem;
+  margin: 0 0 2.4rem;
+}
+
+.channels,
+.tiers {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.9rem;
+}
+
+.channels a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid rgba(243, 237, 226, 0.18);
+  border-radius: 1rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+
+.channels a:hover {
+  background: rgba(243, 237, 226, 0.07);
+  border-color: rgba(243, 237, 226, 0.5);
+  transform: translateY(-2px);
+}
+
+.channels .kicker {
+  color: #ff9b6b;
+  margin: 0;
+}
+
+.channels strong {
+  font: 700 1.25rem/1.1 var(--display);
+}
+
+.channels .what {
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: rgba(243, 237, 226, 0.7);
+}
+
+.channels .aud {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.tiers li {
+  padding: 1.4rem 1.4rem 1.5rem;
+  border-radius: 1rem;
+  background: rgba(243, 237, 226, 0.06);
+  border: 1px solid rgba(243, 237, 226, 0.14);
+}
+
+.tiers li:first-child {
+  background: linear-gradient(160deg, rgba(210, 73, 31, 0.35), rgba(210, 73, 31, 0.08));
+  border-color: rgba(255, 155, 107, 0.5);
+}
+
+.tiers h3 {
+  font: 800 1.35rem/1.1 var(--display);
+  margin: 0 0 0.6rem;
+}
+
+.tiers p {
+  margin: 0;
+  line-height: 1.45;
+  color: rgba(243, 237, 226, 0.78);
+}
+
+.tiers a {
+  display: inline-block;
+  margin-top: 0.9rem;
+  color: #ff9b6b;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.offer {
+  margin-top: 2.4rem;
+  padding: 1.8rem 2rem;
+  border-radius: 1.2rem;
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem 2rem;
+  align-items: center;
+}
+
+.offer h3 {
+  grid-column: 1 / -1;
+  font: 800 1.5rem/1.1 var(--display);
+  margin: 0;
+}
+
+.offer ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.button:hover {
+  background: #b93b14;
+}
+
+.block.outro {
+  text-align: center;
+}
+
+.block.outro .lead {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .stats div {
+    padding: 0.8rem 0.8rem;
+  }
+
+  .stats dd {
+    font-size: 0.75rem;
+  }
+
+  .pillars {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .offer {
+    grid-template-columns: 1fr;
+    padding: 1.4rem;
+  }
+
+  .cta-long {
+    display: none;
+  }
+
+  .cta-partner {
+    padding: 0 0.9rem;
+    text-transform: capitalize;
+  }
+
+  .topbar {
+    gap: 0.4rem;
+  }
+
+  .brand img {
+    height: 1.6rem;
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .promise {
+    top: 11vh;
+  }
+
+  .cap-truck > p:not(.kicker) {
+    display: none;
+  }
+
+  .cap-truck h2.big {
+    font-size: 2.6rem;
+    margin-bottom: 0;
+  }
+
+  .specs {
+    margin-top: 0.6rem;
+    padding: 0.8rem 1rem;
+  }
+
+  .cap-mission .kicker {
+    display: none;
+  }
+
+  .cap-mission h2 {
+    font-size: 1.7rem;
+  }
+
+  .pillars li {
+    padding: 0.6rem 0.9rem;
+  }
+
+  .pillars h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .cap .pillars p {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
 }

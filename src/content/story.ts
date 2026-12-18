@@ -3,6 +3,10 @@
  *
  * Le scene animate (src/components/story) leggono da qui: per cambiare una
  * frase non serve toccare l'animazione.
+ *
+ * Fatti presi da Jack (18/12/2026) e dalla rubrica su Turisti per Caso.
+ * I testi in prima persona di J e di Ali sono una stesura di Claude: vanno
+ * riletti e riscritti da loro.
  */
 
 export const SITE = {
@@ -10,21 +14,24 @@ export const SITE = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripster-tales.com",
   title: "TRIPSTER — Due persone, un camion, il mondo",
   description:
-    "Il racconto di J e Ali: un camion dei vigili del fuoco del 1995 trasformato con le nostre mani in expedition truck 4x4, e un viaggio intorno al mondo tra scoperta e volontariato.",
+    "J e Ali stanno trasformando con le loro mani un camion dei vigili del fuoco del 1995 in un expedition truck 4x4. A metà 2027 partono verso est, tra scoperta e volontariato.",
   locale: "it_IT",
 } as const;
 
-/** I capitoli mostrati nella barra in alto. `label` = etichetta della timeline. */
+/** Capitoli nella barra in alto, in ordine di scroll. */
 export const CHAPTERS = [
   { id: "noi", label: "Noi" },
   { id: "camion", label: "Il camion" },
-  { id: "trasformazione", label: "La trasformazione" },
-  { id: "viaggio", label: "Il viaggio" },
-  { id: "mondo", label: "Il mondo" },
+  { id: "missione", label: "La missione" },
+  { id: "percorso", label: "Il percorso" },
+  { id: "racconto", label: "Il racconto" },
+  { id: "partner", label: "Partner" },
   { id: "contatti", label: "Contatti" },
 ] as const;
 
 export type ChapterId = (typeof CHAPTERS)[number]["id"];
+/** Capitoli raccontati dal "film" a scorrimento; gli altri sono sezioni normali. */
+export const FILM_CHAPTERS: ChapterId[] = ["noi", "camion", "missione", "percorso"];
 
 export type Who = "j" | "ali";
 /** Chi racconta: "noi" finché il visitatore non sceglie J o Ali. */
@@ -32,149 +39,263 @@ export type Voice = "noi" | Who;
 
 /** Una frase in tre voci: noi due, J, Ali. */
 export type Voiced = Record<Voice, string>;
+const same = (s: string): Voiced => ({ noi: s, j: s, ali: s });
+
+/** Inizio dei lavori sul camion: il contatore parte da qui. */
+export const BUILD_START = "2025-06-01";
+/** Ore al giorno, stima prudente (Jack: 8-10 ore, quasi ogni giorno). */
+export const HOURS_PER_DAY = 8;
 
 export const PEOPLE: Record<Who, { name: string; role: string; line: string; choose: string }> = {
   j: {
     name: "J",
-    role: "Guida, salda, rompe, ripara",
-    line: "Quello che apre il cofano prima di leggere il manuale.",
+    role: "Perito elettrotecnico · imprenditore",
+    line: "32 anni. In Ticino ha costruito la sua azienda partendo da zero. Elettronica e informatica sono la sua passione.",
     choose: "Vivi il viaggio come J",
   },
   ali: {
     name: "Ali",
-    role: "Filma, monta, scrive, decide",
-    line: "Quella che il manuale lo ha letto due volte.",
+    role: "Chef · 14 anni di cucine",
+    line: "Quattordici anni di cucine professionali, gli ultimi nel reparto pasta fresca. Ritmi da brigata e niente spazio sprecato.",
     choose: "Vivi il viaggio come Ali",
   },
 };
 
+/** Schermo nero iniziale: tre righe, poi l'alba. */
+export const OPENING = [
+  "Una chef e un perito elettrotecnico.",
+  "Un camion dei vigili del fuoco del 1995.",
+  "E il mondo da girare.",
+];
+
 export const HERO = {
   kicker: "Viaggio · Scoperta · Volontariato",
-  line: "Due persone, un camion dei pompieri del 1995 e il mondo davanti.",
+  line: "Due persone, un camion costruito con le nostre mani e il mondo davanti.",
   cue: "Scorri per partire",
 };
 
-/*
- * ATTENZIONE: i testi in prima persona sono una prima stesura scritta da
- * Claude. Vanno riletti e riscritti da J e Ali con le loro parole.
- */
+export const PROMISE = {
+  kicker: "Il progetto",
+  title: "Stiamo trasformando un camion dei pompieri in una casa capace di andare ovunque.",
+  body: "A metà 2027 partiamo verso est. Lungo la strada raccontiamo le realtà locali che incontriamo e raccogliamo fondi per aiutarle, di persona.",
+  stats: [
+    { value: "counter", label: "ore di lavoro sul camion, dal 1° giugno 2025" },
+    { value: "5", label: "continenti sulla rotta" },
+    { value: "2027", label: "partenza, a metà anno" },
+  ],
+};
+
 export const LINES: Record<string, { kicker?: string; title?: Voiced; body?: Voiced }> = {
   intro: {
     title: {
-      noi: "Questa è la storia di J e Ali.",
-      j: "Mi chiamo J. Questa è la storia di come ho preso Ali per mano e abbiamo cambiato strada.",
+      noi: "Siamo J e Ali.",
+      j: "Sono J. Questa è la storia di come io e Ali abbiamo cambiato strada.",
       ali: "Sono Ali. Questa è la storia di come io e J abbiamo smesso di rimandare.",
     },
   },
   before: {
     title: {
-      noi: "Avevamo due vite che funzionavano. Non stavamo scappando da niente.",
-      j: "Avevo un lavoro fisso, un affitto e le ferie contate. Non stavo scappando da niente.",
-      ali: "Avevamo due vite che funzionavano. Proprio per questo cambiarle faceva paura.",
+      noi: "Quattro anni fa ci siamo trasferiti a Bellinzona. Lavoro, casa, una vita che funzionava.",
+      j: "In Ticino ho costruito la mia azienda da zero. Funzionava. Ma non bastava.",
+      ali: "Io in cucina, J in giro per i clienti, io sul treno ogni mattina. Funzionava. Ma non bastava.",
     },
   },
   idea: {
     title: {
-      noi: "Poi, un martedì sera in cucina, una battuta è diventata un'idea. E l'idea è diventata un piano.",
-      j: "Una sera in cucina ho buttato lì una battuta su un camion. Ali non ha riso.",
-      ali: "J ha fatto una battuta su un camion. Alle due di notte avevo già un foglio di calcolo con i conti.",
+      noi: "Una sera, guardando i video di altri viaggiatori, abbiamo scherzato: «E se lo facessimo anche noi?»",
+      j: "Una sera, davanti ai video di altri viaggiatori, ci siamo detti: «E se lo facessimo anche noi?» Era una battuta. Per poco.",
+      ali: "Una sera, davanti ai video di altri viaggiatori, è scappata la battuta. Il giorno dopo avevamo già un budget.",
     },
   },
   truck: {
-    kicker: "MAN 12.232 · 1995",
-    title: { noi: "Lui.", j: "Lui.", ali: "Lui." },
+    kicker: "MAN 12.232 · 1995 · ex vigili del fuoco",
+    title: same("Lui."),
     body: {
-      noi: "Ventisei anni da camion dei vigili del fuoco, sempre pronto a partire e mai portato lontano. L'abbiamo comprato a un'asta, da una foto sfocata.",
-      j: "Ventisei anni da camion dei vigili del fuoco, sempre pronto a partire e mai portato lontano. L'ho visto in una foto sfocata e in ventiquattro ore era nostro.",
-      ali: "Un camion dei pompieri di trent'anni. Gli altri vedevano un rottame, io vedevo già dove sarebbe andato il letto.",
+      noi: "Prima pensavamo a un furgone, ma spazio e portata non bastavano. Dopo mesi di ricerche l'abbiamo trovato nel sud della Germania: rosso, pochi chilometri, tenuto benissimo.",
+      j: "Il furgone era troppo piccolo. Dopo mesi di annunci l'ho visto: nel sud della Germania, rosso, pochi chilometri. Avevamo dieci giorni per decidere.",
+      ali: "Il furgone non bastava. Lui sì: rosso, pochi chilometri, tenuto benissimo. Dieci giorni per decidere, e ne abbiamo usati meno.",
     },
   },
-  board: {
-    title: {
-      noi: "Le chiavi in tasca. Si sale a bordo.",
-      j: "Le chiavi in tasca. Salgo e accendo il motore.",
-      ali: "Salgo accanto a J, la telecamera accesa.",
+  counter: {
+    kicker: "Il cantiere",
+    body: {
+      noi: "Quasi ogni giorno, sette giorni su sette, dalle 8 alle 10 ore. Con l'aiuto delle nostre famiglie.",
+      j: "Quasi ogni giorno, sette su sette, dalle 8 alle 10 ore. E le nostre famiglie sempre lì a dare una mano.",
+      ali: "Quasi ogni giorno, sette su sette, dalle 8 alle 10 ore. All'inizio le famiglie non ci credevano. Ora lavorano con noi.",
     },
   },
   go: {
-    title: { noi: "Km 0. Si parte.", j: "Km 0. Si parte.", ali: "Km 0. Si parte." },
+    title: same("Metà 2027. Km 0."),
   },
   world: {
-    kicker: "Prima tratta",
-    title: { noi: "12 paesi. 13.800 km.", j: "12 paesi. 13.800 km. Io guido.", ali: "12 paesi. 13.800 km. Io racconto." },
-    body: {
-      noi: "Il percorso cambierà: confini, visti, meteo, noi. Questa mappa è un'intenzione, non una promessa.",
-      j: "Il percorso cambierà: confini, visti, meteo, guasti. Questa mappa è un'intenzione, non una promessa.",
-      ali: "Cambierà tutto: i confini, i visti, il meteo, noi. Questa mappa è un'intenzione, non una promessa.",
-    },
-  },
-  volunteer: {
-    kicker: "Lungo la strada",
+    kicker: "La rotta",
     title: {
-      noi: "Ci fermiamo dove serve una mano.",
-      j: "Dove serve una mano, ci fermiamo.",
-      ali: "Ci fermiamo dove possiamo essere utili.",
+      noi: "Europa, Asia, Australia, Sud America, Canada.",
+      j: "Europa, Asia, Australia, Sud America, Canada. Io guido.",
+      ali: "Europa, Asia, Australia, Sud America, Canada. Io racconto.",
     },
-    body: {
-      noi: "Progetti di volontariato, comunità, persone che incontriamo. Il viaggio non è solo andare: è restare abbastanza da essere utili.",
-      j: "Costruire, riparare, aggiustare: le cose che so fare, messe a disposizione di chi incontriamo.",
-      ali: "Insegnare, raccontare, ascoltare. Il viaggio non è solo andare: è restare abbastanza da essere utili.",
-    },
+    body: same(
+      "In Australia ci fermiamo a lavorare, poi la nave per il Sud America e su, via terra, fino al Canada. Il percorso esatto lo decidiamo strada facendo.",
+    ),
   },
 };
 
-/** Le fasi della trasformazione, in due voci. */
+/** Specifiche mostrate quando arriva il camion. */
+export const SPECS = [
+  { k: "Motore", v: "7.000 cc · 6 marce + ridotte" },
+  { k: "Trazione", v: "4x4 inseribile · bloccaggi differenziali" },
+  { k: "Peso", v: "12 t" },
+  { k: "Misure", v: "7,5 × 2,3 × 3,9 m" },
+  { k: "Gomme", v: "385/65 R22.5" },
+];
+
+/** Le fasi della trasformazione. */
 export const BUILD: { code: string; title: string; body: Voiced }[] = [
   {
     code: "01",
     title: "Lo smontaggio",
     body: {
-      noi: "Via la scala, la pompa, i cassoni, le manichette. Sotto è comparso un telaio nudo e sorprendentemente sano.",
-      j: "Via la scala, la pompa, i cassoni. Sotto c'era un telaio sano e io ero felice come un bambino.",
-      ali: "Ho filmato ogni vite e segnato ogni pezzo. Qualcuno doveva ricordarsi dove andava tutto.",
+      noi: "Via tutto quello che serviva ai pompieri. Sotto, un telaio sano da cui ripartire.",
+      j: "Via tutto quello che serviva ai pompieri. Sotto c'era un telaio sano, e io ero felice come un bambino.",
+      ali: "Via tutto quello che serviva ai pompieri. Ogni pezzo fotografato e segnato, per non perdere niente.",
     },
   },
   {
     code: "02",
     title: "La cellula",
-    body: {
-      noi: "Il momento in cui il camion ha smesso di essere un camion ed è diventato una casa.",
-      j: "Misurare, saldare, rimisurare. La cellula è salita sul telaio al primo colpo. Quasi.",
-      ali: "Il giorno in cui la cellula è salita sul telaio ho capito che quella era casa nostra.",
-    },
+    body: same(
+      "Carpenteria, lamiera, isolamento: cose che nessuno dei due aveva mai fatto. Tutorial, appunti, errori, e si ricomincia.",
+    ),
   },
   {
     code: "03",
     title: "Gli impianti",
     body: {
-      noi: "Finestre, pannelli solari, acqua, riscaldamento. Chilometri di cavo e una quantità di errori che nessuno mostra sui social.",
-      j: "Cavi, tubi, pannelli solari. Ogni errore possibile l'ho fatto almeno una volta.",
-      ali: "Finestre, luce, acqua calda: ogni centimetro dentro ha un motivo per essere lì.",
+      noi: "L'impianto elettrico riscritto da capo, i pannelli solari, la luce. Ogni centimetro dentro ha un motivo per essere lì.",
+      j: "L'impianto elettrico l'abbiamo riscritto da capo. Qui la mia testa da perito è servita davvero.",
+      ali: "Pannelli solari, luce, una cucina vera. Ogni centimetro dentro ha un motivo per essere lì.",
     },
   },
   {
     code: "04",
-    title: "4x4, pronto per tutto",
-    body: {
-      noi: "Gomme da fuoristrada, snorkel, piastre da sabbia. Meglio rompere qualcosa a quaranta chilometri da casa che a quattromila.",
-      j: "Gomme da fuoristrada, snorkel, piastre da sabbia. Ora va dove la strada finisce.",
-      ali: "Ora il camion è pronto. E anche noi, più o meno.",
-    },
+    title: "4x4, e camper sul libretto",
+    body: same(
+      "Trazione integrale, ridotte, bloccaggi, gomme da 385. Poi di nuovo in Germania, per farlo diventare camper anche sui documenti.",
+    ),
   },
 ];
 
+export const MISSION = {
+  kicker: "La missione",
+  title: "Viaggio. Scoperta. Volontariato.",
+  pillars: [
+    { k: "Viaggio", v: "Verso est, senza fretta, fin dove la strada lo permette." },
+    { k: "Scoperta", v: "Cerchiamo le realtà locali: persone e progetti che nessuno racconta." },
+    { k: "Volontariato", v: "Raccogliamo fondi dai nostri canali e li doniamo direttamente. E aiutiamo di persona." },
+  ],
+};
+
+export const FILM_END = {
+  kicker: "Partenza: metà 2027",
+  title: "Il viaggio sta per iniziare.",
+  body: "Continua a scorrere: ecco come seguirci e come salire a bordo.",
+};
+
+/* ------------------------------------------------------------------ */
+/*  Sezioni dopo il film                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Email per sponsor e stampa.
+ * ATTENZIONE: segnaposto, da confermare con Jack.
+ */
+export const EMAIL = "ciao@tripster-tales.com";
+
+/**
+ * Canali. `audience` è facoltativo: quando Jack manda i numeri, scriverli qui
+ * (es. "12.400 follower") e compaiono sulla scheda.
+ */
+export const CHANNELS: { label: string; handle: string; href: string; what: string; audience?: string }[] = [
+  {
+    label: "Instagram",
+    handle: "@tripster.tales",
+    href: "https://www.instagram.com/tripster.tales",
+    what: "Il diario di ogni giorno: reel, storie, il cantiere in diretta.",
+  },
+  {
+    label: "YouTube",
+    handle: "@tripster_tales_official",
+    href: "https://www.youtube.com/@tripster_tales_official",
+    what: "I racconti lunghi: la costruzione, le tappe, le persone.",
+  },
+  {
+    label: "Turisti per Caso",
+    handle: "Rubrica mensile",
+    href: "https://turistipercaso.it/consigli-e-itinerari-di-viaggio/tripster",
+    what: "Ogni mese un capitolo del progetto, scritto da noi.",
+  },
+  {
+    label: "Facebook",
+    handle: "TRIPSTERtales",
+    href: "https://www.facebook.com/TRIPSTERtales",
+    what: "Aggiornamenti e album per chi ci segue da qui.",
+  },
+  {
+    label: "LinkedIn",
+    handle: "Tripster Tales",
+    href: "https://www.linkedin.com/in/tripster-tales-3634a9365/",
+    what: "Il progetto per aziende e partner.",
+  },
+  {
+    label: "Patreon",
+    handle: "tripster_tales",
+    href: "https://www.patreon.com/tripster_tales",
+    what: "Il dietro le quinte, per chi ci sostiene.",
+  },
+];
+
+export const STORY_SECTION = {
+  kicker: "Il racconto",
+  title: "Ogni chilometro diventa una storia.",
+  body: "Raccontiamo la costruzione, il viaggio e le persone che incontriamo. Chi viaggia con noi viene raccontato con noi.",
+};
+
+export const PARTNER_SECTION = {
+  kicker: "Diventa parte del viaggio",
+  title: "C'è posto a bordo.",
+  body: "Alcuni sponsor hanno già scelto di accompagnarci e saranno con noi all'evento di partenza, a metà 2027. Cerchiamo altri compagni di viaggio.",
+  tiers: [
+    {
+      name: "Sponsor principale",
+      text: "Il vostro nome accanto al nostro per tutto il viaggio: sul camion, nei video, all'evento di partenza.",
+    },
+    {
+      name: "Sponsor tecnico",
+      text: "Attrezzatura, energia, pneumatici, outdoor: prodotti usati ogni giorno in condizioni vere, e raccontati senza filtri.",
+    },
+    {
+      name: "Partner per il volontariato",
+      text: "Associazioni e fondazioni: vi aiutiamo a raccontare e sostenere i progetti che incontriamo sulla strada.",
+    },
+    {
+      name: "Sostenitore",
+      text: "Per chi vuole esserci da privato: su Patreon, con il dietro le quinte del viaggio.",
+      href: "https://www.patreon.com/tripster_tales",
+      cta: "Vai su Patreon",
+    },
+  ] as { name: string; text: string; href?: string; cta?: string }[],
+  offer: [
+    "Logo e presenza sul camion",
+    "Contenuti dedicati sui nostri canali",
+    "Prodotti messi alla prova in condizioni reali",
+    "Presenza all'evento di partenza",
+    "Aggiornamenti su dove arriva il vostro supporto",
+  ],
+  cta: "Chiedici il media kit",
+};
+
 export const OUTRO = {
-  kicker: "Il viaggio è appena iniziato",
+  kicker: "Contatti",
   title: "Vieni con noi.",
   body: "Seguici, scrivici, proponi una tappa o un progetto in cui possiamo dare una mano.",
 };
-
-/**
- * Contatti. ATTENZIONE: handle ed email sono segnaposto da confermare con Jack.
- */
-export const CONTACTS = [
-  { label: "Instagram", handle: "@tripster", href: "https://www.instagram.com/tripster" },
-  { label: "YouTube", handle: "@tripster", href: "https://www.youtube.com/@tripster" },
-  { label: "TikTok", handle: "@tripster", href: "https://www.tiktok.com/@tripster" },
-  { label: "Email", handle: "ciao@tripster-tales.com", href: "mailto:ciao@tripster-tales.com" },
-];

@@ -51,25 +51,28 @@ export const STOP_AT: number[] = COORDS.map((_, i) =>
   LEGS.slice(0, i).reduce((a, b) => a + b, 0) / TOTAL,
 );
 
-function routeUntil(t: number): [number, number][] {
-  const pts: [number, number][] = [COORDS[0]];
+/** Tratti di strada già percorsi; quelli in nave vanno tratteggiati. */
+function routeUntil(t: number): { pts: [number, number][]; sea: boolean }[] {
+  const out: { pts: [number, number][]; sea: boolean }[] = [];
   let covered = 0;
   const target = t * TOTAL;
   for (let i = 0; i < LEGS.length; i++) {
+    if (covered >= target) break;
     const interp = geoInterpolate(COORDS[i], COORDS[i + 1]);
-    const steps = 16;
+    const steps = 24;
+    const pts: [number, number][] = [COORDS[i]];
     for (let k = 1; k <= steps; k++) {
       const d = covered + (LEGS[i] * k) / steps;
       if (d > target) {
-        const f = (target - covered) / LEGS[i];
-        pts.push(interp(Math.max(0, f)) as [number, number]);
-        return pts;
+        pts.push(interp(Math.max(0, (target - covered) / LEGS[i])) as [number, number]);
+        break;
       }
       pts.push(interp(k / steps) as [number, number]);
     }
+    out.push({ pts, sea: !!STOPS[i + 1].sea });
     covered += LEGS[i];
   }
-  return pts;
+  return out;
 }
 
 let FONT = "monospace";
@@ -149,17 +152,20 @@ export function drawWorld(
   ctx.stroke();
 
   // la strada
-  const pts = routeUntil(s.route);
-  if (pts.length > 1) {
+  const legs = routeUntil(s.route);
+  ctx.strokeStyle = p.route;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  for (const leg of legs) {
+    if (leg.pts.length < 2) continue;
     ctx.beginPath();
-    path({ type: "LineString", coordinates: pts });
-    ctx.strokeStyle = p.route;
-    ctx.lineWidth = 3.5;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.setLineDash([]);
+    path({ type: "LineString", coordinates: leg.pts });
+    ctx.lineWidth = leg.sea ? 2.5 : 3.5;
+    ctx.setLineDash(leg.sea ? [2, 7] : []);
     ctx.stroke();
   }
+  ctx.setLineDash([]);
+  const last = legs[legs.length - 1]?.pts ?? [COORDS[0]];
 
   // le tappe
   ctx.font = `500 12px ${FONT}`;
@@ -185,7 +191,7 @@ export function drawWorld(
   });
 
   // il camion: un punto che pulsa in testa al percorso
-  const head = pts[pts.length - 1];
+  const head = last[last.length - 1];
   const hxy = projection(head);
   if (hxy) {
     ctx.beginPath();
