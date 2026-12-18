@@ -209,61 +209,6 @@ function useHaptics() {
   return { supported, on, armed, buzz, tap, toggle };
 }
 
-/**
- * Disegna una banda di nuvole "vere" su un canvas: tanti sbuffi morbidi,
- * bianchi in alto e un po' grigi alla base. Fatta una volta, usata come immagine.
- */
-function makeCloud(seed: number) {
-  let x = seed;
-  const rnd = () => ((x = (x * 16807) % 2147483647) / 2147483647);
-  const W = 1400;
-  const H = 700;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  const puff = (px: number, py: number, r: number, col: string, a: number) => {
-    const gr = g.createRadialGradient(px, py, 0, px, py, r);
-    gr.addColorStop(0, `rgba(${col},${a})`);
-    gr.addColorStop(0.55, `rgba(${col},${a * 0.55})`);
-    gr.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = gr;
-    g.beginPath();
-    g.arc(px, py, r, 0, Math.PI * 2);
-    g.fill();
-  };
-  // alcuni cumuli, ognuno fatto di molti sbuffi
-  const heaps = 5 + Math.floor(rnd() * 3);
-  for (let h = 0; h < heaps; h++) {
-    const cx = (h + 0.5) * (W / heaps) + (rnd() - 0.5) * 160;
-    const cy = H * (0.5 + (rnd() - 0.5) * 0.25);
-    const size = 150 + rnd() * 140;
-    // base in ombra
-    for (let k = 0; k < 26; k++) {
-      puff(cx + (rnd() - 0.5) * size * 2.4, cy + size * 0.35 + rnd() * size * 0.3, size * (0.35 + rnd() * 0.4), "196,204,216", 0.5);
-    }
-    // corpo luminoso
-    for (let k = 0; k < 60; k++) {
-      const a = rnd() * Math.PI;
-      const d = Math.sqrt(rnd()) * size;
-      puff(cx + Math.cos(a) * d * 1.3, cy - Math.sin(a) * d * 0.8, size * (0.22 + rnd() * 0.35), "255,255,255", 0.75);
-    }
-  }
-  // bordi sfumati: niente tagli netti quando lo strato si ingrandisce
-  g.globalCompositeOperation = "destination-in";
-  const fade = (gr: CanvasGradient) => {
-    gr.addColorStop(0, "rgba(0,0,0,0)");
-    gr.addColorStop(0.22, "rgba(0,0,0,1)");
-    gr.addColorStop(0.78, "rgba(0,0,0,1)");
-    gr.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = gr;
-    g.fillRect(0, 0, W, H);
-  };
-  fade(g.createLinearGradient(0, 0, 0, H));
-  fade(g.createLinearGradient(0, 0, W, 0));
-  return c.toDataURL("image/webp", 0.85);
-}
-
 const WORLD: WorldState = { morph: 0, lon: 9.19, lat: 45.46, zoom: 40, route: 0, labels: 0 };
 
 type Q = (sel: string) => Element;
@@ -368,11 +313,6 @@ export function Story() {
     const sparks = part("sparks");
     const sparkLines = qa("[data-spark]");
     const veil = q(".veil") as HTMLElement;
-    const haze = q(".veil-haze") as HTMLElement;
-    const cloudLayers = qa(".cloud-layer") as HTMLElement[];
-    cloudLayers.forEach((L, i) => {
-      L.style.backgroundImage = `url(${makeCloud(i * 7919 + 13)})`;
-    });
     const hsLayer = q(".hotspots") as HTMLElement;
     const chooseEl = q(".choose") as HTMLElement;
     const sun = part("sun") as SVGCircleElement;
@@ -603,19 +543,10 @@ export function Story() {
       (svg as SVGSVGElement).style.opacity = String(P.camO);
 
       // nuvole davanti all'obiettivo mentre l'inquadratura sale
-      // si sale tra le nuvole: strati che arrivano dal fondo, crescono e passano
+      // nuvole davanti all'obiettivo mentre l'inquadratura sale
       const vv = Math.min(Math.max(P.veil, 0), 1);
-      veil.style.visibility = vv > 0 && vv < 1 ? "visible" : "hidden";
-      cloudLayers.forEach((L, i) => {
-        const u = Math.min(Math.max(vv * 1.55 - i * 0.11, 0), 1);
-        const sc = 0.55 + u * u * 4.2;
-        const y = 38 - u * 95;
-        L.style.opacity = (Math.sin(Math.PI * u) ** 0.7).toFixed(3);
-        L.style.transform = `translate3d(${((i % 2 ? 1 : -1) * u * 14).toFixed(1)}vw, ${y.toFixed(1)}vh, 0) scale(${sc.toFixed(3)})`;
-        L.style.filter = `blur(${(u * u * 10).toFixed(1)}px)`;
-      });
-      // nel mezzo, dentro la nuvola: tutto bianco, ed è lì che arriva la mappa
-      haze.style.opacity = Math.max(0, 1 - Math.abs(vv - 0.55) / 0.2).toFixed(3);
+      veil.style.opacity = Math.sin(Math.PI * vv).toFixed(3);
+      veil.style.transform = `translateY(${(-70 + 140 * vv).toFixed(1)}vh)`;
 
       // mappa
       canvas.style.opacity = String(P.mapO);
@@ -741,7 +672,7 @@ export function Story() {
     film.to(P, { cam: 0.12, duration: 5, ease: "power2.in" }, 81);
     film.to(P, { camO: 0, duration: 1.6 }, 84.2);
     film.to(P, { mapO: 1, duration: 1.6 }, 84);
-    film.to(P, { veil: 1, duration: 6.5, ease: "none" }, 81.4);
+    film.to(P, { veil: 1, duration: 4, ease: "power1.inOut" }, 82.8);
     film.to(WORLD, { zoom: 9, duration: 3, ease: "power2.out" }, 84);
     film.to(WORLD, { labels: 1, duration: 1 }, 87);
     film.to(P, { cards: 1, duration: 0.5 }, 87);
@@ -945,12 +876,7 @@ export function Story() {
           <div className="dusk" aria-hidden="true" />
           <div className="night" aria-hidden="true" />
           <div className="focus-vignette" aria-hidden="true" />
-          <div className="veil" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="cloud-layer" />
-            ))}
-            <div className="veil-haze" />
-          </div>
+          <div className="veil" aria-hidden="true" />
 
           <div className="hero">
             <p className="kicker">{HERO.kicker}</p>

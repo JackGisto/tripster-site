@@ -174,31 +174,17 @@ body {
 
 .veil {
   position: absolute;
-  inset: 0;
+  inset: -20vh -10vw;
   pointer-events: none;
-  overflow: hidden;
-  visibility: hidden;
-  perspective: 800px;
-}
-
-.cloud-layer {
-  position: absolute;
-  left: -30%;
-  right: -30%;
-  top: 10%;
-  height: 90%;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
   opacity: 0;
-  transform-origin: 50% 60%;
-  will-change: transform, opacity, filter;
-}
-
-.veil-haze {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(120% 90% at 50% 55%, #ffffff 0%, #f6f8fb 55%, #e7edf3 100%);
+  background:
+    radial-gradient(40% 30% at 20% 30%, #fff 0%, rgba(255, 255, 255, 0.9) 40%, transparent 70%),
+    radial-gradient(45% 35% at 75% 45%, #fff 0%, rgba(255, 255, 255, 0.92) 40%, transparent 72%),
+    radial-gradient(50% 35% at 40% 70%, #fffaf2 0%, rgba(255, 250, 242, 0.9) 45%, transparent 75%),
+    radial-gradient(35% 25% at 85% 85%, #fff 0%, rgba(255, 255, 255, 0.85) 40%, transparent 70%),
+    radial-gradient(40% 30% at 10% 80%, #fff 0%, rgba(255, 255, 255, 0.85) 40%, transparent 70%);
+  filter: blur(6px);
+  will-change: transform, opacity;
 }
 
 /* ------------------------------------------------------------------ */
