@@ -927,7 +927,7 @@ export function Story() {
                 <p>{b.body[voice]}</p>
                 {i === BUILD.length - 1 && (
                   <p className="hint">
-                    <span aria-hidden="true" /> Tocca i punti per scoprire cosa abbiamo fatto
+                    <span aria-hidden="true" /> Tocca i punti per scoprire a cosa stiamo lavorando
                   </p>
                 )}
               </section>

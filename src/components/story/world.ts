@@ -42,36 +42,99 @@ const mutate = geoProjectionMutator(((t: number) =>
 ) => ReturnType<ReturnType<typeof geoProjectionMutator>>;
 const projection = mutate(0);
 
-/* Percorso: punti lungo i grandi cerchi tra una tappa e l'altra. */
+/*
+ * Percorso. Non va da tappa a tappa in linea d'aria: passa per le città di
+ * transito (`via` in stops.ts) e ogni tratto via terra viene "mosso" con
+ * piccole curve, come una strada vera vista dall'alto. I tratti in nave
+ * restano dritti e tratteggiati.
+ */
 const COORDS: [number, number][] = STOPS.map((s) => [s.lon, s.lat]);
-const LEGS = COORDS.slice(1).map((c, i) => geoDistance(COORDS[i], c));
-const TOTAL = LEGS.reduce((a, b) => a + b, 0);
+
+type Node = { p: [number, number]; sea: boolean };
+const NODES: Node[] = [{ p: COORDS[0], sea: false }];
+const STOP_NODE: number[] = [0];
+STOPS.forEach((stop, i) => {
+  if (i === 0) return;
+  for (const v of stop.via ?? []) NODES.push({ p: [v[1], v[0]], sea: v[2] === "nave" });
+  NODES.push({ p: COORDS[i], sea: !!stop.sea });
+  STOP_NODE.push(NODES.length - 1);
+});
+
+/** Rumore deterministico: la strada è sempre la stessa a ogni visita. */
+function wiggle(seed: number, t: number) {
+  return (
+    Math.sin(t * Math.PI * 3 + seed * 1.7) * 0.55 +
+    Math.sin(t * Math.PI * 7 + seed * 3.1) * 0.3 +
+    Math.sin(t * Math.PI * 13 + seed * 5.3) * 0.15
+  );
+}
+
+/** Punti fitti della strada, con distanza progressiva e tipo di tratto. */
+const DENSE: { p: [number, number]; d: number; sea: boolean }[] = [{ p: NODES[0].p, d: 0, sea: false }];
+const NODE_D: number[] = [0];
+for (let i = 1; i < NODES.length; i++) {
+  const a = NODES[i - 1].p;
+  const b = NODES[i].p;
+  const sea = NODES[i].sea;
+  const len = geoDistance(a, b);
+  const prev = DENSE[DENSE.length - 1];
+  if (len < 1e-5) {
+    NODE_D.push(prev.d);
+    continue;
+  }
+  const interp = geoInterpolate(a, b);
+  const deg = (len * 180) / Math.PI;
+  const steps = sea ? Math.max(8, Math.ceil(deg / 2)) : Math.max(6, Math.ceil(deg / 0.35));
+  // direzione perpendicolare al tratto, in gradi "locali"
+  const midLat = ((a[1] + b[1]) / 2) * (Math.PI / 180);
+  let dx = (b[0] - a[0]) * Math.cos(midLat);
+  if (Math.abs(dx) > 180) dx -= Math.sign(dx) * 360;
+  const dy = b[1] - a[1];
+  const n = Math.hypot(dx, dy) || 1;
+  const nx = -dy / n / Math.max(Math.cos(midLat), 0.2);
+  const ny = dx / n;
+  const amp = Math.min(deg * 0.07, 0.9);
+  let last = prev.p;
+  let d = prev.d;
+  for (let k = 1; k <= steps; k++) {
+    const t = k / steps;
+    let q = interp(t) as [number, number];
+    if (!sea && k < steps) {
+      const o = wiggle(i, t) * amp * Math.sin(Math.PI * t);
+      q = [q[0] + nx * o, q[1] + ny * o];
+    }
+    d += geoDistance(last, q);
+    DENSE.push({ p: q, d, sea });
+    last = q;
+  }
+  NODE_D.push(d);
+}
+const TOTAL = DENSE[DENSE.length - 1].d;
+
 /** Frazione del percorso (0..1) a cui si arriva a ogni tappa. */
-export const STOP_AT: number[] = COORDS.map((_, i) =>
-  LEGS.slice(0, i).reduce((a, b) => a + b, 0) / TOTAL,
-);
+export const STOP_AT: number[] = STOP_NODE.map((n) => NODE_D[n] / TOTAL);
 
 /** Tratti di strada già percorsi; quelli in nave vanno tratteggiati. */
 function routeUntil(t: number): { pts: [number, number][]; sea: boolean }[] {
   const out: { pts: [number, number][]; sea: boolean }[] = [];
-  let covered = 0;
   const target = t * TOTAL;
-  for (let i = 0; i < LEGS.length; i++) {
-    if (covered >= target) break;
-    const interp = geoInterpolate(COORDS[i], COORDS[i + 1]);
-    const steps = 24;
-    const pts: [number, number][] = [COORDS[i]];
-    for (let k = 1; k <= steps; k++) {
-      const d = covered + (LEGS[i] * k) / steps;
-      if (d > target) {
-        pts.push(interp(Math.max(0, (target - covered) / LEGS[i])) as [number, number]);
-        break;
-      }
-      pts.push(interp(k / steps) as [number, number]);
+  if (target <= 0) return out;
+  let cur = { pts: [DENSE[0].p] as [number, number][], sea: DENSE[1]?.sea ?? false };
+  for (let k = 1; k < DENSE.length; k++) {
+    const pt = DENSE[k];
+    const prev = DENSE[k - 1];
+    if (pt.sea !== cur.sea) {
+      if (cur.pts.length > 1) out.push(cur);
+      cur = { pts: [prev.p], sea: pt.sea };
     }
-    out.push({ pts, sea: !!STOPS[i + 1].sea });
-    covered += LEGS[i];
+    if (pt.d >= target) {
+      const f = (target - prev.d) / Math.max(pt.d - prev.d, 1e-9);
+      cur.pts.push(geoInterpolate(prev.p, pt.p)(f) as [number, number]);
+      break;
+    }
+    cur.pts.push(pt.p);
   }
+  if (cur.pts.length > 1) out.push(cur);
   return out;
 }
 
@@ -160,7 +223,7 @@ export function drawWorld(
     if (leg.pts.length < 2) continue;
     ctx.beginPath();
     path({ type: "LineString", coordinates: leg.pts });
-    ctx.lineWidth = leg.sea ? 2.5 : 3.5;
+    ctx.lineWidth = leg.sea ? 2.5 : 3;
     ctx.setLineDash(leg.sea ? [2, 7] : []);
     ctx.stroke();
   }

@@ -211,8 +211,8 @@ export const HOTSPOTS: Hotspot[] = [
     x: 110,
     y: -280,
     k: "La cellula",
-    title: "Costruita da noi",
-    v: "Carpenteria, lamiera tagliata a mano, isolamento. Nessuno dei due l'aveva mai fatto prima.",
+    title: "La costruiamo noi",
+    v: "Carpenteria, lamiera tagliata a mano, isolamento. Nessuno dei due l'aveva mai fatto prima: stiamo imparando lavorando.",
   },
   {
     id: "elettrico",
@@ -220,8 +220,8 @@ export const HOTSPOTS: Hotspot[] = [
     x: 180,
     y: -404,
     k: "Impianto elettrico",
-    title: "Riscritto da zero",
-    v: "Pannelli solari sul tetto e un impianto rifatto da capo, per non dipendere dalle colonnine dei campeggi.",
+    title: "Lo rifacciamo da zero",
+    v: "Pannelli solari sul tetto e un impianto nuovo, progettato da capo, per non dipendere dalle colonnine dei campeggi.",
   },
   {
     id: "ruote",
@@ -239,7 +239,7 @@ export const HOTSPOTS: Hotspot[] = [
     y: -180,
     k: "Documenti",
     title: "Da camion a camper",
-    v: "Finiti i lavori in Italia, di nuovo in Germania: la conversione a camper anche sul libretto.",
+    v: "Finiti i lavori in Italia, il camion tornerà in Germania per diventare camper anche sul libretto.",
   },
 ];
 
@@ -265,16 +265,16 @@ export const BUILD: { code: string; title: string; body: Voiced }[] = [
     code: "03",
     title: "Gli impianti",
     body: {
-      noi: "L'impianto elettrico l'abbiamo riscritto da capo e sul tetto sono saliti i pannelli solari. Ogni cavo passa da mani nostre.",
-      j: "L'impianto elettrico l'abbiamo riscritto da capo. Qui la mia testa da perito è servita davvero.",
-      ali: "J ha riscritto l'impianto elettrico da capo e sul tetto sono saliti i pannelli solari. Ogni cavo è passato dalle nostre mani.",
+      noi: "L'impianto elettrico lo stiamo rifacendo da capo, con i pannelli solari sul tetto. Ogni cavo passa dalle nostre mani.",
+      j: "L'impianto elettrico lo sto rifacendo da capo. Qui la mia testa da perito serve davvero.",
+      ali: "J sta rifacendo l'impianto elettrico da capo, con i pannelli solari sul tetto. Ogni cavo passa dalle nostre mani.",
     },
   },
   {
     code: "04",
     title: "4x4, e camper sul libretto",
     body: same(
-      "Trazione integrale, ridotte, bloccaggi, gomme da 385. Poi di nuovo in Germania, per farlo diventare camper anche sui documenti.",
+      "Trazione integrale, ridotte, bloccaggi, gomme da 385. Finiti i lavori, il camion tornerà in Germania per diventare camper anche sui documenti.",
     ),
   },
 ];
