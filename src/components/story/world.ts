@@ -185,12 +185,65 @@ export function drawWorld(
   const scale = flat + (globe - flat) * m;
 
   const latRad = (s.lat * Math.PI) / 180;
+  const legs = routeUntil(s.route);
+  const last = legs[legs.length - 1]?.pts ?? [COORDS[0]];
+  const head = last[last.length - 1];
+
+  // Sugli schermi verticali la scheda della tappa copre il fondo: la mappa
+  // piatta scende un po' per stare nella parte libera.
+  const flatness = 1 - m;
+  const ty = h / 2 + latRad * scale * flatness + (h > w ? h * 0.1 * flatness : 0);
   projection
     .scale(scale)
     .rotate([-s.lon, -s.lat * m, 0])
-    .translate([w / 2, h / 2 + latRad * scale * (1 - m)])
+    .translate([w / 2, ty])
     .precision(0.4)
     .clipAngle(m < 0.02 ? (null as unknown as number) : 180 - m * 90);
+
+  // La testa del percorso, e la strada appena fatta, non devono mai uscire
+  // dallo schermo né finire sotto la barra in alto: sulla mappa piatta
+  // l'inquadratura le insegue quando si avvicinano ai bordi.
+  if (flatness > 0 && s.route > 0) {
+    const tail: [number, number][] = [];
+    let len = 0;
+    outer: for (let li = legs.length - 1; li >= 0; li--) {
+      const pts = legs[li].pts;
+      for (let k = pts.length - 1; k >= 0; k--) {
+        if (tail.length) len += geoDistance(tail[tail.length - 1], pts[k]);
+        if (len > 0.55) break outer;
+        tail.push(pts[k]);
+      }
+    }
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const pt of tail) {
+      const q = projection(pt);
+      if (!q) continue;
+      x0 = Math.min(x0, q[0]);
+      x1 = Math.max(x1, q[0]);
+      y0 = Math.min(y0, q[1]);
+      y1 = Math.max(y1, q[1]);
+    }
+    const hp = projection(head);
+    if (hp && x0 <= x1) {
+      const padL = Math.max(36, w * 0.08);
+      const padR = Math.max(48, w * 0.16);
+      const padT = Math.max(110, h * 0.16);
+      const padB = h > w ? h * 0.3 : Math.max(60, h * 0.14);
+      const fitAxis = (lo: number, hi: number, at: number, min: number, max: number) => {
+        let d = 0;
+        if (hi - lo > max - min) d = at < (min + max) / 2 ? min - lo : max - hi;
+        else if (lo < min) d = min - lo;
+        else if (hi > max) d = max - hi;
+        // la testa ha sempre la precedenza
+        if (at + d > max) d = max - at;
+        if (at + d < min) d = min - at;
+        return d;
+      };
+      const dx = fitAxis(x0, x1, hp[0], padL, w - padR);
+      const dy = fitAxis(y0, y1, hp[1], padT, h - padB);
+      if (dx || dy) projection.translate([w / 2 + dx * flatness, ty + dy * flatness]);
+    }
+  }
 
   const path = geoPath(projection, ctx);
   ctx.clearRect(0, 0, w, h);
@@ -215,7 +268,6 @@ export function drawWorld(
   ctx.stroke();
 
   // la strada
-  const legs = routeUntil(s.route);
   ctx.strokeStyle = p.route;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
@@ -228,7 +280,6 @@ export function drawWorld(
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  const last = legs[legs.length - 1]?.pts ?? [COORDS[0]];
 
   // le tappe
   ctx.font = `500 12px ${FONT}`;
@@ -248,13 +299,17 @@ export function drawWorld(
     if (s.labels > 0.01) {
       ctx.globalAlpha = s.labels;
       ctx.fillStyle = p.ink;
-      ctx.fillText(stop.name.toUpperCase(), xy[0] + 9, xy[1] - 8);
+      // vicino al bordo destro l'etichetta va a sinistra del punto
+      const name = stop.name.toUpperCase();
+      const right = xy[0] + 9 + ctx.measureText(name).width > w - 8;
+      ctx.textAlign = right ? "right" : "left";
+      ctx.fillText(name, right ? xy[0] - 9 : xy[0] + 9, xy[1] - 8);
+      ctx.textAlign = "left";
       ctx.globalAlpha = 1;
     }
   });
 
   // il camion: un punto che pulsa in testa al percorso
-  const head = last[last.length - 1];
   const hxy = projection(head);
   if (hxy) {
     ctx.beginPath();

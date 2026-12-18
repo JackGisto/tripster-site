@@ -229,6 +229,9 @@ export function Story() {
     setVoice(v);
   };
   const jump = useRef<(id: ChapterId) => void>(() => {});
+  /** Scorrimento automatico: parte, si ferma, si mette in pausa per leggere. */
+  const auto = useRef<{ start: () => void; stop: () => void }>({ start: () => {}, stop: () => {} });
+  const [autoOn, setAutoOn] = useState(false);
   // punto del camion aperto (null = nessuno)
   const [spot, setSpot] = useState<string | null>(null);
   const haptics = useHaptics();
@@ -328,7 +331,9 @@ export function Story() {
     /* ---------- dimensioni ---------- */
     let vw = 0;
     let vh = 0;
+    let mapKey = "";
     const fit = () => {
+      mapKey = "";
       vw = stage.clientWidth;
       vh = stage.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -551,7 +556,14 @@ export function Story() {
       // mappa
       canvas.style.opacity = String(P.mapO);
       canvas.style.transform = `translate(${P.mapX}vw, ${P.mapY}vh)`;
-      if (P.mapO > 0.001 && vw > 0) drawWorld(ctx, vw, vh, WORLD);
+      // ridisegna il mondo solo quando cambia qualcosa: meno lavoro per il telefono
+      if (P.mapO > 0.001 && vw > 0) {
+        const key = `${vw}x${vh}|${WORLD.morph.toFixed(4)}|${WORLD.lon.toFixed(3)}|${WORLD.lat.toFixed(3)}|${WORLD.zoom.toFixed(4)}|${WORLD.route.toFixed(5)}|${WORLD.labels.toFixed(3)}`;
+        if (key !== mapKey) {
+          mapKey = key;
+          drawWorld(ctx, vw, vh, WORLD);
+        }
+      }
       (q(".stars") as HTMLElement).style.opacity = String(P.starsO);
 
       const s = P.mapO > 0.5 && P.cards > 0.5 ? reachedStop(WORLD.route) : -1;
@@ -791,12 +803,133 @@ export function Story() {
       else window.scrollTo({ top: target });
     };
 
+    /* ---------- scorrimento automatico ---------- */
+    // Le soste: ogni didascalia quando è tutta visibile, la scelta tra J e
+    // Ali, i punti sul camion, ogni tappa del percorso. Si calcolano dalla
+    // timeline già montata, così restano giuste anche se i tempi cambiano.
+    const readMs = (el: Element | null) => {
+      const n = (el as HTMLElement | null)?.innerText?.length ?? 0;
+      return Math.min(9000, Math.max(3200, 1800 + n * 42));
+    };
+    const pauses: { t: number; ms: number }[] = [
+      { t: 2.2, ms: 3200 },
+      { t: 4.8, ms: readMs(q(".hero")) },
+      { t: 8.8, ms: readMs(q(".promise")) },
+    ];
+    for (const tw of film.getChildren(false, true, false) as gsap.core.Tween[]) {
+      const v = tw.vars as Record<string, unknown>;
+      const at = OPEN + tw.startTime();
+      const el = (tw.targets() as unknown[])[0];
+      if (v.autoAlpha === 1 && el instanceof Element && el.classList.contains("cap"))
+        pauses.push({ t: at + 1.3, ms: readMs(el) });
+      else if (v.autoAlpha === 1 && el instanceof Element && el.classList.contains("film-end"))
+        pauses.push({ t: at + 3, ms: 4000 });
+      else if (el === P && v.chooseO === 1) pauses.push({ t: at + 0.9, ms: 5000 });
+      else if (el === P && (v.hotA === 1 || v.hotB === 1)) pauses.push({ t: at + 0.9, ms: 6500 });
+      else if (el === WORLD && typeof v.route === "number") {
+        // in quale istante la linea raggiunge ogni tappa?
+        const ease = gsap.parseEase((v.ease as string) || "none");
+        const from = v.route === 1 ? STOP_AT[FLAT_UNTIL] : 0;
+        const to = v.route as number;
+        STOP_AT.forEach((r, i) => {
+          if (i === 0 || r <= from + 1e-6 || r > to + 1e-6) return;
+          const goal = (r - from) / (to - from);
+          let lo = 0;
+          let hi = 1;
+          for (let k = 0; k < 30; k++) {
+            const mid = (lo + hi) / 2;
+            if (ease(mid) < goal) lo = mid;
+            else hi = mid;
+          }
+          pauses.push({ t: at + hi * tw.duration() + 0.2, ms: 3400 });
+        });
+      }
+    }
+    pauses.sort((a, b) => a.t - b.t);
+    const timeToY = (t: number) => st.start + (t / total) * (st.end - st.start);
+    const yToTime = (y: number) => ((y - st.start) / (st.end - st.start)) * total;
+
+    let autoRun = 0;
+    let autoTimer = 0;
+    const glide = (y: number, seconds: number, done: () => void) => {
+      if (lenis) {
+        lenis.scrollTo(y, {
+          duration: seconds,
+          easing: (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2),
+          force: true,
+          onComplete: done,
+        });
+      } else {
+        window.scrollTo({ top: y });
+        autoTimer = window.setTimeout(done, 200);
+      }
+    };
+    const stopAuto = () => {
+      if (!autoRun) return;
+      autoRun = 0;
+      clearTimeout(autoTimer);
+      if (lenis) lenis.scrollTo(lenis.animatedScroll, { immediate: true, force: true });
+      setAutoOn(false);
+    };
+    const afterIds = CHAPTERS.filter((c) => !FILM_CHAPTERS.includes(c.id)).map((c) => c.id);
+    const startAuto = () => {
+      const run = ++autoRun;
+      setAutoOn(true);
+      const step = () => {
+        if (run !== autoRun) return;
+        const y = lenis ? lenis.animatedScroll : window.scrollY;
+        const now = yToTime(y);
+        const next = pauses.find((p) => p.t > now + 0.25);
+        if (next) {
+          // circa due unità di racconto al secondo, mai troppo di corsa
+          const secs = Math.min(9, Math.max(1.4, (next.t - now) / 2.1));
+          glide(timeToY(next.t), secs, () => {
+            if (run !== autoRun) return;
+            autoTimer = window.setTimeout(step, next.ms + 900);
+          });
+          return;
+        }
+        // finito il film: le sezioni sotto, una alla volta
+        const id = afterIds.find((a) => {
+          const el = document.getElementById(a);
+          return el && el.getBoundingClientRect().top > 80;
+        });
+        if (!id) return stopAuto();
+        const el = document.getElementById(id)!;
+        const target = y + el.getBoundingClientRect().top - 60;
+        glide(target, 2.4, () => {
+          if (run !== autoRun) return;
+          autoTimer = window.setTimeout(step, id === afterIds[afterIds.length - 1] ? 0 : 7000);
+        });
+      };
+      step();
+    };
+    auto.current = { start: startAuto, stop: stopAuto };
+    // Basta un gesto per riprendere il controllo.
+    const takeOver = (e: Event) => {
+      if (!autoRun) return;
+      const t = e.target as Element | null;
+      if (t?.closest?.(".autoplay, .auto-start, .choose, .hotspots, .who, .buzz")) return;
+      if (e instanceof KeyboardEvent && !["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key))
+        return;
+      stopAuto();
+    };
+    const opts = { passive: true, capture: true } as const;
+    window.addEventListener("wheel", takeOver, opts);
+    window.addEventListener("touchstart", takeOver, opts);
+    window.addEventListener("keydown", takeOver, opts);
+
     window.addEventListener("resize", fit);
     fit();
     ScrollTrigger.refresh();
 
     return () => {
       window.removeEventListener("resize", fit);
+      window.removeEventListener("wheel", takeOver, opts);
+      window.removeEventListener("touchstart", takeOver, opts);
+      window.removeEventListener("keydown", takeOver, opts);
+      autoRun = 0;
+      clearTimeout(autoTimer);
       gsap.ticker.remove(raf);
       st.kill();
       after.forEach((a) => a.kill());
@@ -867,6 +1000,18 @@ export function Story() {
           <span />
         </div>
       </header>
+
+      <button
+        type="button"
+        className="autoplay"
+        aria-pressed={autoOn}
+        onClick={() => (autoOn ? auto.current.stop() : auto.current.start())}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          {autoOn ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
+        </svg>
+        <span>{autoOn ? "Pausa" : "Guarda in automatico"}</span>
+      </button>
 
       <div className="track">
         <div className="stage">
@@ -1045,6 +1190,12 @@ export function Story() {
                 <small>così il telefono vibra mentre scorri</small>
               </button>
             )}
+            <button type="button" className="auto-start" onClick={() => auto.current.start()}>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.5v13l10.5-6.5z" />
+              </svg>
+              Guardalo in automatico
+            </button>
           </div>
           <p className="scroll-cue">
             {HERO.cue}
