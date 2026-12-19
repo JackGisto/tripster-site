@@ -746,7 +746,14 @@ export function Story() {
     /* ---------- scroll ---------- */
     // Scroll morbido, tranne per chi ha chiesto al sistema di ridurre il movimento.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = reduce ? null : new Lenis({ lerp: 0.075 });
+    const lenis = reduce
+      ? null
+      : new Lenis({
+          lerp: 0.075,
+          // i gesti touch li gestisce lo scorrimento a blocchi: se Lenis li
+          // vedesse fermerebbe la corsa appena il dito si stacca
+          virtualScroll: (d) => !d.event.type.startsWith("touch"),
+        });
     const raf = (t: number) => {
       lenis?.raf(t * 1000);
       // il focus segue la scelta con dolcezza, anche senza scorrere
@@ -855,7 +862,8 @@ export function Story() {
       if (lenis) {
         lenis.scrollTo(y, {
           duration: seconds,
-          easing: (x: number) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2),
+          // partenza e arrivo morbidi: niente scatti
+          easing: (x: number) => -(Math.cos(Math.PI * x) - 1) / 2,
           force: true,
           onComplete: done,
         });
@@ -919,6 +927,131 @@ export function Story() {
     window.addEventListener("touchstart", takeOver, opts);
     window.addEventListener("keydown", takeOver, opts);
 
+    /* ---------- scorrimento a blocchi ---------- */
+    // Chi scorre di fretta non deve arrivare in fondo in un attimo: dentro il
+    // film ogni gesto (rotella, trackpad, swipe, tasto) porta al passo
+    // successivo o precedente, con una corsa lenta e uguale per tutti. Le
+    // sezioni dopo il film scorrono normalmente.
+    const steps = [0, ...pauses.map((p) => p.t)];
+    let stepping = false;
+    let lastWheel = 0;
+    let lastAbs = 0;
+    const nowY = () => (lenis ? lenis.animatedScroll : window.scrollY);
+    const inFilm = (dir: number) => {
+      const y = nowY();
+      return dir > 0 ? y < st.end - 4 : y <= st.end + 4;
+    };
+    let pending = 0;
+    let stepRun = 0;
+    const stepTo = (dir: number) => {
+      if (stepping) {
+        // un altro gesto mentre si scorre: il passo dopo parte appena finito
+        // questo, senza fermate secche
+        pending = dir;
+        return;
+      }
+      pending = 0;
+      const now = yToTime(nowY());
+      let y: number;
+      let secs: number;
+      if (dir > 0) {
+        const next = steps.find((t) => t > now + 0.25);
+        if (next === undefined) {
+          // fine del film: si entra nelle sezioni sotto
+          const el = document.getElementById(afterIds[0]);
+          if (!el) return;
+          y = nowY() + el.getBoundingClientRect().top - 60;
+          secs = 1.6;
+        } else {
+          y = timeToY(next);
+          secs = Math.min(3.4, Math.max(1.5, (next - now) / 2.6));
+        }
+      } else {
+        const prev = [...steps].reverse().find((t) => t < now - 0.25);
+        if (prev === undefined) return;
+        y = timeToY(prev);
+        secs = Math.min(3.4, Math.max(1.5, (now - prev) / 2.6));
+      }
+      stepping = true;
+      const run = ++stepRun;
+      const done = () => {
+        if (run !== stepRun || !stepping) return;
+        stepping = false;
+        if (pending) stepTo(pending);
+      };
+      // rete di sicurezza: se la corsa viene interrotta, si sblocca lo stesso
+      window.setTimeout(done, secs * 1000 + 400);
+      glide(y, secs, done);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (autoRun || reduce || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const dir = Math.sign(e.deltaY);
+      if (!dir) return;
+      // dalle sezioni sotto, risalendo di corsa, ci si ferma all'ultimo passo del film
+      if (!inFilm(dir)) {
+        if (dir < 0 && lenis && lenis.targetScroll + e.deltaY < st.end) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!stepping) {
+            stepping = true;
+            const run = ++stepRun;
+            const done = () => run === stepRun && (stepping = false);
+            window.setTimeout(done, 2000);
+            glide(timeToY(steps[steps.length - 1]), 1.6, done);
+          }
+          lastWheel = performance.now();
+        }
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const t = performance.now();
+      const abs = Math.abs(e.deltaY);
+      // un gesto nuovo: dopo una pausa, oppure una spinta più forte della coda d'inerzia
+      const fresh = t - lastWheel > 220 || (abs > 24 && abs > lastAbs * 1.8);
+      lastWheel = t;
+      lastAbs = abs;
+      // la coda d'inerzia del trackpad non conta come gesto nuovo
+      if (fresh && abs > 2) stepTo(dir);
+    };
+    let touchY: number | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchY === null || autoRun || reduce) return;
+      const dy = touchY - e.touches[0].clientY;
+      if (Math.abs(dy) < 6) return;
+      if (inFilm(Math.sign(dy)) && e.cancelable) e.preventDefault();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (touchY === null || autoRun || reduce) return;
+      const dy = touchY - e.changedTouches[0].clientY;
+      touchY = null;
+      if (Math.abs(dy) < 30) return;
+      const dir = Math.sign(dy);
+      if (inFilm(dir)) stepTo(dir);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (autoRun || reduce || e.altKey || e.ctrlKey || e.metaKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const dir = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey
+        ? 1
+        : ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)
+          ? -1
+          : 0;
+      if (!dir || !inFilm(dir)) return;
+      e.preventDefault();
+      stepTo(dir);
+    };
+    const active = { passive: false, capture: true } as const;
+    window.addEventListener("wheel", onWheel, active);
+    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
+    window.addEventListener("touchmove", onTouchMove, active);
+    window.addEventListener("touchend", onTouchEnd, { passive: true, capture: true });
+    window.addEventListener("keydown", onKey, active);
+
     window.addEventListener("resize", fit);
     fit();
     ScrollTrigger.refresh();
@@ -928,6 +1061,11 @@ export function Story() {
       window.removeEventListener("wheel", takeOver, opts);
       window.removeEventListener("touchstart", takeOver, opts);
       window.removeEventListener("keydown", takeOver, opts);
+      window.removeEventListener("wheel", onWheel, active);
+      window.removeEventListener("touchstart", onTouchStart, { capture: true });
+      window.removeEventListener("touchmove", onTouchMove, active);
+      window.removeEventListener("touchend", onTouchEnd, { capture: true });
+      window.removeEventListener("keydown", onKey, active);
       autoRun = 0;
       clearTimeout(autoTimer);
       gsap.ticker.remove(raf);
