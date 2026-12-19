@@ -48,13 +48,15 @@ const VH_PER_UNIT = 11;
 
 const TRUCK_X = 580;
 const J_MEET = 400;
+/** Centro dello schermo: lì J e Ali si incontrano. */
+const MEET_MID = 810;
 const PAIR_GAP = 62;
 const DOOR_X = TRUCK_X + 545;
 
 const P = {
   // persone
-  jx: -260,
-  ax: 1900,
+  jx: MEET_MID - 1080,
+  ax: MEET_MID + 1080,
   aliFacing: -1,
   phaseJ: 0,
   phaseA: 0,
@@ -607,12 +609,14 @@ export function Story() {
     // 5 — J e Ali si vengono incontro
     film.addLabel("noi", 5);
     cap(".cap-intro", 5, 5);
-    film.to(P, { jx: J_MEET, phaseJ: 34, duration: 10 }, 4);
-    film.to(P, { ax: J_MEET + 150, phaseA: 34, duration: 10 }, 4);
+    // entrano in scena nello stesso istante, uno per lato, e si fermano al centro
+    film.to(P, { jx: MEET_MID - 75, phaseJ: 34, duration: 10 }, 4);
+    film.to(P, { ax: MEET_MID + 75, phaseA: 34, duration: 10 }, 4);
     film.to(P, { ampJ: 0, ampA: 0, duration: 0.8 }, 13.4);
     // si girano, si avvicinano, si prendono per mano
     film.to(P, { aliFacing: 1, duration: 1, ease: "power2.inOut" }, 14.4);
-    film.to(P, { ax: J_MEET + PAIR_GAP, duration: 1.4, ease: "power2.inOut" }, 14.6);
+    film.to(P, { jx: MEET_MID - PAIR_GAP / 2, duration: 1.4, ease: "power2.inOut" }, 14.6);
+    film.to(P, { ax: MEET_MID + PAIR_GAP / 2, duration: 1.4, ease: "power2.inOut" }, 14.6);
     film.to(P, { hold: 1, duration: 1.2, ease: "power2.inOut" }, 15.4);
     film.to(P, { heart: 1, duration: 2.4, ease: "power1.out" }, 16.4);
     sky(14, 10, "#9fd0ea", "#e7f3f6");
@@ -620,6 +624,8 @@ export function Story() {
     // 18 — camminano insieme, il mondo scorre
     film.to(P, { ampJ: 1, ampA: 1, duration: 1 }, 18);
     film.to(P, { travel: 2600, phaseJ: 34 + 40, phaseA: 34 + 40, duration: 12 }, 18);
+    // camminando tornano verso sinistra, per lasciare la scena al camion
+    film.to(P, { jx: J_MEET, ax: J_MEET + PAIR_GAP, duration: 9, ease: "power1.inOut" }, 19);
     film.to(P, { ampJ: 0, ampA: 0, duration: 1 }, 29.5);
     cap(".cap-before", 21, 2.5);
     cap(".cap-idea", 25.4, 2.5);
@@ -746,13 +752,15 @@ export function Story() {
     /* ---------- scroll ---------- */
     // Scroll morbido, tranne per chi ha chiesto al sistema di ridurre il movimento.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // il freno automatico (più sotto) guarda ogni gesto prima di Lenis
+    let brakeHook: (d: { deltaY: number; event: WheelEvent | TouchEvent }) => boolean = () => true;
     const lenis = reduce
       ? null
       : new Lenis({
           lerp: 0.075,
-          // i gesti touch li gestisce lo scorrimento a blocchi: se Lenis li
-          // vedesse fermerebbe la corsa appena il dito si stacca
-          virtualScroll: (d) => !d.event.type.startsWith("touch"),
+          // anche il touch passa da Lenis, così il freno vale pure sul telefono
+          syncTouch: true,
+          virtualScroll: (d) => brakeHook(d),
         });
     const raf = (t: number) => {
       lenis?.raf(t * 1000);
@@ -927,130 +935,87 @@ export function Story() {
     window.addEventListener("touchstart", takeOver, opts);
     window.addEventListener("keydown", takeOver, opts);
 
-    /* ---------- scorrimento a blocchi ---------- */
-    // Chi scorre di fretta non deve arrivare in fondo in un attimo: dentro il
-    // film ogni gesto (rotella, trackpad, swipe, tasto) porta al passo
-    // successivo o precedente, con una corsa lenta e uguale per tutti. Le
-    // sezioni dopo il film scorrono normalmente.
+    /* ---------- freno automatico ---------- */
+    // Si scorre liberamente come sempre. Solo se qualcuno scorre di fretta
+    // (rotella lanciata, trackpad, swipe veloce) entra il freno: la corsa
+    // rallenta dolcemente e si ferma al prossimo passo del racconto, invece
+    // di arrivare in fondo in un attimo. Le sezioni dopo il film sono libere.
     const steps = [0, ...pauses.map((p) => p.t)];
-    let stepping = false;
-    let lastWheel = 0;
-    let lastAbs = 0;
+    let braking = false;
+    let holdQuiet = false;
+    let brakeRun = 0;
+    let lastEvt = 0;
+    const recent: { t: number; d: number }[] = [];
     const nowY = () => (lenis ? lenis.animatedScroll : window.scrollY);
     const inFilm = (dir: number) => {
       const y = nowY();
       return dir > 0 ? y < st.end - 4 : y <= st.end + 4;
     };
-    let pending = 0;
-    let stepRun = 0;
-    const stepTo = (dir: number) => {
-      if (stepping) {
-        // un altro gesto mentre si scorre: il passo dopo parte appena finito
-        // questo, senza fermate secche
-        pending = dir;
-        return;
-      }
-      pending = 0;
+    const brake = (dir: number) => {
       const now = yToTime(nowY());
       let y: number;
-      let secs: number;
       if (dir > 0) {
-        const next = steps.find((t) => t > now + 0.25);
-        if (next === undefined) {
-          // fine del film: si entra nelle sezioni sotto
-          const el = document.getElementById(afterIds[0]);
-          if (!el) return;
-          y = nowY() + el.getBoundingClientRect().top - 60;
-          secs = 1.6;
-        } else {
-          y = timeToY(next);
-          secs = Math.min(3.4, Math.max(1.5, (next - now) / 2.6));
-        }
+        const next = steps.find((t) => t > now + 0.6);
+        if (next === undefined) return false;
+        y = timeToY(next);
       } else {
-        const prev = [...steps].reverse().find((t) => t < now - 0.25);
-        if (prev === undefined) return;
+        const prev = [...steps].reverse().find((t) => t < now - 0.6);
+        if (prev === undefined) return false;
         y = timeToY(prev);
-        secs = Math.min(3.4, Math.max(1.5, (now - prev) / 2.6));
       }
-      stepping = true;
-      const run = ++stepRun;
+      braking = true;
+      holdQuiet = true;
+      const run = ++brakeRun;
+      const dist = Math.abs(y - nowY()) / window.innerHeight;
+      const secs = Math.min(2.4, Math.max(1, dist * 0.9));
       const done = () => {
-        if (run !== stepRun || !stepping) return;
-        stepping = false;
-        if (pending) stepTo(pending);
+        if (run === brakeRun) braking = false;
       };
-      // rete di sicurezza: se la corsa viene interrotta, si sblocca lo stesso
-      window.setTimeout(done, secs * 1000 + 400);
-      glide(y, secs, done);
-    };
-    const onWheel = (e: WheelEvent) => {
-      if (autoRun || reduce || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      const dir = Math.sign(e.deltaY);
-      if (!dir) return;
-      // dalle sezioni sotto, risalendo di corsa, ci si ferma all'ultimo passo del film
-      if (!inFilm(dir)) {
-        if (dir < 0 && lenis && lenis.targetScroll + e.deltaY < st.end) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (!stepping) {
-            stepping = true;
-            const run = ++stepRun;
-            const done = () => run === stepRun && (stepping = false);
-            window.setTimeout(done, 2000);
-            glide(timeToY(steps[steps.length - 1]), 1.6, done);
-          }
-          lastWheel = performance.now();
-        }
-        return;
+      window.setTimeout(done, secs * 1000 + 300);
+      if (lenis) {
+        // parte alla velocità che aveva e frena fino a fermarsi: niente scatti
+        lenis.scrollTo(y, {
+          duration: secs,
+          easing: (x: number) => 1 - (1 - x) ** 3,
+          force: true,
+          onComplete: done,
+        });
       }
-      e.preventDefault();
-      e.stopPropagation();
-      const t = performance.now();
-      const abs = Math.abs(e.deltaY);
-      // un gesto nuovo: dopo una pausa, oppure una spinta più forte della coda d'inerzia
-      const fresh = t - lastWheel > 220 || (abs > 24 && abs > lastAbs * 1.8);
-      lastWheel = t;
-      lastAbs = abs;
-      // la coda d'inerzia del trackpad non conta come gesto nuovo
-      if (fresh && abs > 2) stepTo(dir);
+      return true;
     };
-    let touchY: number | null = null;
-    const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches.length === 1 ? e.touches[0].clientY : null;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      if (touchY === null || autoRun || reduce) return;
-      const dy = touchY - e.touches[0].clientY;
-      if (Math.abs(dy) < 6) return;
-      if (inFilm(Math.sign(dy)) && e.cancelable) e.preventDefault();
-    };
-    const onTouchEnd = (e: TouchEvent) => {
-      if (touchY === null || autoRun || reduce) return;
-      const dy = touchY - e.changedTouches[0].clientY;
-      touchY = null;
-      if (Math.abs(dy) < 30) return;
+    brakeHook = (d) => {
+      const e = d.event;
+      if (autoRun || reduce) return true;
+      const dy = d.deltaY;
       const dir = Math.sign(dy);
-      if (inFilm(dir)) stepTo(dir);
+      const t = performance.now();
+      const gap = t - lastEvt;
+      lastEvt = t;
+      const swallow = () => {
+        if (e.cancelable) e.preventDefault();
+        return false;
+      };
+      // durante la frenata, e finché lo stesso gesto continua, si ignora il resto
+      if (braking) return swallow();
+      if (holdQuiet) {
+        if (gap < 220 && e.type !== "touchstart") return swallow();
+        holdQuiet = false;
+        recent.length = 0;
+      }
+      if (!dir || e.type === "touchstart") return true;
+      if (!inFilm(dir) && !(dir < 0 && lenis && lenis.targetScroll + dy < st.end)) return true;
+      // quanta strada vuole fare il gesto in un quarto di secondo?
+      recent.push({ t, d: dy });
+      while (recent.length && t - recent[0].t > 250) recent.shift();
+      const sum = Math.abs(recent.reduce((a, r) => a + r.d, 0));
+      const isWheel = e.type === "wheel";
+      // al distacco del dito Lenis lancerebbe una corsa di velocità^1.7 pixel
+      const fling =
+        e.type === "touchend" && !!lenis && Math.abs(lenis.velocity) ** 1.7 > window.innerHeight * 0.9;
+      const fast = fling || sum > window.innerHeight * (isWheel ? 0.9 : 1.1);
+      if (fast && brake(dir)) return swallow();
+      return true;
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (autoRun || reduce || e.altKey || e.ctrlKey || e.metaKey) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      const dir = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey
-        ? 1
-        : ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey)
-          ? -1
-          : 0;
-      if (!dir || !inFilm(dir)) return;
-      e.preventDefault();
-      stepTo(dir);
-    };
-    const active = { passive: false, capture: true } as const;
-    window.addEventListener("wheel", onWheel, active);
-    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
-    window.addEventListener("touchmove", onTouchMove, active);
-    window.addEventListener("touchend", onTouchEnd, { passive: true, capture: true });
-    window.addEventListener("keydown", onKey, active);
 
     window.addEventListener("resize", fit);
     fit();
@@ -1061,11 +1026,6 @@ export function Story() {
       window.removeEventListener("wheel", takeOver, opts);
       window.removeEventListener("touchstart", takeOver, opts);
       window.removeEventListener("keydown", takeOver, opts);
-      window.removeEventListener("wheel", onWheel, active);
-      window.removeEventListener("touchstart", onTouchStart, { capture: true });
-      window.removeEventListener("touchmove", onTouchMove, active);
-      window.removeEventListener("touchend", onTouchEnd, { capture: true });
-      window.removeEventListener("keydown", onKey, active);
       autoRun = 0;
       clearTimeout(autoTimer);
       gsap.ticker.remove(raf);
