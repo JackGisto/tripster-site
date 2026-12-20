@@ -367,6 +367,65 @@ export const STORY_SECTION = {
   body: "Da settembre 2025 scriviamo una rubrica mensile su Turisti per Caso e mostriamo il cantiere su Instagram e YouTube. In viaggio racconteremo le tappe e le persone che incontriamo. Chi viaggia con noi entra nel racconto.",
 };
 
+/** Chi è già a bordo. Il codice sconto vale per i prodotti di entrambi. */
+export const SPONSORS = {
+  title: "Già a bordo con noi",
+  code: "TRIPSTER05",
+  codeNote: "Il nostro codice sconto per chi ci segue:",
+  list: [
+    {
+      name: "Puntobox",
+      what: "Pannellature per furgoni e camper",
+      where: "Forlimpopoli (FC)",
+      href: "https://www.puntobox.eu/home.html",
+    },
+    {
+      name: "Acquatravel",
+      what: "Filtraggio dell'acqua in viaggio",
+      where: "San Pietro in Campiano (RA)",
+      href: "https://acquatravel.it/",
+    },
+  ],
+};
+
+/** Articoli che parlano di noi o che abbiamo scritto, con il link per leggerli. */
+export const PRESS = {
+  title: "Si legge di noi",
+  list: [
+    {
+      outlet: "Turisti per Caso",
+      title: "Dalla Pamir Highway del Kazakistan a Bellinzona: ecco come è nato Tripster",
+      href: "https://turistipercaso.it/news/dalla-pamir-highway-del-kazakistan-a-bellinzona-ecco-come-e-nato-tripster.html",
+    },
+    {
+      outlet: "Turisti per Caso",
+      title: "Ecco come un camion dei Vigili del Fuoco è diventato il nostro mezzo per girare il mondo",
+      href: "https://turistipercaso.it/news/ecco-come-un-camion-dei-vigili-del-fuoco-e-diventato-il-nostro-mezzo-per-girare-il-mondo.html",
+    },
+    {
+      outlet: "Turisti per Caso",
+      title: "Viaggiare intorno al mondo con un camion: quando anche pochi centimetri contano davvero",
+      href: "https://turistipercaso.it/news/viaggiare-intorno-al-mondo-con-un-camion-quando-anche-pochi-centimetri-contano-davvero.html",
+    },
+    {
+      outlet: "Turisti per Caso",
+      title: "Pinterest ci farà fallire, ovvero come scegliere un mezzo utilizzando i social",
+      href: "https://turistipercaso.it/news/pinterest-ci-fara-fallire-ovvero-come-scegliere-un-mezzo-utilizzando-i-social.html",
+    },
+    {
+      outlet: "Turisti per Caso",
+      title: "Il punto di non ritorno è l'inizio del viaggio verso l'ignoto",
+      href: "https://turistipercaso.it/news/il-punto-di-non-ritorno-e-linizio-del-viaggio-verso-lignoto.html",
+    },
+    {
+      outlet: "Turisti per Caso",
+      title: "La parte del sogno in cui nessuno dorme",
+      href: "https://turistipercaso.it/news/la-parte-del-sogno-in-cui-nessuno-dorme.html",
+    },
+  ],
+  all: { label: "Tutti gli articoli su Turisti per Caso", href: "https://turistipercaso.it/consigli-e-itinerari-di-viaggio/tripster" },
+};
+
 export const PARTNER_SECTION = {
   kicker: "Diventa partner",
   title: "C'è posto a bordo.",

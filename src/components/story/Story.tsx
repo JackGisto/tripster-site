@@ -19,6 +19,8 @@ import {
   BUILD,
   BUILD_START,
   CHANNELS,
+  SPONSORS,
+  PRESS,
   CHAPTERS,
   EMAIL,
   FILM_CHAPTERS,
@@ -1405,12 +1407,46 @@ export function Story() {
               </li>
             ))}
           </ul>
+          <div className="press">
+            <h3>{PRESS.title}</h3>
+            <ul>
+              {PRESS.list.map((a) => (
+                <li key={a.href}>
+                  <a href={a.href} target="_blank" rel="noopener noreferrer">
+                    <span className="outlet">{a.outlet}</span>
+                    <span className="headline">{a.title}</span>
+                    <span className="read" aria-hidden="true">
+                      Leggi →
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a className="press-all" href={PRESS.all.href} target="_blank" rel="noopener noreferrer">
+              {PRESS.all.label} →
+            </a>
+          </div>
         </section>
 
         <section id="partner" className="block">
           <p className="kicker">{PARTNER_SECTION.kicker}</p>
           <h2>{PARTNER_SECTION.title}</h2>
           <p className="lead">{PARTNER_SECTION.body}</p>
+          <div className="sponsors">
+            <h3>{SPONSORS.title}</h3>
+            <ul>
+              {SPONSORS.list.map((sp) => (
+                <li key={sp.name}>
+                  <a href={sp.href} target="_blank" rel="noopener noreferrer">
+                    <strong>{sp.name}</strong>
+                    <span>{sp.what}</span>
+                    <small>{sp.where} · visita il sito →</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <DiscountCode code={SPONSORS.code} note={SPONSORS.codeNote} />
+          </div>
           <ol className="steps">
             {PARTNER_SECTION.steps.map((st) => (
               <li key={st.k}>
@@ -1473,5 +1509,28 @@ export function Story() {
         </section>
       </main>
     </div>
+  );
+}
+
+/** Il codice sconto, copiabile con un tocco. */
+function DiscountCode({ code, note }: { code: string; note: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* se il browser non lo permette, il codice resta comunque leggibile */
+    }
+  };
+  return (
+    <p className="discount">
+      <span>{note}</span>
+      <button type="button" onClick={copy} aria-label={`Copia il codice sconto ${code}`}>
+        <code>{code}</code>
+        <em aria-live="polite">{copied ? "Copiato" : "Copia"}</em>
+      </button>
+    </p>
   );
 }
