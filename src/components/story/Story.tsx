@@ -239,6 +239,9 @@ export function Story() {
   /** Invito a proseguire quando chi guarda si ferma troppo a lungo. */
   const [nudge, setNudge] = useState<string | null>(null);
   const goNext = useRef<() => void>(() => {});
+  /** Il percorso laterale: dove sta ogni capitolo, da 0 (inizio) a 1 (fine pagina). */
+  const [marks, setMarks] = useState<{ id: ChapterId; label: string; at: number }[]>([]);
+  const railApi = useRef<{ seek: (f: number) => void; end: () => void }>({ seek: () => {}, end: () => {} });
   // punto del camion aperto (null = nessuno)
   const [spot, setSpot] = useState<string | null>(null);
   const haptics = useHaptics();
@@ -1065,12 +1068,58 @@ export function Story() {
     if (!lenis) window.addEventListener("scroll", armIdle, { passive: true });
     armIdle();
 
-    window.addEventListener("resize", fit);
+    /* ---------- percorso laterale ---------- */
+    // Una strada verticale che rappresenta tutto il sito: il camioncino
+    // segna dove sei, le tappe sono i capitoli. Si trascina per muoversi.
+    const railTruck = q(".rail-truck") as HTMLElement;
+    const railDone = q(".rail-done") as HTMLElement;
+    const maxY = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const measureMarks = () => {
+      const m = maxY();
+      setMarks(
+        CHAPTERS.map((c) => {
+          let y: number;
+          if (FILM_CHAPTERS.includes(c.id)) y = timeToY(tlx.labels[c.id] + 0.6);
+          else {
+            const el = document.getElementById(c.id);
+            y = el ? el.getBoundingClientRect().top + window.scrollY - 60 : m;
+          }
+          return { id: c.id, label: c.label, at: Math.min(1, Math.max(0, y / m)) };
+        }),
+      );
+    };
+    const paintRail = () => {
+      const f = Math.min(1, Math.max(0, window.scrollY / maxY()));
+      railTruck.style.top = `${(f * 100).toFixed(2)}%`;
+      railDone.style.transform = `scaleY(${f.toFixed(4)})`;
+    };
+    railApi.current = {
+      seek: (f) => {
+        stopAuto();
+        const y = Math.min(1, Math.max(0, f)) * maxY();
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo(0, y);
+        paintRail();
+      },
+      end: () => armIdle(),
+    };
+    lenis?.on("scroll", paintRail);
+    window.addEventListener("scroll", paintRail, { passive: true });
+    const onResize = () => {
+      fit();
+      measureMarks();
+      paintRail();
+    };
+
+    window.addEventListener("resize", onResize);
     fit();
     ScrollTrigger.refresh();
+    measureMarks();
+    paintRail();
 
     return () => {
-      window.removeEventListener("resize", fit);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", paintRail);
       window.removeEventListener("scroll", armIdle);
       clearTimeout(idleTimer);
       window.removeEventListener("wheel", takeOver, opts);
@@ -1154,6 +1203,8 @@ export function Story() {
           </p>
         )}
       </header>
+
+      <Rail marks={marks} chapter={chapter} api={railApi} onJump={(id) => jump.current(id)} />
 
       <button
         type="button"
@@ -1532,5 +1583,77 @@ function DiscountCode({ code, note }: { code: string; note: string }) {
         <em aria-live="polite">{copied ? "Copiato" : "Copia"}</em>
       </button>
     </p>
+  );
+}
+
+/** Il percorso laterale: tutto il sito come una strada, con il camion che segna dove sei. */
+function Rail({
+  marks,
+  chapter,
+  api,
+  onJump,
+}: {
+  marks: { id: ChapterId; label: string; at: number }[];
+  chapter: ChapterId | "intro";
+  api: React.RefObject<{ seek: (f: number) => void; end: () => void }>;
+  onJump: (id: ChapterId) => void;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState(false);
+  const frac = (clientY: number) => {
+    const r = track.current!.getBoundingClientRect();
+    return (clientY - r.top) / r.height;
+  };
+  const onDown = (e: React.PointerEvent) => {
+    if ((e.target as Element).closest(".rail-stop")) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDrag(true);
+    api.current.seek(frac(e.clientY));
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (drag) api.current.seek(frac(e.clientY));
+  };
+  const onUp = () => {
+    if (!drag) return;
+    setDrag(false);
+    api.current.end();
+  };
+  const current = marks.find((m) => m.id === chapter);
+  return (
+    <nav className={`rail${drag ? " dragging" : ""}`} aria-label="Percorso del sito" data-lenis-prevent>
+      <div
+        className="rail-track"
+        ref={track}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        <span className="rail-road" aria-hidden="true" />
+        <span className="rail-done" aria-hidden="true" />
+        {marks.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={`rail-stop${m.id === chapter ? " on" : ""}`}
+            style={{ top: `${(m.at * 100).toFixed(2)}%` }}
+            onClick={() => onJump(m.id)}
+          >
+            <i aria-hidden="true" />
+            <span>{m.label}</span>
+          </button>
+        ))}
+        <span className="rail-truck" aria-hidden="true">
+          <svg viewBox="0 0 28 18" width="28" height="18">
+            <rect x="1" y="2" width="16" height="11" rx="2" fill="#efe1c4" stroke="#2a2520" strokeWidth="1.4" />
+            <path d="M17 5h5l4 4v4h-9z" fill="#d2491f" stroke="#2a2520" strokeWidth="1.4" strokeLinejoin="round" />
+            <circle cx="6" cy="14.5" r="2.6" fill="#2a2520" />
+            <circle cx="21" cy="14.5" r="2.6" fill="#2a2520" />
+          </svg>
+          {drag && current && <em>{current.label}</em>}
+        </span>
+      </div>
+    </nav>
   );
 }

@@ -2029,3 +2029,177 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Percorso laterale: tutto il sito come una strada                   */
+/* ------------------------------------------------------------------ */
+.rail {
+  position: fixed;
+  right: 10px;
+  top: 17vh;
+  bottom: 17vh;
+  z-index: 38;
+  width: 36px;
+  pointer-events: none;
+}
+
+.rail-track {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.rail.dragging .rail-track {
+  cursor: grabbing;
+}
+
+.rail-road,
+.rail-done {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+}
+
+.rail-road {
+  background:
+    repeating-linear-gradient(to bottom, rgba(251, 244, 232, 0.9) 0 6px, transparent 6px 12px) center / 1px 100% no-repeat,
+    rgba(42, 37, 32, 0.55);
+  box-shadow: 0 2px 10px rgba(20, 15, 10, 0.25);
+}
+
+.rail-done {
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.rail-stop {
+  position: absolute;
+  right: 0;
+  width: 36px;
+  height: 22px;
+  margin-top: -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rail-stop i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rail-stop.on i {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  transform: scale(1.25);
+}
+
+.rail-stop span {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: 50%;
+  transform: translate(6px, -50%);
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(251, 244, 232, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+  font: 600 0.75rem/1 var(--sans);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .rail:hover .rail-stop span,
+  .rail-stop:focus-visible span {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+.rail.dragging .rail-stop span {
+  opacity: 0.9;
+  transform: translate(0, -50%);
+}
+
+.rail-stop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.rail-truck {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 28px;
+  height: 18px;
+  margin: -9px 0 0 -14px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(20, 15, 10, 0.35));
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rail.dragging .rail-truck {
+  transform: scale(1.3);
+}
+
+.rail-truck em {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 0.78rem/1 var(--sans);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  /* sul telefono in basso ci sono testi e schede: la strada sta in alto */
+  .rail {
+    right: 2px;
+    width: 28px;
+    top: 21vh;
+    bottom: 50vh;
+  }
+
+  .rail-stop {
+    width: 28px;
+  }
+
+  .rail-stop i {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+  }
+
+  .rail-road,
+  .rail-done {
+    width: 3px;
+    margin-left: -1.5px;
+  }
+}
