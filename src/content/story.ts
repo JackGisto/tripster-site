@@ -378,12 +378,18 @@ export const SPONSORS = {
       what: "Pannellature per furgoni e camper",
       where: "Forlimpopoli (FC)",
       href: "https://www.puntobox.eu/home.html",
+      logo: "/media/sponsors/puntobox.jpg",
+      w: 104,
+      h: 37,
     },
     {
       name: "Acquatravel",
       what: "Filtraggio dell'acqua in viaggio",
       where: "San Pietro in Campiano (RA)",
       href: "https://acquatravel.it/",
+      logo: "/media/sponsors/acquatravel.png",
+      w: 270,
+      h: 61,
     },
   ],
 };

@@ -2203,3 +2203,21 @@ body {
     margin-left: -1.5px;
   }
 }
+
+.sponsors .logo-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84px;
+  margin-bottom: 0.6rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.sponsors .logo-plate img {
+  height: 46px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}

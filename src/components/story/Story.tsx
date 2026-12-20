@@ -1489,6 +1489,10 @@ export function Story() {
               {SPONSORS.list.map((sp) => (
                 <li key={sp.name}>
                   <a href={sp.href} target="_blank" rel="noopener noreferrer">
+                    <span className="logo-plate">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={asset(sp.logo)} alt={`Logo ${sp.name}`} width={sp.w} height={sp.h} />
+                    </span>
                     <strong>{sp.name}</strong>
                     <span>{sp.what}</span>
                     <small>{sp.where} · visita il sito →</small>
