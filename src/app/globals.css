@@ -2036,8 +2036,8 @@ body {
 .rail {
   position: fixed;
   right: 10px;
-  top: 17vh;
-  bottom: 17vh;
+  top: 92px;
+  bottom: 88px;
   z-index: 38;
   width: 36px;
   pointer-events: none;
@@ -2179,12 +2179,12 @@ body {
 }
 
 @media (max-width: 720px) {
-  /* sul telefono in basso ci sono testi e schede: la strada sta in alto */
+  /* sul telefono la strada corre lungo tutto il bordo destro */
   .rail {
-    right: 2px;
+    right: -2px;
     width: 28px;
-    top: 21vh;
-    bottom: 50vh;
+    top: 124px;
+    bottom: 20px;
   }
 
   .rail-stop {
