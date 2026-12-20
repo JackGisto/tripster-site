@@ -1649,12 +1649,7 @@ function Rail({
           </button>
         ))}
         <span className="rail-truck" aria-hidden="true">
-          <svg viewBox="0 0 28 18" width="28" height="18">
-            <rect x="1" y="2" width="16" height="11" rx="2" fill="#efe1c4" stroke="#2a2520" strokeWidth="1.4" />
-            <path d="M17 5h5l4 4v4h-9z" fill="#d2491f" stroke="#2a2520" strokeWidth="1.4" strokeLinejoin="round" />
-            <circle cx="6" cy="14.5" r="2.6" fill="#2a2520" />
-            <circle cx="21" cy="14.5" r="2.6" fill="#2a2520" />
-          </svg>
+          <b>T</b>
           {drag && current && <em>{current.label}</em>}
         </span>
       </div>

@@ -28,10 +28,11 @@ body {
 }
 
 .kicker {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
   color: var(--accent);
   margin: 0 0 0.75rem;
 }
@@ -85,8 +86,10 @@ body {
 }
 
 .topbar nav button span {
-  font-family: var(--mono);
-  font-size: 0.65rem;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
   opacity: 0.6;
   margin-right: 0.2rem;
 }
@@ -219,10 +222,11 @@ body {
   left: 50%;
   bottom: 4vh;
   transform: translateX(-50%);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
   color: var(--paper);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   display: flex;
@@ -433,10 +437,11 @@ body {
 }
 
 .outro a span {
-  font-family: var(--mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
   color: #ff9b6b;
 }
 
@@ -446,7 +451,9 @@ body {
 }
 
 .outro .fine {
-  font-family: var(--mono);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
   opacity: 0.5;
   margin: 0;
@@ -522,10 +529,11 @@ body {
 }
 
 .who-label {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
   color: var(--ink-soft);
 }
 
@@ -774,10 +782,11 @@ body {
 }
 
 .specs dt {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
   color: var(--accent);
   padding-top: 0.2rem;
 }
@@ -930,8 +939,10 @@ body {
 }
 
 .icons .aud {
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
 }
 
 .block .icons {
@@ -1253,10 +1264,11 @@ body {
   align-items: center;
   gap: 0.6rem;
   margin-top: 1rem;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
   color: var(--ink);
 }
 
@@ -1417,10 +1429,11 @@ body {
   left: 0;
   right: 0;
   text-align: center;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
   color: var(--paper);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   margin: 0;
@@ -1506,9 +1519,8 @@ body {
 }
 
 .tap-start small {
-  font: 400 0.68rem/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 0.68rem/1.2 var(--sans);
+  letter-spacing: 0.01em;
   opacity: 0.7;
 }
 
@@ -1817,9 +1829,8 @@ body {
 }
 
 .daycount span {
-  font: 500 0.8rem/1 var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 600 0.9rem/1 var(--sans);
+  letter-spacing: 0.01em;
 }
 
 .daycount b {
@@ -2152,12 +2163,24 @@ body {
   position: absolute;
   left: 50%;
   top: 0;
-  width: 28px;
-  height: 18px;
-  margin: -9px 0 0 -14px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 4px rgba(210, 73, 31, 0.22),
+    0 3px 8px rgba(20, 15, 10, 0.3);
   pointer-events: none;
-  filter: drop-shadow(0 2px 4px rgba(20, 15, 10, 0.35));
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rail-truck b {
+  font: 800 0.8rem/1 var(--display);
+  color: #fffaf0;
+  transform: translateY(0.5px);
 }
 
 .rail.dragging .rail-truck {
@@ -2220,4 +2243,56 @@ body {
   width: auto;
   max-width: 100%;
   object-fit: contain;
+}
+
+
+/* ------------------------------------------------------------------ */
+/*  Tipografia: a capo e ritmo (guida typeset di impeccable)           */
+/* ------------------------------------------------------------------ */
+h1,
+h2,
+h3,
+.cap p.mid,
+.stopcard h3 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* nelle colonne strette del telefono si va a capo in sillabe, in italiano */
+@media (max-width: 720px) {
+  .cap p:not(.mid):not(.kicker),
+  .stopcard p,
+  .hs-card p,
+  .block p,
+  .press .headline {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+}
+
+/* testo chiaro su fondo scuro: un filo più di interlinea e di peso */
+.block .lead,
+.film-end > p,
+.cap-night p {
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+}
+
+.block p,
+.block li {
+  font-weight: 450;
+}
+
+/* i numeri si allineano */
+.stats,
+.promise,
+.counter,
+.daycount,
+.chapter-now {
+  font-variant-numeric: tabular-nums;
 }

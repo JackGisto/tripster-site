@@ -55,7 +55,7 @@ export const STOPS: Stop[] = [
     lat: 38.64,
     lon: 34.83,
     via: [[43.86, 18.41], [43.86, 20.4], [43.32, 21.9], [42.7, 23.32], [42.15, 24.75], [41.01, 28.98], [40.77, 30.4], [39.93, 32.86]],
-    note: "La porta verso l'Asia.",
+    note: "La porta verso l’Asia.",
   },
   {
     id: "pamir",
@@ -105,7 +105,7 @@ export const STOPS: Stop[] = [
     country: "Cile",
     lat: -33.05,
     lon: -71.62,
-    note: "Dall'altra parte del Pacifico, in nave.",
+    note: "Dall’altra parte del Pacifico, in nave.",
     sea: true,
   },
   {

@@ -111,17 +111,17 @@ export const LINES: Record<string, { kicker?: string; title?: Voiced; body?: Voi
     kicker: "MAN 12.232 · 1995 · ex vigili del fuoco",
     title: same("Lui."),
     body: {
-      noi: "Prima pensavamo a un furgone, ma spazio e portata non bastavano. Dopo mesi di ricerche l'abbiamo trovato nel sud della Germania: rosso, pochi chilometri, tenuto benissimo.",
-      j: "Il furgone era troppo piccolo. Dopo mesi di annunci l'ho visto: nel sud della Germania, rosso, pochi chilometri. Avevamo dieci giorni per decidere.",
+      noi: "Prima pensavamo a un furgone, ma spazio e portata non bastavano. Dopo mesi di ricerche l’abbiamo trovato nel sud della Germania: rosso, pochi chilometri, tenuto benissimo.",
+      j: "Il furgone era troppo piccolo. Dopo mesi di annunci l’ho visto: nel sud della Germania, rosso, pochi chilometri. Avevamo dieci giorni per decidere.",
       ali: "Il furgone non bastava. Lui sì: rosso, pochi chilometri, tenuto benissimo. Dieci giorni per decidere, e ne abbiamo usati meno.",
     },
   },
   counter: {
     kicker: "Il cantiere",
     body: {
-      noi: "Quasi ogni giorno, sette giorni su sette, dalle 8 alle 10 ore. Con l'aiuto delle nostre famiglie.",
+      noi: "Quasi ogni giorno, sette giorni su sette, dalle 8 alle 10 ore. Con l’aiuto delle nostre famiglie.",
       j: "Quasi ogni giorno, sette su sette, dalle 8 alle 10 ore. E le nostre famiglie sempre lì a dare una mano.",
-      ali: "Quasi ogni giorno, sette su sette, dalle 8 alle 10 ore. All'inizio le famiglie non ci credevano. Ora lavorano con noi.",
+      ali: "Quasi ogni giorno, sette su sette, dalle 8 alle 10 ore. All’inizio le famiglie non ci credevano. Ora lavorano con noi.",
     },
   },
   go: {
@@ -184,7 +184,7 @@ export const HOTSPOTS: Hotspot[] = [
     y: -92,
     k: "Telaio",
     title: "Sano, senza ruggine",
-    v: "Prima di comprarlo l'abbiamo controllato sotto e sopra e provato su strada. Portata 12 tonnellate.",
+    v: "Prima di comprarlo l’abbiamo controllato sotto e sopra e provato su strada. Portata 12 tonnellate.",
   },
   {
     id: "trazione",
@@ -212,7 +212,7 @@ export const HOTSPOTS: Hotspot[] = [
     y: -280,
     k: "La cellula",
     title: "La costruiamo noi",
-    v: "Carpenteria, lamiera tagliata a mano, isolamento. Nessuno dei due l'aveva mai fatto prima: stiamo imparando lavorando.",
+    v: "Carpenteria, lamiera tagliata a mano, isolamento. Nessuno dei due l’aveva mai fatto prima: stiamo imparando lavorando.",
   },
   {
     id: "elettrico",
@@ -250,7 +250,7 @@ export const BUILD: { code: string; title: string; body: Voiced }[] = [
     title: "Lo smontaggio",
     body: {
       noi: "Via tutto quello che serviva ai pompieri. Sotto, un telaio sano da cui ripartire.",
-      j: "Via tutto quello che serviva ai pompieri. Sotto c'era un telaio sano, e io ero felice come un bambino.",
+      j: "Via tutto quello che serviva ai pompieri. Sotto c’era un telaio sano, e io ero felice come un bambino.",
       ali: "Via tutto quello che serviva ai pompieri. Ogni pezzo fotografato e segnato, per non perdere niente.",
     },
   },
@@ -265,9 +265,9 @@ export const BUILD: { code: string; title: string; body: Voiced }[] = [
     code: "03",
     title: "Gli impianti",
     body: {
-      noi: "L'impianto elettrico lo stiamo rifacendo da capo, con i pannelli solari sul tetto. Ogni cavo passa dalle nostre mani.",
-      j: "L'impianto elettrico lo sto rifacendo da capo. Qui la mia testa da perito serve davvero.",
-      ali: "J sta rifacendo l'impianto elettrico da capo, con i pannelli solari sul tetto. Ogni cavo passa dalle nostre mani.",
+      noi: "L’impianto elettrico lo stiamo rifacendo da capo, con i pannelli solari sul tetto. Ogni cavo passa dalle nostre mani.",
+      j: "L’impianto elettrico lo sto rifacendo da capo. Qui la mia testa da perito serve davvero.",
+      ali: "J sta rifacendo l’impianto elettrico da capo, con i pannelli solari sul tetto. Ogni cavo passa dalle nostre mani.",
     },
   },
   {
@@ -291,7 +291,7 @@ export const MISSION = {
 
 export const FILM_END = {
   kicker: "Partenza: metà 2027",
-  title: "C'è ancora posto a bordo.",
+  title: "C’è ancora posto a bordo.",
   body: "Qui sotto trovi i nostri canali e come viaggiare con noi da partner.",
 };
 
@@ -384,7 +384,7 @@ export const SPONSORS = {
     },
     {
       name: "Acquatravel",
-      what: "Filtraggio dell'acqua in viaggio",
+      what: "Filtraggio dell’acqua in viaggio",
       where: "San Pietro in Campiano (RA)",
       href: "https://acquatravel.it/",
       logo: "/media/sponsors/acquatravel.png",
@@ -420,7 +420,7 @@ export const PRESS = {
     },
     {
       outlet: "Turisti per Caso",
-      title: "Il punto di non ritorno è l'inizio del viaggio verso l'ignoto",
+      title: "Il punto di non ritorno è l’inizio del viaggio verso l’ignoto",
       href: "https://turistipercaso.it/news/il-punto-di-non-ritorno-e-linizio-del-viaggio-verso-lignoto.html",
     },
     {
@@ -434,17 +434,17 @@ export const PRESS = {
 
 export const PARTNER_SECTION = {
   kicker: "Diventa partner",
-  title: "C'è posto a bordo.",
-  body: "Il vostro marchio su un camion che attraverserà cinque continenti, dentro una storia che le persone seguono capitolo dopo capitolo. Alcuni sponsor ci hanno già scelto e saranno con noi all'evento di partenza, a metà 2027.",
+  title: "C’è posto a bordo.",
+  body: "Il vostro marchio su un camion che attraverserà cinque continenti, dentro una storia che le persone seguono capitolo dopo capitolo. Alcuni sponsor ci hanno già scelto e saranno con noi all’evento di partenza, a metà 2027.",
   steps: [
     { k: "Scriveteci", v: "Due righe su chi siete e cosa vi piacerebbe fare insieme." },
     { k: "Riceverete il media kit", v: "Canali, formati e spazi disponibili, poi costruiamo la collaborazione su misura." },
-    { k: "Partiamo insieme", v: "Il vostro nome sul camion e nel racconto, dall'evento di partenza in poi." },
+    { k: "Partiamo insieme", v: "Il vostro nome sul camion e nel racconto, dall’evento di partenza in poi." },
   ],
   tiers: [
     {
       name: "Sponsor principale",
-      text: "Il vostro nome accanto al nostro per tutto il viaggio: sul camion, nei video, all'evento di partenza.",
+      text: "Il vostro nome accanto al nostro per tutto il viaggio: sul camion, nei video, all’evento di partenza.",
     },
     {
       name: "Sponsor tecnico",
@@ -465,7 +465,7 @@ export const PARTNER_SECTION = {
     "Logo e presenza sul camion",
     "Contenuti dedicati sui nostri canali",
     "Prodotti messi alla prova in condizioni reali",
-    "Presenza all'evento di partenza",
+    "Presenza all’evento di partenza",
     "Aggiornamenti su dove arriva il vostro supporto",
   ],
   note: "Lo spazio sul camion è poco e lo assegniamo prima della partenza.",
