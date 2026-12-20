@@ -234,6 +234,9 @@ export function Story() {
   /** Scorrimento automatico: parte, si ferma, si mette in pausa per leggere. */
   const auto = useRef<{ start: () => void; stop: () => void }>({ start: () => {}, stop: () => {} });
   const [autoOn, setAutoOn] = useState(false);
+  /** Invito a proseguire quando chi guarda si ferma troppo a lungo. */
+  const [nudge, setNudge] = useState<string | null>(null);
+  const goNext = useRef<() => void>(() => {});
   // punto del camion aperto (null = nessuno)
   const [spot, setSpot] = useState<string | null>(null);
   const haptics = useHaptics();
@@ -320,6 +323,8 @@ export function Story() {
     const veil = q(".veil") as HTMLElement;
     const hsLayer = q(".hotspots") as HTMLElement;
     const chooseEl = q(".choose") as HTMLElement;
+    const dayEl = q(".daycount") as HTMLElement;
+    const dayNum = q(".daycount b") as HTMLElement;
     const sun = part("sun") as SVGCircleElement;
     const moon = part("moon");
     const duskEl = q(".dusk") as HTMLElement;
@@ -530,6 +535,14 @@ export function Story() {
       );
       chooseEl.style.opacity = P.chooseO.toFixed(3);
       chooseEl.style.visibility = P.chooseO > 0.02 ? "visible" : "hidden";
+
+      // il conto dei giorni, mentre il sole gira sul camion in viaggio
+      const dOn = P.day > 0.03 && P.day < 1.97 ? Math.min(1, P.day / 0.15, (2 - P.day) / 0.15) : 0;
+      const dVis = dOn * P.camO * (1 - P.veil);
+      dayEl.style.opacity = dVis.toFixed(3);
+      dayEl.style.visibility = dVis > 0.01 ? "visible" : "hidden";
+      const dn = String(Math.min(2, Math.floor(P.day) + 1));
+      if (dayNum.textContent !== dn) dayNum.textContent = dn;
       chooseEl.style.pointerEvents = P.chooseO > 0.5 ? "auto" : "none";
       const blur = Math.max(f * 9, c * 4);
       if (blur > 0.05) {
@@ -1017,12 +1030,47 @@ export function Story() {
       return true;
     };
 
+    /* ---------- invito a proseguire ---------- */
+    // Se chi guarda resta fermo nel film, dopo qualche secondo compare un
+    // invito con il nome del capitolo che lo aspetta. Toccandolo si va avanti.
+    let idleTimer = 0;
+    const nextLabel = () => {
+      const now = yToTime(nowY());
+      for (const c of CHAPTERS) {
+        const at = FILM_CHAPTERS.includes(c.id) ? tlx.labels[c.id] : undefined;
+        if (at !== undefined && at > now + 0.5) return c.label;
+      }
+      return CHAPTERS.find((c) => !FILM_CHAPTERS.includes(c.id))?.label ?? "";
+    };
+    const armIdle = () => {
+      setNudge(null);
+      clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        if (autoRun || braking || P.chooseO > 0.1 || P.hotA > 0.1 || P.hotB > 0.1) return armIdle();
+        if (nowY() >= st.end - 4) return;
+        setNudge(nextLabel());
+      }, 5000);
+    };
+    goNext.current = () => {
+      setNudge(null);
+      const now = yToTime(nowY());
+      const next = steps.find((t) => t > now + 0.6);
+      if (next === undefined) return;
+      const secs = Math.min(3, Math.max(1.4, (next - now) / 2.4));
+      glide(timeToY(next), secs, armIdle);
+    };
+    lenis?.on("scroll", armIdle);
+    if (!lenis) window.addEventListener("scroll", armIdle, { passive: true });
+    armIdle();
+
     window.addEventListener("resize", fit);
     fit();
     ScrollTrigger.refresh();
 
     return () => {
       window.removeEventListener("resize", fit);
+      window.removeEventListener("scroll", armIdle);
+      clearTimeout(idleTimer);
       window.removeEventListener("wheel", takeOver, opts);
       window.removeEventListener("touchstart", takeOver, opts);
       window.removeEventListener("keydown", takeOver, opts);
@@ -1097,7 +1145,26 @@ export function Story() {
         <div className="progress" aria-hidden="true">
           <span />
         </div>
+        {chapter !== "intro" && (
+          <p className="chapter-now" aria-live="polite">
+            {CHAPTERS.findIndex((c) => c.id === chapter) + 1}/{CHAPTERS.length}{" "}
+            <span>{CHAPTERS.find((c) => c.id === chapter)?.label}</span>
+          </p>
+        )}
       </header>
+
+      <button
+        type="button"
+        className={`nudge${nudge !== null ? " on" : ""}`}
+        tabIndex={nudge !== null ? 0 : -1}
+        aria-hidden={nudge === null}
+        onClick={() => goNext.current()}
+      >
+        <span>Continua{nudge ? <>: <b>{nudge}</b></> : null}</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 5v14M6 13l6 6 6-6" />
+        </svg>
+      </button>
 
       <button
         type="button"
@@ -1116,6 +1183,9 @@ export function Story() {
           <div className="stars" aria-hidden="true" />
           <canvas className="map" aria-hidden="true" />
           <Scene />
+          <p className="daycount" aria-hidden="true">
+            <span>Giorno</span> <b>1</b>
+          </p>
           <div className="dusk" aria-hidden="true" />
           <div className="night" aria-hidden="true" />
           <div className="focus-vignette" aria-hidden="true" />
@@ -1274,6 +1344,19 @@ export function Story() {
             <p className="kicker">{FILM_END.kicker}</p>
             <h2>{FILM_END.title}</h2>
             <p>{FILM_END.body}</p>
+            <div className="film-end-actions">
+              <button type="button" className="button" onClick={() => jump.current("partner")}>
+                Diventa partner
+              </button>
+              {CHANNELS.filter((c) => c.icon === "instagram").map((c) => (
+                <a key={c.href} className="button ghost" href={c.href} target="_blank" rel="noopener noreferrer">
+                  <SocialIcon name="instagram" /> Seguici
+                </a>
+              ))}
+              <a className="button ghost" href={`mailto:${EMAIL}`}>
+                <SocialIcon name="mail" /> Scrivici
+              </a>
+            </div>
           </section>
 
           <div className="opening" aria-label="Introduzione">
