@@ -407,10 +407,13 @@ export function Story() {
       }
       // parallasse
       const wrap = (v: number) => -(((v % 1600) + 1600) % 1600);
-      tiles.clouds.setAttribute("transform", `translate(${wrap(P.travel * 0.06 + P.birds * 500)} 0)`);
-      tiles.far.setAttribute("transform", `translate(${wrap(P.travel * 0.15)} 0)`);
-      tiles.mid.setAttribute("transform", `translate(${wrap(P.travel * 0.4)} 0)`);
-      tiles.near.setAttribute("transform", `translate(${wrap(P.travel * 0.7)} 0)`);
+      // lo sfondo scorre sempre insieme alla pagina, anche quando i
+      // personaggi sono fermi: strada ed erba restano legate al camion
+      const drift = (tl?.time() ?? 0) * 120;
+      tiles.clouds.setAttribute("transform", `translate(${wrap(P.travel * 0.06 + P.birds * 500 + drift * 0.08)} 0)`);
+      tiles.far.setAttribute("transform", `translate(${wrap(P.travel * 0.15 + drift * 0.15)} 0)`);
+      tiles.mid.setAttribute("transform", `translate(${wrap(P.travel * 0.4 + drift * 0.35)} 0)`);
+      tiles.near.setAttribute("transform", `translate(${wrap(P.travel * 0.7 + drift * 0.6)} 0)`);
       tiles.road.setAttribute("transform", `translate(${wrap(P.travel)} 0)`);
       tiles.grass.setAttribute("transform", `translate(${wrap(P.travel * 1.25)} 0)`);
 
@@ -648,7 +651,7 @@ export function Story() {
 
     // 5 — J e Ali si vengono incontro
     film.addLabel("noi", 5);
-    cap(".cap-intro", 5, 5);
+    cap(".cap-intro", 5, 10);
     // entrano in scena nello stesso istante, uno per lato, e si fermano al centro
     film.to(P, { jx: MEET_MID - 75, phaseJ: 34, duration: 10 }, 4);
     film.to(P, { ax: MEET_MID + 75, phaseA: 34, duration: 10 }, 4);
@@ -668,7 +671,7 @@ export function Story() {
     film.to(P, { jx: J_MEET, ax: J_MEET + PAIR_GAP, duration: 9, ease: "power1.inOut" }, 19);
     film.to(P, { ampJ: 0, ampA: 0, duration: 1 }, 29.5);
     cap(".cap-before", 21, 2.5);
-    cap(".cap-idea", 25.4, 2.5);
+    cap(".cap-idea", 25.4, 5.4);
 
     // 30 — arriva il camion, con la sua scheda
     film.addLabel("camion", 30);
@@ -722,7 +725,7 @@ export function Story() {
     // si viaggia: da qui il sole gira, i giorni passano (2 giorni sulla strada)
     film.to(P, { day: 2, duration: 22 }, 68.5);
     cap(".cap-go", 68.2, 2.6);
-    cap(".cap-mission", 72.6, 6);
+    cap(".cap-mission", 72.6, 8);
     sky(68, 8, "#f2a36b", "#fbe0b8");
 
     // 82 — l'inquadratura si allontana e diventa mappa
@@ -754,7 +757,7 @@ export function Story() {
     const narrow = () => (window.innerWidth / window.innerHeight < 0.8 ? -14 : 0);
     film.to(P, { mapX: wide, mapY: narrow, duration: 3, ease: "power2.inOut" }, 116.5);
     film.to(WORLD, { lon: 255 + 220, duration: 14 }, 117);
-    cap(".cap-world", 117.5, 4);
+    cap(".cap-world", 117.5, 6.8);
 
     // 124 — il mondo si allontana: si chiude il film
     film.to(P, { mapX: 0, duration: 4, ease: "power2.inOut" }, 124);
