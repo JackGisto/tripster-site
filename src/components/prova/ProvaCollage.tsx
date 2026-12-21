@@ -38,7 +38,7 @@ const PIECES: Piece[] = [
   { at: 0.36, x: 140, y: 34, r: -5, w: "min(32vmin, 280px)", kind: "photo", img: "/media/truck-front.webp", text: "MAN 12.232", z: 2 },
   { at: 0.42, x: 166, y: 8, r: 6, w: "min(28vmin, 250px)", kind: "photo", img: "/media/truck-rear.webp", text: "sud della Germania" },
   { at: 0.47, x: 168, y: 54, r: 4, w: "min(28vmin, 240px)", kind: "sticky", text: "7,5 × 3,9 × 2,3 m", sub: "12 t · 4x4 · 6 marce + ridotte" },
-  { at: 0.33, x: 112, y: 64, r: -2, w: "auto", kind: "label", text: "MAN 12.232 · 1995 · ex vigili del fuoco", z: 3 },
+  { at: 0.33, x: 136, y: 76, r: -2, w: "auto", kind: "label", text: "MAN 12.232 · 1995 · ex vigili del fuoco", z: 3 },
   // scena 3: si parte
   { at: 0.64, x: 196, y: 12, r: -2, w: "min(56vmin, 520px)", kind: "map" },
   { at: 0.74, x: 232, y: 50, r: -12, w: "min(26vmin, 210px)", kind: "stamp", text: "KM 0", sub: "metà 2027", z: 3 },
