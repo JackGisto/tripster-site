@@ -93,6 +93,8 @@ const P = {
   lightbarO: 0,
   // effetti
   birds: 0,
+  // 1 = tutto a matita, 0 = a colori
+  sketch: 1,
   drive: 0,
   spark: 0,
   sparkX: 300,
@@ -386,7 +388,23 @@ export function Story() {
       L.bob.setAttribute("transform", `translate(0 ${(-Math.abs(Math.cos(phase)) * 4 * amp).toFixed(2)})`);
     };
 
+    const sketchG = part("sketch") as SVGGElement;
+    const sketchMix = part("sketch-mix") as SVGFECompositeElement;
+    const paper = q(".paper") as HTMLElement;
+    let sketchWas = -1;
     const render = () => {
+      // dalla matita al colore
+      const sk = Math.round(Math.min(Math.max(P.sketch, 0), 1) * 200) / 200;
+      if (sk !== sketchWas) {
+        sketchWas = sk;
+        if (sk <= 0) sketchG.removeAttribute("filter");
+        else {
+          sketchG.setAttribute("filter", "url(#sketch)");
+          sketchMix.setAttribute("k2", String(sk));
+          sketchMix.setAttribute("k3", String(1 - sk));
+        }
+        paper.style.opacity = String(sk);
+      }
       // parallasse
       const wrap = (v: number) => -(((v % 1600) + 1600) % 1600);
       tiles.clouds.setAttribute("transform", `translate(${wrap(P.travel * 0.06 + P.birds * 500)} 0)`);
@@ -744,6 +762,14 @@ export function Story() {
     film.to(P, { mapY: -20, duration: 5, ease: "power2.inOut" }, 124);
     film.fromTo(".film-end", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 3, ease: "power2.out" }, 126);
     film.to({}, { duration: 3 }, 129);
+
+    // dalla matita al colore: il disegno prende colore mentre il camion prende forma
+    film.to(P, { sketch: 0.75, duration: 3 }, 30);
+    film.to(P, { sketch: 0.55, duration: 2 }, 40.5);
+    film.to(P, { sketch: 0.4, duration: 2 }, 45.6);
+    film.to(P, { sketch: 0.25, duration: 2 }, 51);
+    film.to(P, { sketch: 0.1, duration: 2 }, 56.4);
+    film.to(P, { sketch: 0, duration: 3, ease: "power1.inOut" }, 62);
 
     // regia: bande da cinema per tutto il film, un sottotitolo a ogni scena
     tl.fromTo(stage, { "--bars": 0 }, { "--bars": 1, duration: 2.4, ease: "power2.inOut" }, 2.6);
@@ -1254,6 +1280,7 @@ export function Story() {
       <div className="track">
         <div className="stage">
           <div className="stars" aria-hidden="true" />
+          <div className="paper" aria-hidden="true" />
           <canvas className="map" aria-hidden="true" />
           <Scene />
           <p className="daycount" aria-hidden="true">

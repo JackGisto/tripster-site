@@ -374,11 +374,69 @@ export function Scene() {
           <stop offset="60%" stopColor="#fff1cc" stopOpacity="0.35" />
           <stop offset="100%" stopColor="#fff1cc" stopOpacity="0" />
         </radialGradient>
+        {/*
+          Schizzo a matita: contorni presi dai salti di luminosità, grigi
+          chiari come carta, tratteggio a 45° nelle zone scure. Il risultato
+          si mescola con i colori veri: all'inizio del racconto è tutto
+          matita, poi il colore arriva mentre il camion prende forma.
+        */}
+        <filter
+          id="sketch"
+          filterUnits="userSpaceOnUse"
+          x={0}
+          y={0}
+          width={1600}
+          height={900}
+          colorInterpolationFilters="sRGB"
+        >
+          <feColorMatrix
+            in="SourceGraphic"
+            type="matrix"
+            values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"
+            result="g"
+          />
+          <feConvolveMatrix in="g" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="e" />
+          <feColorMatrix in="e" type="matrix" values="-4 0 0 0 1  -4 0 0 0 1  -4 0 0 0 1  0 0 0 1 0" result="lines" />
+          <feComponentTransfer in="g" result="light">
+            <feFuncR type="linear" slope=".38" intercept=".6" />
+            <feFuncG type="linear" slope=".38" intercept=".59" />
+            <feFuncB type="linear" slope=".38" intercept=".56" />
+          </feComponentTransfer>
+          <feComponentTransfer in="g" result="dark">
+            <feFuncR type="linear" slope="-1.7" intercept="1.12" />
+            <feFuncG type="linear" slope="-1.7" intercept="1.12" />
+            <feFuncB type="linear" slope="-1.7" intercept="1.12" />
+          </feComponentTransfer>
+          <feImage
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Crect width='7' height='7'/%3E%3Cpath d='M-1 8 L8 -1' stroke='%23fff' stroke-width='1.3'/%3E%3C/svg%3E"
+            x={0}
+            y={0}
+            width={7}
+            height={7}
+            result="h1"
+          />
+          <feTile in="h1" result="hatch" />
+          <feComposite in="dark" in2="hatch" operator="arithmetic" k1={1} k2={0} k3={0} k4={0} result="dh" />
+          <feColorMatrix in="dh" type="matrix" values="-.7 0 0 0 1  0 -.7 0 0 1  0 0 -.7 0 1  0 0 0 1 0" result="shadeT" />
+          <feComposite in="light" in2="shadeT" operator="arithmetic" k1={1} k2={0} k3={0} k4={0} result="tone" />
+          <feComposite in="tone" in2="lines" operator="arithmetic" k1={1} k2={0} k3={0} k4={0} result="sk" />
+          <feComposite
+            data-part="sketch-mix"
+            in="sk"
+            in2="SourceGraphic"
+            operator="arithmetic"
+            k1={0}
+            k2={1}
+            k3={0}
+            k4={0}
+          />
+        </filter>
         <filter id="shade">
           <feColorMatrix type="matrix" values="0.78 0 0 0 0  0 0.78 0 0 0  0 0 0.78 0 0  0 0 0 1 0" />
         </filter>
       </defs>
 
+      <g data-part="sketch" filter="url(#sketch)">
       {/* sole e luna: girano mentre si scorre, un giorno ogni tanto */}
       <circle data-part="sun" cx={1180} cy={330} r={70} fill="#fff1c9" />
       <g data-part="moon">
@@ -468,6 +526,7 @@ export function Scene() {
         <g data-part="heart" opacity={0}>
           <path d="M0,8 C-14,-2 -16,-14 -8,-18 C-3,-20 0,-16 0,-13 C0,-16 3,-20 8,-18 C16,-14 14,-2 0,8 Z" fill="#d2491f" />
         </g>
+      </g>
       </g>
       </g>
     </svg>
