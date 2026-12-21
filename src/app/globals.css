@@ -2296,3 +2296,182 @@ dd {
 .chapter-now {
   font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------------------------ */
+/* Regia: bande da cinema, grana della pellicola, sottotitoli di scena   */
+/* ------------------------------------------------------------------ */
+
+.stage {
+  --bars: 0;
+  --bar-h: clamp(18px, 6.5vh, 64px);
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bars i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--bar-h);
+  background: #0b0a09;
+  transform-origin: top;
+  transform: scaleY(var(--bars));
+}
+
+.bars i:first-child {
+  top: 0;
+}
+
+.bars i:last-child {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+.grain {
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(5) infinite;
+}
+
+.stage::after {
+  /* vignettatura leggera, come un obiettivo */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(20, 12, 4, 0.22) 100%);
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6%, 4%); }
+  40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, -4%); }
+  80% { transform: translate(7%, 6%); }
+  100% { transform: translate(0, 0); }
+}
+
+.slate {
+  position: absolute;
+  left: clamp(20px, 4vw, 56px);
+  bottom: 0;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  color: #f4ece0;
+  font: 600 14px/1 var(--sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.slate span {
+  color: #ff9a66;
+  font-variant-numeric: tabular-nums;
+}
+
+.slate small {
+  font: italic 500 14px/1 var(--display);
+  opacity: 0.7;
+}
+
+.slate small::before {
+  content: "—";
+  margin-right: 0.5em;
+  font-style: normal;
+}
+
+@media (max-width: 900px) {
+  .stage {
+    --bar-h: clamp(14px, 3vh, 28px);
+  }
+  .slate {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Prova di stile (pagina /prova-stile)                                */
+/* ------------------------------------------------------------------ */
+
+.prova {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #0b0a09;
+}
+
+.prova-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.prova-ui {
+  position: absolute;
+  left: clamp(16px, 4vw, 56px);
+  top: clamp(16px, 5vh, 56px);
+  max-width: 30rem;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 250, 240, 0.86);
+  backdrop-filter: blur(8px);
+  color: #2a2520;
+}
+
+.prova-ui h1 {
+  margin: 4px 0 6px;
+  font: 700 clamp(20px, 2.4vw, 28px) / 1.15 var(--display);
+  text-wrap: balance;
+}
+
+.prova-ui p {
+  margin: 0;
+  font: 450 15px/1.5 var(--sans);
+}
+
+.prova-kicker {
+  color: #d2491f;
+  font-weight: 600 !important;
+}
+
+.prova-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.prova-back {
+  background: transparent;
+  color: #2a2520;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 37, 32, 0.35);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .prova-ui {
+    top: auto;
+    bottom: 20px;
+    right: 16px;
+  }
+}

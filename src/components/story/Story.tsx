@@ -24,6 +24,7 @@ import {
   CHAPTERS,
   EMAIL,
   FILM_CHAPTERS,
+  SLATES,
   FILM_END,
   HERO,
   HOURS_PER_DAY,
@@ -338,7 +339,10 @@ export function Story() {
     const hsNodes = qa(".hs") as HTMLElement[];
     let hsShown: string | null = null;
 
-    setMapFont(getComputedStyle(document.documentElement).getPropertyValue("--font-mono") || "monospace");
+    {
+      const cs = getComputedStyle(document.documentElement);
+      setMapFont(cs.getPropertyValue("--font-sans"), cs.getPropertyValue("--font-display"));
+    }
 
     /* ---------- dimensioni ---------- */
     let vw = 0;
@@ -740,6 +744,22 @@ export function Story() {
     film.to(P, { mapY: -20, duration: 5, ease: "power2.inOut" }, 124);
     film.fromTo(".film-end", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 3, ease: "power2.out" }, 126);
     film.to({}, { duration: 3 }, 129);
+
+    // regia: bande da cinema per tutto il film, un sottotitolo a ogni scena
+    tl.fromTo(stage, { "--bars": 0 }, { "--bars": 1, duration: 2.4, ease: "power2.inOut" }, 2.6);
+    const slate = (id: string, at: number) => {
+      const node = q(`.slate-${id}`);
+      film.fromTo(node, { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 1, ease: "power2.out" }, at);
+      film.to(node, { autoAlpha: 0, duration: 0.8 }, at + 4.2);
+    };
+    slate("noi", 5);
+    slate("camion", 30);
+    slate("missione", 68);
+    slate("percorso", 82.8);
+    // sulla mappa le bande si stringono, per lasciare spazio alla rotta
+    film.to(stage, { "--bars": 0.4, duration: 2, ease: "power2.inOut" }, 84);
+    // sul finale le bande si allargano, come prima dei titoli di coda
+    film.to(stage, { "--bars": 1.3, duration: 4, ease: "power2.inOut" }, 124);
 
     // più tempo per esplorare il camion: tutto ciò che viene dopo slitta
     // più strada prima di salire tra le nuvole, per vedere passare i giorni
@@ -1243,6 +1263,17 @@ export function Story() {
           <div className="night" aria-hidden="true" />
           <div className="focus-vignette" aria-hidden="true" />
           <div className="veil" aria-hidden="true" />
+          <div className="grain" aria-hidden="true" />
+          <div className="bars" aria-hidden="true">
+            <i />
+            <i />
+          </div>
+          {FILM_CHAPTERS.map((id, i) => (
+            <p key={id} className={`slate slate-${id}`} aria-hidden="true">
+              <span>Scena {i + 1}</span> {CHAPTERS.find((c) => c.id === id)?.label}
+              <small>{SLATES[id]}</small>
+            </p>
+          ))}
 
           <div className="hero">
             <p className="kicker">{HERO.kicker}</p>

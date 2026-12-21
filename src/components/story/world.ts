@@ -19,6 +19,7 @@ import { feature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import landTopo from "world-atlas/land-110m.json";
 import { STOPS } from "@/content/stops";
+import { CITIES, COUNTRIES, SEAS } from "@/content/places";
 
 const LAND = feature(
   landTopo as unknown as Topology,
@@ -138,11 +139,31 @@ function routeUntil(t: number): { pts: [number, number][]; sea: boolean }[] {
   return out;
 }
 
-let FONT = "monospace";
-/** Il canvas non legge le variabili CSS: gli passiamo il nome vero del font. */
-export function setMapFont(family: string) {
-  FONT = family.trim() || "monospace";
+/** Le città di passaggio, con la frazione di percorso a cui ci si arriva. */
+const CITY_AT = CITIES.map(([name, lat, lon]) => {
+  const p: [number, number] = [lon, lat];
+  let best = Infinity;
+  let at = 1;
+  for (const q of DENSE) {
+    const d = geoDistance(p, q.p);
+    if (d < best) {
+      best = d;
+      at = q.d / TOTAL;
+    }
+  }
+  return { name, p, at };
+});
+
+let FONT = "sans-serif";
+let SERIF = "serif";
+/** Il canvas non legge le variabili CSS: gli passiamo il nome vero dei font. */
+export function setMapFont(family: string, display?: string) {
+  FONT = family.trim() || "sans-serif";
+  SERIF = display?.trim() || FONT;
 }
+
+type Box = { x0: number; y0: number; x1: number; y1: number };
+const hits = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 export type WorldState = {
   /** 0 = mappa piatta, 1 = globo. */
@@ -267,6 +288,115 @@ export function drawWorld(
   ctx.lineWidth = 0.8;
   ctx.stroke();
 
+  // Nomi sulla mappa. Prima si riservano i posti delle tappe e del camion,
+  // poi città e stati prendono lo spazio che resta senza sovrapporsi.
+  const taken: Box[] = [];
+  const visible = (pt: [number, number]) =>
+    !(m > 0.5 && geoDistance(pt, [s.lon, s.lat]) > Math.PI / 2 - 0.3);
+  const inView = (b: Box) => b.x0 > 4 && b.x1 < w - 4 && b.y0 > 4 && b.y1 < h - 4;
+  const place = (b: Box) => {
+    if (!inView(b) || taken.some((t) => hits(t, b))) return false;
+    taken.push(b);
+    return true;
+  };
+  const halo = (text: string, x: number, y: number) => {
+    ctx.strokeText(text, x, y);
+    ctx.fillText(text, x, y);
+  };
+  ctx.lineJoin = "round";
+  ctx.textBaseline = "alphabetic";
+
+  // sotto la barra in alto non si scrive
+  taken.push({ x0: 0, y0: 0, x1: w, y1: h > w ? 104 : 74 });
+  const hxy0 = projection(head);
+  if (hxy0) taken.push({ x0: hxy0[0] - 14, y0: hxy0[1] - 14, x1: hxy0[0] + 14, y1: hxy0[1] + 14 });
+
+  type StopLabel = { xy: [number, number]; name: string; right: boolean };
+  const stopLabels: StopLabel[] = [];
+  const STOP_FONT = `700 13px ${FONT}`;
+  ctx.font = STOP_FONT;
+  STOPS.forEach((stop, i) => {
+    if (STOP_AT[i] > s.route + 1e-6) return;
+    if (!visible([stop.lon, stop.lat])) return;
+    const xy = projection([stop.lon, stop.lat]) as [number, number] | null;
+    if (!xy) return;
+    taken.push({ x0: xy[0] - 7, y0: xy[1] - 7, x1: xy[0] + 7, y1: xy[1] + 7 });
+    if (s.labels <= 0.01) return;
+    const tw = ctx.measureText(stop.name).width;
+    // vicino al bordo destro l'etichetta va a sinistra del punto
+    const right = xy[0] + 9 + tw > w - 8;
+    const x0 = right ? xy[0] - 9 - tw : xy[0] + 9;
+    taken.push({ x0: x0 - 3, y0: xy[1] - 22, x1: x0 + tw + 3, y1: xy[1] - 4 });
+    stopLabels.push({ xy, name: stop.name, right });
+  });
+
+  const labelA = 1 - Math.min(Math.max((m - 0.85) / 0.15, 0), 1) * 0.35;
+  ctx.strokeStyle = "rgba(239,225,196,.9)";
+
+  // sul globo lontano, alla fine, restano solo gli stati
+  const cityA = m > 0.5 ? Math.min(Math.max((s.zoom - 0.7) / 0.2, 0), 1) : 1;
+  const city = (c: (typeof CITY_AT)[number], reached: boolean) => {
+    if (cityA < 0.02 || !visible(c.p)) return;
+    const xy = projection(c.p);
+    if (!xy) return;
+    ctx.font = `${reached ? 600 : 500} 11px ${FONT}`;
+    const tw = ctx.measureText(c.name).width;
+    const left = xy[0] + 6 + tw > w - 8;
+    const x = left ? xy[0] - 6 - tw : xy[0] + 6;
+    const box = { x0: x - 2, y0: xy[1] - 7, x1: x + tw + 2, y1: xy[1] + 7 };
+    if (!place(box)) return;
+    ctx.globalAlpha = labelA * cityA * (reached ? 0.9 : 0.5);
+    ctx.beginPath();
+    ctx.arc(xy[0], xy[1], reached ? 2.4 : 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = p.ink;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    halo(c.name, x, xy[1] + 4);
+  };
+
+  // le città appena passate, dalla più vicina al camion
+  const done = CITY_AT.filter((c) => c.at <= s.route + 1e-4).sort((a, b) => b.at - a.at);
+  for (const c of done) city(c, true);
+
+  // gli stati
+  ctx.font = `600 10.5px ${FONT}`;
+  ctx.textAlign = "center";
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "2px";
+  for (const [name, lat, lon] of COUNTRIES) {
+    const pt: [number, number] = [lon, lat];
+    if (!visible(pt)) continue;
+    const xy = projection(pt);
+    if (!xy) continue;
+    const label = name.toUpperCase();
+    const tw = ctx.measureText(label).width;
+    if (!place({ x0: xy[0] - tw / 2 - 4, y0: xy[1] - 10, x1: xy[0] + tw / 2 + 4, y1: xy[1] + 5 })) continue;
+    ctx.globalAlpha = labelA * 0.55;
+    ctx.fillStyle = "#6b5a40";
+    ctx.lineWidth = 3;
+    halo(label, xy[0], xy[1]);
+  }
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
+
+  // i mari, in corsivo
+  ctx.font = `italic 500 13px ${SERIF}`;
+  for (const [name, lat, lon] of SEAS) {
+    const pt: [number, number] = [lon, lat];
+    if (!visible(pt)) continue;
+    const xy = projection(pt);
+    if (!xy) continue;
+    const tw = ctx.measureText(name).width;
+    if (!place({ x0: xy[0] - tw / 2, y0: xy[1] - 11, x1: xy[0] + tw / 2, y1: xy[1] + 4 })) continue;
+    ctx.globalAlpha = labelA * 0.6;
+    ctx.fillStyle = "#3f6878";
+    ctx.fillText(name, xy[0], xy[1]);
+  }
+  ctx.textAlign = "left";
+
+  // le prossime città, più tenui
+  ctx.strokeStyle = "rgba(239,225,196,.9)";
+  for (const c of CITY_AT.filter((c) => c.at > s.route + 1e-4)) city(c, false);
+  ctx.globalAlpha = 1;
+
   // la strada
   ctx.strokeStyle = p.route;
   ctx.lineJoin = "round";
@@ -282,13 +412,11 @@ export function drawWorld(
   ctx.setLineDash([]);
 
   // le tappe
-  ctx.font = `500 12px ${FONT}`;
-  STOPS.forEach((stop, i) => {
-    if (STOP_AT[i] > s.route + 1e-6) return;
+  for (const [i, stop] of STOPS.entries()) {
+    if (STOP_AT[i] > s.route + 1e-6) continue;
+    if (!visible([stop.lon, stop.lat])) continue;
     const xy = projection([stop.lon, stop.lat]);
-    if (!xy) return;
-    // nascoste dietro al globo?
-    if (m > 0.5 && geoDistance([stop.lon, stop.lat], [s.lon, s.lat]) > Math.PI / 2) return;
+    if (!xy) continue;
     ctx.beginPath();
     ctx.arc(xy[0], xy[1], 5, 0, Math.PI * 2);
     ctx.fillStyle = "#fffaf0";
@@ -296,18 +424,20 @@ export function drawWorld(
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = p.route;
     ctx.stroke();
-    if (s.labels > 0.01) {
-      ctx.globalAlpha = s.labels;
-      ctx.fillStyle = p.ink;
-      // vicino al bordo destro l'etichetta va a sinistra del punto
-      const name = stop.name.toUpperCase();
-      const right = xy[0] + 9 + ctx.measureText(name).width > w - 8;
-      ctx.textAlign = right ? "right" : "left";
-      ctx.fillText(name, right ? xy[0] - 9 : xy[0] + 9, xy[1] - 8);
-      ctx.textAlign = "left";
-      ctx.globalAlpha = 1;
+  }
+  if (s.labels > 0.01) {
+    ctx.font = STOP_FONT;
+    ctx.globalAlpha = s.labels;
+    ctx.fillStyle = p.ink;
+    ctx.strokeStyle = "rgba(255,250,240,.92)";
+    ctx.lineWidth = 4;
+    for (const l of stopLabels) {
+      ctx.textAlign = l.right ? "right" : "left";
+      halo(l.name, l.right ? l.xy[0] - 9 : l.xy[0] + 9, l.xy[1] - 8);
     }
-  });
+    ctx.textAlign = "left";
+    ctx.globalAlpha = 1;
+  }
 
   // il camion: un punto che pulsa in testa al percorso
   const hxy = projection(head);

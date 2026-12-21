@@ -33,6 +33,14 @@ export type ChapterId = (typeof CHAPTERS)[number]["id"];
 /** Capitoli raccontati dal "film" a scorrimento; gli altri sono sezioni normali. */
 export const FILM_CHAPTERS: ChapterId[] = ["noi", "camion", "missione", "percorso"];
 
+/** Sottotitoli da film all'inizio di ogni scena. */
+export const SLATES: Record<string, string> = {
+  noi: "Prima del viaggio",
+  camion: "Il cantiere, dal 1° giugno 2025",
+  missione: "Metà 2027: si parte",
+  percorso: "Rotta indicativa",
+};
+
 export type Who = "j" | "ali";
 /** Chi racconta: "noi" finché il visitatore non sceglie J o Ali. */
 export type Voice = "noi" | Who;
