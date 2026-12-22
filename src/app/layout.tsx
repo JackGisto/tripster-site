@@ -1,99 +1,53 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Big_Shoulders, IBM_Plex_Mono } from "next/font/google";
-import { SITE } from "@/content/site";
-import { Nav } from "@/components/chrome/Nav";
-import { Footer } from "@/components/chrome/Footer";
-import { Grain } from "@/components/chrome/Grain";
-import { Cursor } from "@/components/chrome/Cursor";
-import { Curtain } from "@/components/chrome/Curtain";
-import { Ambience } from "@/components/chrome/Ambience";
-import { EasterEggs } from "@/components/chrome/EasterEggs";
-import { RevealRoot } from "@/components/chrome/RevealRoot";
+import { Bricolage_Grotesque, Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
+import { SITE } from "@/content/story";
 import "./globals.css";
 
-/* Three voices. The display face shouts, the sans speaks, the mono reports. */
-const display = Big_Shoulders({
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-big-shoulders",
+  variable: "--font-display",
   display: "swap",
-  // The optical-size axis is what makes this face work at 13rem: the display
-  // cut tightens the joins that look loose at text sizes.
-  axes: ["opsz"],
 });
 
-const sans = Archivo({
+const sans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-sans",
   display: "swap",
 });
 
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-plex-mono",
+  variable: "--font-mono",
   display: "swap",
   weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: {
-    default: `${SITE.name} — ${SITE.tagline}`,
-    template: `%s — ${SITE.name}`,
-  },
+  title: SITE.title,
   description: SITE.description,
-  applicationName: SITE.name,
   authors: [{ name: "J & Ali" }],
-  creator: "J & Ali",
-  keywords: [
-    "expedition truck",
-    "MAN 12.232",
-    "viaggio intorno al mondo",
-    "overland",
-    "camion vigili del fuoco",
-    "documentario di viaggio",
-    "TRIPSTER",
-  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE.name,
     locale: SITE.locale,
-    url: SITE.url,
-    title: `${SITE.name} — ${SITE.tagline}`,
+    title: SITE.title,
     description: SITE.description,
+    images: ["/media/crew.webp"],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE.name} — ${SITE.tagline}`,
-    description: SITE.description,
-  },
-  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d0e",
-  colorScheme: "dark",
+  themeColor: "#f3d9b1",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={SITE.lang} className={`${display.variable} ${sans.variable} ${mono.variable}`}>
-      <body>
-        <a href="#main" className="skip-link">
-          Vai al contenuto
-        </a>
-
-        <Nav />
-        <main id="main">{children}</main>
-        <Footer />
-
-        <Grain />
-        <Cursor />
-        <Curtain />
-        <Ambience />
-        <EasterEggs />
-        <RevealRoot />
-      </body>
+    <html lang="it" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

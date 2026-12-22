@@ -1,0 +1,8 @@
+# Netlify builds a preview of every pull request. The site is a Next.js static
+# export, so the files to publish are in out/, not in the repository root.
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
