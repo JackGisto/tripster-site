@@ -68,7 +68,7 @@ function Tile({ children, id }: { children: React.ReactNode; id: string }) {
   return (
     <g data-part={id}>
       {[-2, -1, 0, 1, 2, 3].map((k) => (
-        <g key={k} transform={`translate(${k * (W - 0.75)},0)`}>
+        <g key={k} transform={`translate(${k * W},0)`}>
           {children}
         </g>
       ))}
